@@ -1,11 +1,203 @@
 import './public.css';
 import SupportLink from './SupportLink.jsx';
-export default function Privacy(){
-  return <div className="public-page privacy-page"><header className="public-hero privacy-intro"><div><p className="eyebrow">Your practice. Your data.</p><h1>Privacy, in plain words.</h1><p className="public-lead">What Recall records, where it lives, and the controls you have.</p><p className="data-note">Updated 10 October 2026 · Current preview</p></div></header>
-    <section className="privacy-section"><span className="privacy-number" aria-hidden="true">01</span><div><h2>What you share</h2><p>Your Recall account uses an email address and password through Supabase Auth. Recall also stores your goal, preparation mode, LeetCode username, solved problem metadata, selected patterns, recorded practice dates, assistance choices and any notes you add.</p><p>The extension reads problem details, accepted-problem status and available recent accepted submissions from your signed-in LeetCode session. Recall does not ask for your LeetCode password or collect your solution code.</p></div></section>
-    <section className="privacy-section"><span className="privacy-number" aria-hidden="true">02</span><div><h2>Where it lives</h2><p>In local mode, practice data lives in your configured PostgreSQL database. When accounts are enabled, Recall keeps each verified account in a separate database workspace. Local development workspaces remain separate from hosted accounts.</p><p>Supabase handles authentication and email confirmation/recovery. The website keeps your session in browser storage. The extension keeps its account tokens and its drafts, queues, import checkpoints and pending recordings in this Chrome profile's extension storage on your device, so recording keeps working after restarts; signing out or removing the extension clears them.</p><p>In the hosted Render preview, Render runs the website/API and Supabase stores account and practice data. Hosting providers process network requests and may retain operational logs. This preview does not add advertising or analytics trackers.</p></div></section>
-    <section className="privacy-section"><span className="privacy-number" aria-hidden="true">03</span><div><h2>Why it is used</h2><p>Problem metadata and practice records power classification, goal coverage and your practice queue. Recency and assistance contribute to estimated practice strength. These bars estimate practice evidence; they do not measure your memory or interview success.</p><p>Account identity protects your workspace. Import checkpoints and request IDs help recover interrupted saves without counting the same recording twice.</p><p>Recall also maintains account summaries for running the service: name, email, signup and onboarding status, usage counts, last meaningful activity, and the extension’s last reported connection and version. The private owner dashboard requires assigned permissions and an authenticator code. It shows masked emails by default; revealing a full email requires separate permission and a recorded support reason. It does not expose your practice notes or solution code.</p><p>Operational diagnostics record an account ID, operation, outcome code, version, request timing and received time. These records exclude passwords, tokens, solution code and problem notes. Diagnostics and aggregate API timings are retained for 30 days; owner access logs for 90 days. Account deletion removes its operational profile and diagnostics, and clears related free-text support reasons. Minimal account IDs remain in security records to prevent deleted accounts from being recreated. This collection uses Recall’s own service, with no advertising or third-party analytics tracker.</p></div></section>
-    <section className="privacy-section"><span className="privacy-number" aria-hidden="true">04</span><div><h2>Your controls</h2><p>In Settings, download a restorable practice backup, export your account data, and correct or recover recordings. Signing out removes that browser’s active session; it does not erase your saved practice.</p><p>When account deletion is configured, it requires your current password and typed confirmation. It removes your Recall database workspace and Supabase login. If either service is unavailable, the request remains queued and workspace access is blocked while cleanup retries. A minimal record of the account ID and deletion state remains to stop old requests from recreating the workspace.</p><p>Account deletion does not remove provider backups, JSON exports you downloaded, or drafts stored in another browser’s extension. Uninstall Recall from those Chrome profiles to clear their extension storage. Old local workspaces are separate from your online account.</p><a className="secondary-button" href="#/settings">Open data controls <span aria-hidden="true">↗</span></a></div></section>
-    <section className="privacy-section"><span className="privacy-number" aria-hidden="true">05</span><div><h2>Support and preview limits</h2><p>For installation, import, account or privacy questions, <SupportLink>email bhuvandhiman.pvt@gmail.com</SupportLink>.</p><p>Recall is an independent project and is not affiliated with LeetCode. Browser storage can be cleared and hosting services have their own retention policies. Keep a downloaded backup of practice you want to preserve.</p><p>Before a wider public launch, the project still needs a documented operational backup retention policy. These details will be updated here when the service is configured.</p><a className="inline-link" href="#/home">Back to Recall</a></div></section>
-  </div>;
+
+function FlowArrow() {
+  return (
+    <span className="pr-flow-arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 16" fill="none">
+        <path d="M2 8h16M13 3l5 5-5 5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" />
+      </svg>
+    </span>
+  );
+}
+
+export default function Privacy() {
+  return (
+    <div className="privacy-page">
+      <section className="pr-hero" aria-labelledby="privacy-title">
+        <div className="pr-hero-grid">
+          <div className="pr-hero-copy">
+            <span className="pr-date-tag">Updated 10 October 2026</span>
+            <h1 id="privacy-title" className="pr-hero-title">Privacy, in<br />plain words.</h1>
+            <p className="pr-lead">What Recall saves, what never leaves LeetCode, and how your data stays under your control.</p>
+          </div>
+
+          <div className="pr-boundary-card" aria-label="Data collection summary">
+            <div className="pr-boundary-col pr-boundary-yes">
+              <span className="lp-pill lp-pill-lime">Stored by Recall</span>
+              <ul>
+                <li>Account email &amp; password (Supabase Auth)</li>
+                <li>Goal, prep mode &amp; LeetCode username</li>
+                <li>Solved problem metadata, pattern &amp; date</li>
+                <li>Help level (solo, hints, or solution) &amp; notes</li>
+              </ul>
+            </div>
+            <div className="pr-boundary-col pr-boundary-no">
+              <span className="lp-pill lp-pill-pink">Never collected</span>
+              <ul>
+                <li>Your LeetCode password</li>
+                <li>Your solution source code</li>
+                <li>Ad networks or analytics trackers</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <nav className="pr-section-nav" aria-label="Privacy sections">
+        <a href="#pr-flow" onClick={e => { e.preventDefault(); document.getElementById('pr-flow')?.scrollIntoView({ behavior: 'smooth' }); }}>01 Data flow</a>
+        <a href="#pr-storage" onClick={e => { e.preventDefault(); document.getElementById('pr-storage')?.scrollIntoView({ behavior: 'smooth' }); }}>02 Storage</a>
+        <a href="#pr-operations" onClick={e => { e.preventDefault(); document.getElementById('pr-operations')?.scrollIntoView({ behavior: 'smooth' }); }}>03 Operations</a>
+        <a href="#pr-controls" onClick={e => { e.preventDefault(); document.getElementById('pr-controls')?.scrollIntoView({ behavior: 'smooth' }); }}>04 Controls</a>
+      </nav>
+
+      <div className="pr-world">
+        <section className="pr-section" id="pr-flow" aria-labelledby="pr-flow-title">
+          <div className="pr-section-head">
+            <span className="lp-step-num lp-num-pink">01</span>
+            <div>
+              <h2 id="pr-flow-title">How practice data flows</h2>
+              <p className="pr-prose">The Chrome extension reads accepted-submission status from your active LeetCode tab, never your code or login credentials.</p>
+            </div>
+          </div>
+
+          <div className="pr-flow-diagram" role="region" aria-label="Extension to workspace data flow">
+            <div className="pr-flow-node">
+              <span className="pr-node-step">Step A</span>
+              <h3>LeetCode tab</h3>
+              <p>Reads problem title, difficulty, topic tags, and recent accepted solves.</p>
+            </div>
+            <FlowArrow />
+            <div className="pr-flow-node">
+              <span className="pr-node-step">Step B</span>
+              <h3>Chrome extension</h3>
+              <p>Holds drafts, queues, and import checkpoints on your device across restarts.</p>
+            </div>
+            <FlowArrow />
+            <div className="pr-flow-node pr-flow-node-final">
+              <span className="pr-node-step">Step C</span>
+              <h3>Your workspace</h3>
+              <p>Saves your chosen pattern, help level, practice date, and optional notes.</p>
+            </div>
+          </div>
+
+          <div className="pr-example-card" aria-label="Example saved problem record">
+            <div className="pr-example-header">
+              <strong>Example record</strong>
+              <span>Two Sum</span>
+              <span className="pr-diff-badge">Easy</span>
+            </div>
+            <div className="pr-example-cols">
+              <div className="pr-example-group pr-ex-saved">
+                <span className="pr-ex-label">Saved to Recall</span>
+                <code>pattern: &quot;Arrays &amp; hashing&quot;</code>
+                <code>helpLevel: &quot;Solo&quot;</code>
+                <code>practicedAt: &quot;2026-10-10&quot;</code>
+              </div>
+              <div className="pr-example-group pr-ex-skipped">
+                <span className="pr-ex-label">Stays off Recall</span>
+                <code>solutionCode: not collected</code>
+                <code>leetcodePassword: never asked</code>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="pr-section" id="pr-storage" aria-labelledby="pr-storage-title">
+          <div className="pr-section-head">
+            <span className="lp-step-num lp-num-yellow">02</span>
+            <div>
+              <h2 id="pr-storage-title">Where everything lives</h2>
+              <p className="pr-prose">Device state, authentication, and workspace practice records stay isolated across three layers.</p>
+            </div>
+          </div>
+
+          <div className="pr-storage-grid">
+            <article className="pr-card">
+              <span className="pr-chip pr-chip-blue">On your device</span>
+              <h3>Chrome profile &amp; browser</h3>
+              <p>Browser storage holds your web session. Extension storage keeps tokens, drafts, queues, and import checkpoints—cleared on sign-out or uninstall.</p>
+            </article>
+            <article className="pr-card">
+              <span className="pr-chip pr-chip-yellow">Hosted services</span>
+              <h3>Render &amp; Supabase Auth</h3>
+              <p>Render serves the website and API; Supabase handles email login and password recovery. Providers may retain standard operational server logs.</p>
+            </article>
+            <article className="pr-card">
+              <span className="pr-chip pr-chip-lime">Data isolation</span>
+              <h3>Separated DB workspaces</h3>
+              <p>Each verified account uses a dedicated database workspace. Local development runs in local PostgreSQL, completely separate from hosted accounts.</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="pr-section" id="pr-operations" aria-labelledby="pr-ops-title">
+          <div className="pr-section-head">
+            <span className="lp-step-num lp-num-lime">03</span>
+            <div>
+              <h2 id="pr-ops-title">Why it is used &amp; retention limits</h2>
+              <p className="pr-prose">Practice logs build your pattern coverage and queue estimates—while operational logs auto-expire on strict schedules.</p>
+            </div>
+          </div>
+
+          <div className="pr-ops-grid">
+            <article className="pr-card">
+              <h3>Queue signals &amp; deduplication</h3>
+              <ul className="pr-list">
+                <li><strong>Coverage &amp; strength:</strong> Combines experience, recency, and independence to estimate readiness (not a tested memory score).</li>
+                <li><strong>No double-counting:</strong> Import checkpoints and request IDs recover interrupted saves cleanly.</li>
+              </ul>
+            </article>
+            <article className="pr-card">
+              <h3>Diagnostics &amp; owner guardrails</h3>
+              <div className="pr-retention-table">
+                <div><span>API diagnostics (timing, status)</span><code>30 days</code></div>
+                <div><span>Owner access logs</span><code>90 days</code></div>
+                <div><span>Owner email view example</span><code>a***@domain.com</code></div>
+              </div>
+              <p className="pr-card-note">The private owner dashboard requires MFA, masks emails by default, logs a support reason before any reveal, and never exposes notes or solution code.</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="pr-section" id="pr-controls" aria-labelledby="pr-controls-title">
+          <div className="pr-section-head">
+            <span className="lp-step-num lp-num-pink">04</span>
+            <div>
+              <h2 id="pr-controls-title">Your controls &amp; deletion</h2>
+              <p className="pr-prose">Export a restorable JSON backup anytime, or permanently delete your workspace from Settings.</p>
+            </div>
+          </div>
+
+          <div className="pr-controls-grid">
+            <div className="pr-card">
+              <h3>Export, backup &amp; sign-out</h3>
+              <p>Download restorable backups, export account data, or fix recordings in Settings. Signing out clears that browser session without erasing saved practice.</p>
+              <a className="lp-pixel-btn pr-btn" href="#/settings"><span className="lp-play-tri" aria-hidden="true">&#9654;</span>Open data controls</a>
+            </div>
+            <div className="pr-card">
+              <h3>Account deletion flow</h3>
+              <ol className="pr-mini-steps">
+                <li><strong>1. Confirm</strong><span>Enter password and typed confirmation</span></li>
+                <li><strong>2. Wipe</strong><span>Removes Recall DB workspace, diagnostics &amp; Supabase login</span></li>
+                <li><strong>3. Block reuse</strong><span>Keeps minimal block ID so deleted accounts cannot recreate</span></li>
+              </ol>
+              <p className="pr-card-note">Downloaded JSON backups and other Chrome profiles must be cleared separately. Failed cleanups queue and block workspace access until retry completes.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="pr-support-card" aria-labelledby="pr-support-title">
+          <div>
+            <h2 id="pr-support-title">Support &amp; preview notice</h2>
+            <p>Recall is an independent project and is not affiliated with LeetCode. During this preview, keep a downloaded backup of practice you want to preserve—a formal operational backup retention policy will be published before wider launch.</p>
+          </div>
+          <div className="pr-support-links">
+            <SupportLink className="lp-secondary-link">Email bhuvandhiman.pvt@gmail.com</SupportLink>
+            <a className="lp-secondary-link" href="#/home">Back to Recall</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
 }
