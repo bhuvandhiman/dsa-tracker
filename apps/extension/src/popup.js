@@ -13,7 +13,7 @@ let recallReady = false;
 
 async function readProblem() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if(!tab)throw new Error('Open a LeetCode problem tab first.');
+  if (!tab) throw new Error('Open a LeetCode problem tab first.');
   const response = await chrome.tabs.sendMessage(tab.id, { type: 'GET_CURRENT_PROBLEM' });
   if (response?.status !== 'content-script-ready') throw new Error('Unexpected reply. Reload the extension and refresh this page.');
   if (response.problem === null) return null;
@@ -34,25 +34,25 @@ async function checkExtension() {
   launchStatus.textContent = '';
   worker.textContent = 'Checking extension…';
   problem.textContent = 'Checking this tab…';
-  const apiStatus=document.querySelector('#api');
-  const accountStatus=document.querySelector('#account');
-  if(accountStatus){
-    accountStatus.textContent='Checking LeetCode sign-in…';
-    chrome.tabs.query({url:'https://leetcode.com/*'}).then(async tabs=>{
-      const tab=tabs.find(item=>item.active)||tabs[0];if(!tab)throw new Error('Open a signed-in LeetCode tab.');
-      const data=await chrome.tabs.sendMessage(tab.id,{type:'GET_ACCOUNT_STATUS'});
-      if(!data.username)throw new Error(data.error||'Refresh LeetCode after reloading Recall.');
-      accountStatus.textContent='LeetCode signed in as '+data.username;
-    }).catch(error=>{accountStatus.textContent=error.message;});
+  const apiStatus = document.querySelector('#api');
+  const accountStatus = document.querySelector('#account');
+  if (accountStatus) {
+    accountStatus.textContent = 'Checking LeetCode sign-in…';
+    chrome.tabs.query({ url: 'https://leetcode.com/*' }).then(async tabs => {
+      const tab = tabs.find(item => item.active) || tabs[0]; if (!tab) throw new Error('Open a signed-in LeetCode tab.');
+      const data = await chrome.tabs.sendMessage(tab.id, { type: 'GET_ACCOUNT_STATUS' });
+      if (!data.username) throw new Error(data.error || 'Refresh LeetCode after reloading Recall.');
+      accountStatus.textContent = 'LeetCode signed in as ' + data.username;
+    }).catch(error => { accountStatus.textContent = error.message; });
   }
-  const readiness=apiStatus?(async()=>{
-    apiStatus.textContent=recallRuntime.apiOrigin.startsWith('https:')?'Checking Recall connection…':'Checking local API and database…';
-    await connection().then(()=>api('/ready')).then(async data=>{
-      if(data.status!=='ready')throw new Error('Database is not ready.');
-      recallReady=true;
-      apiStatus.textContent='Recall is ready to save your practice.';
-    }).catch(error=>{apiStatus.textContent=error.message;});
-  })():Promise.resolve();
+  const readiness = apiStatus ? (async () => {
+    apiStatus.textContent = recallRuntime.apiOrigin.startsWith('https:') ? 'Checking Recall connection…' : 'Checking local API and database…';
+    await connection().then(() => api('/ready')).then(async data => {
+      if (data.status !== 'ready') throw new Error('Database is not ready.');
+      recallReady = true;
+      apiStatus.textContent = 'Recall is ready to save your practice.';
+    }).catch(error => { apiStatus.textContent = error.message; });
+  })() : Promise.resolve();
   try {
     const response = await chrome.runtime.sendMessage({ type: 'PING' });
     worker.textContent = response?.status === 'worker-ready' ? `Extension loaded · v${response.version}` : 'Service worker did not respond as expected.';
@@ -88,7 +88,7 @@ async function openRecorder() {
     const result = await chrome.tabs.sendMessage(tab.id, { type: 'SHOW_RECORDER' });
     if (!result?.opened) throw new Error('Panel unavailable');
     window.close();
-  } catch(error) {
+  } catch (error) {
     currentProblem = null;
     launchStatus.textContent = error.message || 'Could not open the panel. Return to the LeetCode problem and click Check again.';
   } finally {

@@ -11,7 +11,7 @@ import { backupLimitError } from '../../shared/backup-limits.js';
 
 // New classification captures hash normalized user choices, not a derived
 // unit that a future classifier refinement could change. Legacy hashes stay exact.
-const captureHash=input=>createHash('sha256').update(JSON.stringify(input.captureIdentity||{problem:input.problem,attempt:input.attempt})).digest('hex');
+const captureHash = input => createHash('sha256').update(JSON.stringify(input.captureIdentity || { problem: input.problem, attempt: input.attempt })).digest('hex');
 
 const problemSelect = `SELECT p.id, p.platform, p.external_id AS "externalId", p.title, p.url, p.difficulty, p.provider_topics AS "providerTopics",
   (SELECT unit_slug FROM problem_placements WHERE problem_id=p.id) AS "placementOverride",
@@ -29,134 +29,134 @@ export function createRepository(pool) {
     const { rows } = await client.query('SELECT slug FROM patterns WHERE slug = ANY($1::text[])', [slugs]);
     if (rows.length !== slugs.length) throw new DomainError(400, 'One or more patterns do not exist. Use GET /api/patterns.');
   }
-  async function lockAccount(client,username) {
-    await client.query('INSERT INTO workspace_account(username) VALUES($1) ON CONFLICT DO NOTHING',[username]);
-    const saved=(await client.query('SELECT username FROM workspace_account FOR UPDATE')).rows[0];
-    if(saved.username!==username)throw new DomainError(409,'Use the original LeetCode account: '+saved.username);
+  async function lockAccount(client, username) {
+    await client.query('INSERT INTO workspace_account(username) VALUES($1) ON CONFLICT DO NOTHING', [username]);
+    const saved = (await client.query('SELECT username FROM workspace_account FOR UPDATE')).rows[0];
+    if (saved.username !== username) throw new DomainError(409, 'Use the original LeetCode account: ' + saved.username);
   }
-  async function classifiedProblems(client=pool) {
+  async function classifiedProblems(client = pool) {
     const rows = (await client.query(problemSelect)).rows;
-    return rows.map(problem => ({...problem, placement:classifyProblem(problem)}));
+    return rows.map(problem => ({ ...problem, placement: classifyProblem(problem) }));
   }
   return {
     async readiness() {
       await pool.query('SELECT 1 FROM workspace_goal LIMIT 1');
       const account = (await pool.query('SELECT username FROM workspace_account')).rows[0]?.username || null;
-      return { status:'ready', database:'connected', account, storage:'Local PostgreSQL workspace', timeZone:'Asia/Calcutta' };
+      return { status: 'ready', database: 'connected', account, storage: 'Local PostgreSQL workspace', timeZone: 'Asia/Calcutta' };
     },
     async backup() {
       return transaction(async client => {
         await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-        const backup=await exportBackup(client),limitError=backupLimitError(backup);
-        if(limitError)throw new DomainError(413,limitError);
+        const backup = await exportBackup(client), limitError = backupLimitError(backup);
+        if (limitError) throw new DomainError(413, limitError);
         return backup;
       });
     },
     async restoreBackup(backup) {
-      try { return await transaction(async client => { await client.query('LOCK TABLE workspace_account,problems,attempts IN EXCLUSIVE MODE'); return restoreBackup(client,backup); }); }
-      catch(error){if(/^22|^23/.test(error.code||''))throw new DomainError(400,'Backup records are invalid or inconsistent. No records were changed.');throw error;}
+      try { return await transaction(async client => { await client.query('LOCK TABLE workspace_account,problems,attempts IN EXCLUSIVE MODE'); return restoreBackup(client, backup); }); }
+      catch (error) { if (/^22|^23/.test(error.code || '')) throw new DomainError(400, 'Backup records are invalid or inconsistent. No records were changed.'); throw error; }
     },
     async restoreAttempt(id, revision) {
-      const result=await pool.query('UPDATE attempts SET deleted_at=NULL,revision=revision+1 WHERE id=$1 AND revision=$2 AND deleted_at IS NOT NULL RETURNING id',[id,revision]);
-      if(!result.rowCount) throw new DomainError(409,'This recording changed. Refresh removed recordings before restoring.');
-      return {restored:true};
+      const result = await pool.query('UPDATE attempts SET deleted_at=NULL,revision=revision+1 WHERE id=$1 AND revision=$2 AND deleted_at IS NOT NULL RETURNING id', [id, revision]);
+      if (!result.rowCount) throw new DomainError(409, 'This recording changed. Refresh removed recordings before restoring.');
+      return { restored: true };
     },
-    async removedAttempts({limit,offset}) {
-      return (await pool.query(attemptSelect+' WHERE a.deleted_at IS NOT NULL ORDER BY a.deleted_at DESC LIMIT $1 OFFSET $2',[limit,offset])).rows;
+    async removedAttempts({ limit, offset }) {
+      return (await pool.query(attemptSelect + ' WHERE a.deleted_at IS NOT NULL ORDER BY a.deleted_at DESC LIMIT $1 OFFSET $2', [limit, offset])).rows;
     },
     async captureStatus(input) {
-      const row=(await pool.query('SELECT id,deleted_at,request_hash FROM attempts WHERE id=$1',[input.attempt.requestId])).rows[0];
-      if(!row)return {status:'missing'};
-      const hash=captureHash(input);
-      const a=input.attempt;
-      const oldHash=!a.practiceUnit&&a.approachSource==='inferred'&&a.captureSource==='manual'&&!a.submissionId ? createHash('sha256').update(JSON.stringify({problem:input.problem,attempt:{requestId:a.requestId,assistance:a.assistance,attemptedAt:a.attemptedAt,patternSlugs:a.patternSlugs,notes:a.notes,patternSource:a.patternSource}})).digest('hex') : null;
-      return {status:row.deleted_at?'removed':[hash,oldHash].includes(row.request_hash)?'saved':'conflict',id:row.id};
+      const row = (await pool.query('SELECT id,deleted_at,request_hash FROM attempts WHERE id=$1', [input.attempt.requestId])).rows[0];
+      if (!row) return { status: 'missing' };
+      const hash = captureHash(input);
+      const a = input.attempt;
+      const oldHash = !a.practiceUnit && a.approachSource === 'inferred' && a.captureSource === 'manual' && !a.submissionId ? createHash('sha256').update(JSON.stringify({ problem: input.problem, attempt: { requestId: a.requestId, assistance: a.assistance, attemptedAt: a.attemptedAt, patternSlugs: a.patternSlugs, notes: a.notes, patternSource: a.patternSource } })).digest('hex') : null;
+      return { status: row.deleted_at ? 'removed' : [hash, oldHash].includes(row.request_hash) ? 'saved' : 'conflict', id: row.id };
     },
     async practiceContext(problem) {
-      const saved=(await pool.query(problemSelect+' WHERE p.platform=$1 AND p.external_id=$2',[problem.platform,problem.externalId])).rows[0];
-      return {units:retentionUnits,practiceUnit:classifyProblem(saved||problem).unit};
+      const saved = (await pool.query(problemSelect + ' WHERE p.platform=$1 AND p.external_id=$2', [problem.platform, problem.externalId])).rows[0];
+      return { units: retentionUnits, practiceUnit: classifyProblem(saved || problem).unit };
     },
     async retention() {
       // Counts, classification and evidence must describe the same committed
       // workspace, even if an import or edit completes between these queries.
-      const {response,savedGoal,snapshot}=await transaction(async client=>{
+      const { response, savedGoal, snapshot } = await transaction(async client => {
         await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-        const classified=await classifiedProblems(client);
-        const {tracked:problems,excluded}=splitDsaTrackingProblems(classified);
-        const trackedIds=new Set(problems.map(problem=>problem.id));
-        const events=(await client.query(`SELECT problem_id AS "problemId",attempted_at AS at,assistance,practice_unit AS "practiceUnit" FROM attempts WHERE deleted_at IS NULL UNION ALL SELECT i.problem_id,i.submitted_at,'unknown',NULL FROM imported_submissions i WHERE NOT EXISTS(SELECT 1 FROM attempts a WHERE a.problem_id=i.problem_id AND a.deleted_at IS NULL AND (a.submission_id=i.submission_id OR (a.attempted_at AT TIME ZONE 'Asia/Calcutta')::date=(i.submitted_at AT TIME ZONE 'Asia/Calcutta')::date))`)).rows.filter(event=>trackedIds.has(event.problemId));
-        const result=overview(problems,events);
-        const savedGoal=(await client.query('SELECT profile,target,queue_snapshot FROM workspace_goal WHERE singleton=true')).rows[0];
-        if(!savedGoal) return {response:{...result,excluded,goal:unconfiguredGoal()}};
-        const solvedRows=(await client.query(`SELECT problem_id FROM attempts WHERE deleted_at IS NULL
+        const classified = await classifiedProblems(client);
+        const { tracked: problems, excluded } = splitDsaTrackingProblems(classified);
+        const trackedIds = new Set(problems.map(problem => problem.id));
+        const events = (await client.query(`SELECT problem_id AS "problemId",attempted_at AS at,assistance,practice_unit AS "practiceUnit" FROM attempts WHERE deleted_at IS NULL UNION ALL SELECT i.problem_id,i.submitted_at,'unknown',NULL FROM imported_submissions i WHERE NOT EXISTS(SELECT 1 FROM attempts a WHERE a.problem_id=i.problem_id AND a.deleted_at IS NULL AND (a.submission_id=i.submission_id OR (a.attempted_at AT TIME ZONE 'Asia/Calcutta')::date=(i.submitted_at AT TIME ZONE 'Asia/Calcutta')::date))`)).rows.filter(event => trackedIds.has(event.problemId));
+        const result = overview(problems, events);
+        const savedGoal = (await client.query('SELECT profile,target,queue_snapshot FROM workspace_goal WHERE singleton=true')).rows[0];
+        if (!savedGoal) return { response: { ...result, excluded, goal: unconfiguredGoal() } };
+        const solvedRows = (await client.query(`SELECT problem_id FROM attempts WHERE deleted_at IS NULL
           UNION SELECT problem_id FROM historical_solves
           UNION SELECT problem_id FROM imported_submissions`)).rows;
-        const solvedIds=new Set(solvedRows.map(row=>row.problem_id));
-        const goal=goalCoverage(problems.filter(problem=>solvedIds.has(problem.id)),savedGoal);
-        const categories=applyGoalOrdering(result.categories,goal,savedGoal.queue_snapshot);
-        const snapshot=goalQueueSnapshot(categories,goal);
-        return {response:{...result,excluded,goal,categories},savedGoal,snapshot};
+        const solvedIds = new Set(solvedRows.map(row => row.problem_id));
+        const goal = goalCoverage(problems.filter(problem => solvedIds.has(problem.id)), savedGoal);
+        const categories = applyGoalOrdering(result.categories, goal, savedGoal.queue_snapshot);
+        const snapshot = goalQueueSnapshot(categories, goal);
+        return { response: { ...result, excluded, goal, categories }, savedGoal, snapshot };
       });
-      if(!savedGoal)return response;
+      if (!savedGoal) return response;
       // Optimistic update prevents a concurrent refresh or goal edit from
       // overwriting newer derived queue memory.
-      await pool.query('UPDATE workspace_goal SET queue_snapshot=$1 WHERE singleton=true AND profile=$2 AND target=$3 AND queue_snapshot IS NOT DISTINCT FROM $4::jsonb AND queue_snapshot IS DISTINCT FROM $1::jsonb',[JSON.stringify(snapshot),savedGoal.profile,savedGoal.target,savedGoal.queue_snapshot?JSON.stringify(savedGoal.queue_snapshot):null]);
+      await pool.query('UPDATE workspace_goal SET queue_snapshot=$1 WHERE singleton=true AND profile=$2 AND target=$3 AND queue_snapshot IS NOT DISTINCT FROM $4::jsonb AND queue_snapshot IS DISTINCT FROM $1::jsonb', [JSON.stringify(snapshot), savedGoal.profile, savedGoal.target, savedGoal.queue_snapshot ? JSON.stringify(savedGoal.queue_snapshot) : null]);
       return response;
     },
     async goal() {
-      const row=(await pool.query('SELECT profile,target,policy_version AS "policyVersion",updated_at AS "updatedAt" FROM workspace_goal WHERE singleton=true')).rows[0];
-      return row?{configured:true,...row}:{...unconfiguredGoal()};
+      const row = (await pool.query('SELECT profile,target,policy_version AS "policyVersion",updated_at AS "updatedAt" FROM workspace_goal WHERE singleton=true')).rows[0];
+      return row ? { configured: true, ...row } : { ...unconfiguredGoal() };
     },
-    async setGoal({profile,target}) {
-      const row=(await pool.query(`INSERT INTO workspace_goal(singleton,profile,target,policy_version,updated_at)
+    async setGoal({ profile, target }) {
+      const row = (await pool.query(`INSERT INTO workspace_goal(singleton,profile,target,policy_version,updated_at)
         VALUES(true,$1,$2,$3,CURRENT_TIMESTAMP)
         ON CONFLICT(singleton) DO UPDATE SET profile=EXCLUDED.profile,target=EXCLUDED.target,policy_version=EXCLUDED.policy_version,updated_at=CURRENT_TIMESTAMP,queue_snapshot=CASE WHEN workspace_goal.profile IS DISTINCT FROM EXCLUDED.profile OR workspace_goal.target IS DISTINCT FROM EXCLUDED.target THEN NULL ELSE workspace_goal.queue_snapshot END
-        RETURNING profile,target,policy_version AS "policyVersion",updated_at AS "updatedAt"`,[profile,target,GOAL_POLICY_VERSION])).rows[0];
-      return {configured:true,...row};
+        RETURNING profile,target,policy_version AS "policyVersion",updated_at AS "updatedAt"`, [profile, target, GOAL_POLICY_VERSION])).rows[0];
+      return { configured: true, ...row };
     },
-    async setPlacement(id,unit,manual=false) {
-      return transaction(async client=>{
-        if(!(await client.query('SELECT id FROM problems WHERE id=$1 FOR UPDATE',[id])).rowCount) throw new DomainError(404,'Problem not found.');
-        const problem=(await client.query(problemSelect+' WHERE p.id=$1',[id])).rows[0];
-        if(unit&&!retentionUnits.some(candidate=>candidate.slug===unit)) throw new DomainError(400,'Choose a valid primary pattern.');
-        if(unit&&!manual&&!candidateUnits(problem).some(candidate=>candidate.unit===unit)) throw new DomainError(400,'Choose an approach supported by this problem\'s LeetCode topics.');
-        await client.query('DELETE FROM problem_placements WHERE problem_id=$1',[id]);
-        if(unit) await client.query('INSERT INTO problem_placements VALUES($1,$2)',[id,unit]);
-        return {saved:true};
+    async setPlacement(id, unit, manual = false) {
+      return transaction(async client => {
+        if (!(await client.query('SELECT id FROM problems WHERE id=$1 FOR UPDATE', [id])).rowCount) throw new DomainError(404, 'Problem not found.');
+        const problem = (await client.query(problemSelect + ' WHERE p.id=$1', [id])).rows[0];
+        if (unit && !retentionUnits.some(candidate => candidate.slug === unit)) throw new DomainError(400, 'Choose a valid primary pattern.');
+        if (unit && !manual && !candidateUnits(problem).some(candidate => candidate.unit === unit)) throw new DomainError(400, 'Choose an approach supported by this problem\'s LeetCode topics.');
+        await client.query('DELETE FROM problem_placements WHERE problem_id=$1', [id]);
+        if (unit) await client.query('INSERT INTO problem_placements VALUES($1,$2)', [id, unit]);
+        return { saved: true };
       });
     },
     async recentStatus(id) {
-      return (await pool.query('SELECT username,completed FROM recent_imports WHERE installation_id=$1',[id])).rows[0]||{completed:false};
+      return (await pool.query('SELECT username,completed FROM recent_imports WHERE installation_id=$1', [id])).rows[0] || { completed: false };
     },
-    async importRecent({installationId,username,submissions}) {
-      return transaction(async client=>{
-        await lockAccount(client,username);
-        const legacy=(await client.query('SELECT username FROM legacy_imports WHERE installation_id=$1',[installationId])).rows[0];
-        if(legacy&&legacy.username!==username) throw new DomainError(409,'Use the same LeetCode account as your legacy import.');
-        await client.query('INSERT INTO recent_imports(installation_id,username) VALUES($1,$2) ON CONFLICT DO NOTHING',[installationId,username]);
-        const job=(await client.query('SELECT * FROM recent_imports WHERE installation_id=$1 FOR UPDATE',[installationId])).rows[0];
-        if(job.username!==username) throw new DomainError(409,'This initialization belongs to a different account.');
-        if(job.completed) return {completed:true,added:0};
-        const ids=await upsertImportedProblems(client,submissions);
-        const added=await insertRecentEvidence(client,username,submissions,ids);
-        await client.query('UPDATE recent_imports SET completed=true WHERE installation_id=$1',[installationId]);
-        return {completed:true,added,alreadyPresent:submissions.length-added,excluded:submissions.filter(p=>!isDsaTrackingProblem(p)).length};
+    async importRecent({ installationId, username, submissions }) {
+      return transaction(async client => {
+        await lockAccount(client, username);
+        const legacy = (await client.query('SELECT username FROM legacy_imports WHERE installation_id=$1', [installationId])).rows[0];
+        if (legacy && legacy.username !== username) throw new DomainError(409, 'Use the same LeetCode account as your legacy import.');
+        await client.query('INSERT INTO recent_imports(installation_id,username) VALUES($1,$2) ON CONFLICT DO NOTHING', [installationId, username]);
+        const job = (await client.query('SELECT * FROM recent_imports WHERE installation_id=$1 FOR UPDATE', [installationId])).rows[0];
+        if (job.username !== username) throw new DomainError(409, 'This initialization belongs to a different account.');
+        if (job.completed) return { completed: true, added: 0 };
+        const ids = await upsertImportedProblems(client, submissions);
+        const added = await insertRecentEvidence(client, username, submissions, ids);
+        await client.query('UPDATE recent_imports SET completed=true WHERE installation_id=$1', [installationId]);
+        return { completed: true, added, alreadyPresent: submissions.length - added, excluded: submissions.filter(p => !isDsaTrackingProblem(p)).length };
       });
     },
     async legacyStatus(id) {
-      return (await pool.query('SELECT username,completed FROM legacy_imports WHERE installation_id=$1',[id])).rows[0] || {completed:false};
+      return (await pool.query('SELECT username,completed FROM legacy_imports WHERE installation_id=$1', [id])).rows[0] || { completed: false };
     },
-    async importLegacy({installationId,username,problems,complete}) {
+    async importLegacy({ installationId, username, problems, complete }) {
       return transaction(async client => {
-        await lockAccount(client,username);
-        await client.query('INSERT INTO legacy_imports(installation_id,username) VALUES($1,$2) ON CONFLICT DO NOTHING',[installationId,username]);
-        const job=(await client.query('SELECT username,completed FROM legacy_imports WHERE installation_id=$1 FOR UPDATE',[installationId])).rows[0];
-        if (job.username!==username) throw new DomainError(409,'This import belongs to a different LeetCode account. Sign back into '+job.username+'.');
-        if (job.completed) return {completed:true,added:0};
-        const ids=await upsertImportedProblems(client,problems);
-        const added=ids.length?(await client.query('INSERT INTO historical_solves(problem_id) SELECT DISTINCT unnest($1::integer[]) ON CONFLICT DO NOTHING RETURNING problem_id',[ids])).rowCount:0;
-        if(complete) await client.query('UPDATE legacy_imports SET completed=true WHERE installation_id=$1',[installationId]);
-        return {completed:complete,added,alreadyPresent:problems.length-added,excluded:problems.filter(p=>!isDsaTrackingProblem(p)).length};
+        await lockAccount(client, username);
+        await client.query('INSERT INTO legacy_imports(installation_id,username) VALUES($1,$2) ON CONFLICT DO NOTHING', [installationId, username]);
+        const job = (await client.query('SELECT username,completed FROM legacy_imports WHERE installation_id=$1 FOR UPDATE', [installationId])).rows[0];
+        if (job.username !== username) throw new DomainError(409, 'This import belongs to a different LeetCode account. Sign back into ' + job.username + '.');
+        if (job.completed) return { completed: true, added: 0 };
+        const ids = await upsertImportedProblems(client, problems);
+        const added = ids.length ? (await client.query('INSERT INTO historical_solves(problem_id) SELECT DISTINCT unnest($1::integer[]) ON CONFLICT DO NOTHING RETURNING problem_id', [ids])).rowCount : 0;
+        if (complete) await client.query('UPDATE legacy_imports SET completed=true WHERE installation_id=$1', [installationId]);
+        return { completed: complete, added, alreadyPresent: problems.length - added, excluded: problems.filter(p => !isDsaTrackingProblem(p)).length };
       });
     },
     async capture(input) {
@@ -164,51 +164,51 @@ export function createRepository(pool) {
       // Older extension drafts must still recover a committed save after an upgrade.
       const a = input.attempt;
       const legacyHash = !a.practiceUnit && a.approachSource === 'inferred' && a.captureSource === 'manual' && !a.submissionId
-        ? createHash('sha256').update(JSON.stringify({problem:input.problem,attempt:{requestId:a.requestId,assistance:a.assistance,attemptedAt:a.attemptedAt,patternSlugs:a.patternSlugs,notes:a.notes,patternSource:a.patternSource}})).digest('hex') : null;
+        ? createHash('sha256').update(JSON.stringify({ problem: input.problem, attempt: { requestId: a.requestId, assistance: a.assistance, attemptedAt: a.attemptedAt, patternSlugs: a.patternSlugs, notes: a.notes, patternSource: a.patternSource } })).digest('hex') : null;
       return transaction(async client => {
         const p = input.problem, a = input.attempt;
-        if(input.username) await lockAccount(client,input.username);
-        const existing=(await client.query('SELECT request_hash,deleted_at FROM attempts WHERE id=$1 FOR UPDATE',[a.requestId])).rows[0];
-        if(!input.username && !existing && (await client.query('SELECT username FROM workspace_account')).rowCount) throw new DomainError(409,'Verify the signed-in LeetCode account before recording. Reload the updated extension and refresh LeetCode.');
-        if(existing){
-          if(existing.deleted_at || ![hash,legacyHash].includes(existing.request_hash))throw new DomainError(409,'This recording ID was already used. Refresh the panel before making a new recording.');
+        if (input.username) await lockAccount(client, input.username);
+        const existing = (await client.query('SELECT request_hash,deleted_at FROM attempts WHERE id=$1 FOR UPDATE', [a.requestId])).rows[0];
+        if (!input.username && !existing && (await client.query('SELECT username FROM workspace_account')).rowCount) throw new DomainError(409, 'Verify the signed-in LeetCode account before recording. Reload the updated extension and refresh LeetCode.');
+        if (existing) {
+          if (existing.deleted_at || ![hash, legacyHash].includes(existing.request_hash)) throw new DomainError(409, 'This recording ID was already used. Refresh the panel before making a new recording.');
           // An identical retry acknowledges the stored recording; it must not
           // revert tags or difficulty imported/edited after the original save.
-          return {created:false,attempt:(await client.query(`${attemptSelect} WHERE a.id=$1`,[a.requestId])).rows[0]};
+          return { created: false, attempt: (await client.query(`${attemptSelect} WHERE a.id=$1`, [a.requestId])).rows[0] };
         }
         await requirePatterns(client, [...new Set([...p.patternSlugs, ...a.patternSlugs])]);
         await client.query(`INSERT INTO problems(platform,external_id,title,url,difficulty) VALUES($1,$2,$3,$4,$5)
-          ON CONFLICT(platform,external_id) DO NOTHING`,[p.platform,p.externalId,p.title,p.url,p.difficulty]);
-        const id=(await client.query('SELECT id FROM problems WHERE platform=$1 AND external_id=$2',[p.platform,p.externalId])).rows[0].id;
-        await client.query('UPDATE problems SET difficulty=COALESCE(difficulty,$2) WHERE id=$1',[id,p.difficulty]);
-        if (Array.isArray(input.providerTopics)) await client.query('UPDATE problems SET provider_topics=$2::jsonb WHERE id=$1',[id,JSON.stringify(input.providerTopics)]);
-        const inserted=await client.query(`INSERT INTO attempts(id,problem_id,assistance,notes,attempted_at,request_hash,pattern_source,practice_unit,approach_source,capture_source,submission_id,selected_topics)
-          VALUES($1,$2,$3,'',$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(id) DO NOTHING RETURNING id`,[a.requestId,id,a.assistance,a.attemptedAt,hash,a.patternSource,a.practiceUnit||classifyProblem({...p,providerTopics:input.providerTopics}).unit,a.approachSource,a.captureSource,a.submissionId,JSON.stringify(a.selectedTopics)]);
+          ON CONFLICT(platform,external_id) DO NOTHING`, [p.platform, p.externalId, p.title, p.url, p.difficulty]);
+        const id = (await client.query('SELECT id FROM problems WHERE platform=$1 AND external_id=$2', [p.platform, p.externalId])).rows[0].id;
+        await client.query('UPDATE problems SET difficulty=COALESCE(difficulty,$2) WHERE id=$1', [id, p.difficulty]);
+        if (Array.isArray(input.providerTopics)) await client.query('UPDATE problems SET provider_topics=$2::jsonb WHERE id=$1', [id, JSON.stringify(input.providerTopics)]);
+        const inserted = await client.query(`INSERT INTO attempts(id,problem_id,assistance,notes,attempted_at,request_hash,pattern_source,practice_unit,approach_source,capture_source,submission_id,selected_topics)
+          VALUES($1,$2,$3,'',$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(id) DO NOTHING RETURNING id`, [a.requestId, id, a.assistance, a.attemptedAt, hash, a.patternSource, a.practiceUnit || classifyProblem({ ...p, providerTopics: input.providerTopics }).unit, a.approachSource, a.captureSource, a.submissionId, JSON.stringify(a.selectedTopics)]);
         if (!inserted.rowCount) {
-          const old=(await client.query('SELECT request_hash,deleted_at FROM attempts WHERE id=$1',[a.requestId])).rows[0];
-          if (old.deleted_at || (old.request_hash !== hash && old.request_hash !== legacyHash)) throw new DomainError(409,'This recording ID was already used. Refresh the panel before making a new recording.');
+          const old = (await client.query('SELECT request_hash,deleted_at FROM attempts WHERE id=$1', [a.requestId])).rows[0];
+          if (old.deleted_at || (old.request_hash !== hash && old.request_hash !== legacyHash)) throw new DomainError(409, 'This recording ID was already used. Refresh the panel before making a new recording.');
         } else {
-          if(p.placementOverride)await client.query('INSERT INTO problem_placements(problem_id,unit_slug) VALUES($1,$2) ON CONFLICT(problem_id) DO UPDATE SET unit_slug=EXCLUDED.unit_slug',[id,p.placementOverride]);
-          for (const slug of p.patternSlugs) await client.query('INSERT INTO problem_patterns VALUES($1,$2) ON CONFLICT DO NOTHING',[id,slug]);
-          for (const slug of a.patternSlugs) await client.query('INSERT INTO attempt_patterns VALUES($1,$2)',[a.requestId,slug]);
+          if (p.placementOverride) await client.query('INSERT INTO problem_placements(problem_id,unit_slug) VALUES($1,$2) ON CONFLICT(problem_id) DO UPDATE SET unit_slug=EXCLUDED.unit_slug', [id, p.placementOverride]);
+          for (const slug of p.patternSlugs) await client.query('INSERT INTO problem_patterns VALUES($1,$2) ON CONFLICT DO NOTHING', [id, slug]);
+          for (const slug of a.patternSlugs) await client.query('INSERT INTO attempt_patterns VALUES($1,$2)', [a.requestId, slug]);
         }
-        return { created: Boolean(inserted.rowCount), attempt: (await client.query(`${attemptSelect} WHERE a.id=$1`,[a.requestId])).rows[0] };
+        return { created: Boolean(inserted.rowCount), attempt: (await client.query(`${attemptSelect} WHERE a.id=$1`, [a.requestId])).rows[0] };
       });
     },
-    async library({ limit, offset, q = '', pattern = '', status='all', category = '', difficulty='', dates='all', sort='newest' }) {
-      return transaction(async client=>{
+    async library({ limit, offset, q = '', pattern = '', status = 'all', category = '', difficulty = '', dates = 'all', sort = 'newest' }) {
+      return transaction(async client => {
         const classified = await classifiedProblems(client);
-        const details = new Map(classified.map(p=>[p.id,p]));
+        const details = new Map(classified.map(p => [p.id, p]));
         const dsaProblems = classified.filter(isDsaTrackingProblem);
-        const dsaIds = new Set(dsaProblems.map(problem=>problem.id));
-        const categoryIds = dsaProblems.filter(p=>p.placement.category===category || p.placement.subpattern===category || unitForPlacement(p.placement)===category || (category==='knapsack'&&p.placement.subpattern?.startsWith('knapsack-'))).map(p=>p.id);
-        if(category) {
-          const unitSlugs=retentionUnits.filter(u=>u.slug===category||u.category===category).map(u=>u.slug);
-          const practiced=(await client.query('SELECT DISTINCT problem_id FROM attempts WHERE deleted_at IS NULL AND practice_unit=ANY($1::text[])',[unitSlugs])).rows;
-          categoryIds.push(...practiced.map(r=>r.problem_id).filter(id=>dsaIds.has(id)));
+        const dsaIds = new Set(dsaProblems.map(problem => problem.id));
+        const categoryIds = dsaProblems.filter(p => p.placement.category === category || p.placement.subpattern === category || unitForPlacement(p.placement) === category || (category === 'knapsack' && p.placement.subpattern?.startsWith('knapsack-'))).map(p => p.id);
+        if (category) {
+          const unitSlugs = retentionUnits.filter(u => u.slug === category || u.category === category).map(u => u.slug);
+          const practiced = (await client.query('SELECT DISTINCT problem_id FROM attempts WHERE deleted_at IS NULL AND practice_unit=ANY($1::text[])', [unitSlugs])).rows;
+          categoryIds.push(...practiced.map(r => r.problem_id).filter(id => dsaIds.has(id)));
         }
         const difficultyOrder = "CASE difficulty WHEN 'easy' THEN 0 WHEN 'medium' THEN 1 WHEN 'hard' THEN 2 END";
-        const order = {'difficulty-asc':`${difficultyOrder} ASC NULLS LAST,lower(title),id`,'difficulty-desc':`${difficultyOrder} DESC NULLS LAST,lower(title),id`,newest:'id DESC',title:'lower(title),id', 'oldest-practice':'"lastPracticedAt" ASC NULLS LAST,id', 'recent-practice':'"lastPracticedAt" DESC NULLS LAST,id'}[sort] || 'id DESC';
+        const order = { 'difficulty-asc': `${difficultyOrder} ASC NULLS LAST,lower(title),id`, 'difficulty-desc': `${difficultyOrder} DESC NULLS LAST,lower(title),id`, newest: 'id DESC', title: 'lower(title),id', 'oldest-practice': '"lastPracticedAt" ASC NULLS LAST,id', 'recent-practice': '"lastPracticedAt" DESC NULLS LAST,id' }[sort] || 'id DESC';
         const result = await client.query(`WITH catalog AS (
           SELECT p.*,
             (EXISTS(SELECT 1 FROM attempts a WHERE a.problem_id=p.id AND a.deleted_at IS NULL) OR EXISTS(SELECT 1 FROM imported_submissions i WHERE i.problem_id=p.id)) AS practiced,
@@ -225,14 +225,14 @@ export function createRepository(pool) {
           AND ($8='' OR difficulty=$8 OR ($8='unknown' AND difficulty IS NULL))
           AND ($9='all' OR ($9='dated' AND "lastPracticedAt" IS NOT NULL) OR ($9='undated' AND "lastPracticedAt" IS NULL) OR ($9='older30' AND "lastPracticedAt" < now()-interval '30 days')))
         SELECT (SELECT count(*)::int FROM matching) AS total,
-          COALESCE((SELECT json_agg(page) FROM (SELECT * FROM matching ORDER BY ${order} LIMIT $4 OFFSET $5) page),'[]') AS problems`, [q, pattern, status, limit, offset, category, categoryIds,difficulty,dates]);
+          COALESCE((SELECT json_agg(page) FROM (SELECT * FROM matching ORDER BY ${order} LIMIT $4 OFFSET $5) page),'[]') AS problems`, [q, pattern, status, limit, offset, category, categoryIds, difficulty, dates]);
         const resultPage = result.rows[0];
-        resultPage.problems = resultPage.problems.map(p=>{
-          const detail=details.get(p.id);
-          return {...p,placement:detail.placement,candidates:candidateUnits(detail)};
+        resultPage.problems = resultPage.problems.map(p => {
+          const detail = details.get(p.id);
+          return { ...p, placement: detail.placement, candidates: candidateUnits(detail) };
         });
         return resultPage;
-      },{readOnly:true});
+      }, { readOnly: true });
     },
   };
 }
