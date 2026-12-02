@@ -128,7 +128,8 @@
    -------------------------------------------------------------------------- */
 .workspace.public-home-shell,
 .workspace.public-privacy-shell,
-.workspace.public-auth-shell {
+.workspace.public-auth-shell,
+.workspace.public-onboarding-shell {
   --lp-yellow: #f6d934;
   --lp-magenta: #ff3e9d;
   --lp-lime: #b6ff7a;
@@ -185,7 +186,8 @@
 
 :root[data-theme='dark'] .workspace.public-home-shell,
 :root[data-theme='dark'] .workspace.public-privacy-shell,
-:root[data-theme='dark'] .workspace.public-auth-shell {
+:root[data-theme='dark'] .workspace.public-auth-shell,
+:root[data-theme='dark'] .workspace.public-onboarding-shell {
   --lp-sky-top: #0e1430;
   --lp-sky-mid: #141d46;
   --lp-sky-bottom: #192456;
@@ -229,7 +231,8 @@
 
 .public-home-shell .topbar,
 .public-privacy-shell .topbar,
-.public-auth-shell .topbar {
+.public-auth-shell .topbar,
+.public-onboarding-shell .topbar {
   padding-inline: var(--lp-pad);
   background: var(--lp-sky-top);
   border-bottom: 2px solid var(--lp-hero-border);
@@ -239,7 +242,8 @@
 
 .public-home-shell .brand,
 .public-privacy-shell .brand,
-.public-auth-shell .brand {
+.public-auth-shell .brand,
+.public-onboarding-shell .brand {
   font-family: var(--lp-font-display);
   font-size: 23px;
   letter-spacing: -0.02em;
@@ -248,7 +252,8 @@
 
 .public-home-shell .brand-mark,
 .public-privacy-shell .brand-mark,
-.public-auth-shell .brand-mark {
+.public-auth-shell .brand-mark,
+.public-onboarding-shell .brand-mark {
   border-radius: 0;
   width: 36px;
   height: 36px;
@@ -261,13 +266,15 @@
 
 .public-home-shell .brand-dot,
 .public-privacy-shell .brand-dot,
-.public-auth-shell .brand-dot {
+.public-auth-shell .brand-dot,
+.public-onboarding-shell .brand-dot {
   color: var(--lp-magenta);
 }
 
 .public-home-shell .navigation,
 .public-privacy-shell .navigation,
-.public-auth-shell .navigation {
+.public-auth-shell .navigation,
+.public-onboarding-shell .navigation {
   gap: 8px;
 }
 
@@ -276,7 +283,9 @@
 .public-privacy-shell .nav-link,
 .public-privacy-shell .account-header-link,
 .public-auth-shell .nav-link,
-.public-auth-shell .account-header-link {
+.public-auth-shell .account-header-link,
+.public-onboarding-shell .nav-link,
+.public-onboarding-shell .account-header-link {
   font-family: var(--lp-font-sans);
   font-size: 14px;
   font-weight: 600;
@@ -285,37 +294,37 @@
   padding: 8px 12px;
 }
 
-.workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .nav-link:hover,
-.workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .account-header-link:hover,
-:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .nav-link:hover,
-:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .account-header-link:hover {
+.workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .nav-link:hover,
+.workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .account-header-link:hover,
+:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .nav-link:hover,
+:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .account-header-link:hover {
   background: var(--lp-lime);
   color: #0f172a;
   text-decoration: none;
 }
 
-.workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .theme-toggle,
-:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .theme-toggle {
+.workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .theme-toggle,
+:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .theme-toggle {
   border-radius: 0;
   border: 2px solid var(--lp-hero-border);
   background: #ffffff;
   color: #0f172a;
 }
 
-:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .theme-toggle {
+:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .theme-toggle {
   background: #141d46;
   border-color: var(--lp-yellow);
   color: var(--lp-yellow);
 }
 
-.workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .theme-toggle:hover,
-:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .theme-toggle:hover {
+.workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .theme-toggle:hover,
+:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .theme-toggle:hover {
   background: var(--lp-lime);
   color: #0f172a;
   border-color: #0f172a;
 }
 
-.workspace:is(.public-home-shell, .public-privacy-shell) .public-nav-cta {
+.workspace:is(.public-home-shell, .public-privacy-shell, .public-onboarding-shell) .public-nav-cta {
   font-family: var(--lp-font-sans);
   font-size: 14px;
   font-weight: 700;
@@ -328,25 +337,25 @@
   gap: 8px;
 }
 
-.workspace:is(.public-home-shell, .public-privacy-shell) .public-nav-cta svg {
+.workspace:is(.public-home-shell, .public-privacy-shell, .public-onboarding-shell) .public-nav-cta svg {
   display: none;
 }
 
-.workspace:is(.public-home-shell, .public-privacy-shell) .public-nav-cta::before {
+.workspace:is(.public-home-shell, .public-privacy-shell, .public-onboarding-shell) .public-nav-cta::before {
   content: '▶';
   font-size: 10px;
   line-height: 1;
 }
 
-:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell) .public-nav-cta {
+:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-onboarding-shell) .public-nav-cta {
   background: var(--lp-yellow);
   color: #0f172a;
   border-color: #0f172a;
   box-shadow: 4px 4px 0 var(--lp-magenta);
 }
 
-.workspace:is(.public-home-shell, .public-privacy-shell) .public-nav-cta:hover,
-:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell) .public-nav-cta:hover {
+.workspace:is(.public-home-shell, .public-privacy-shell, .public-onboarding-shell) .public-nav-cta:hover,
+:root[data-theme='dark'] .workspace:is(.public-home-shell, .public-privacy-shell, .public-onboarding-shell) .public-nav-cta:hover {
   background: var(--lp-lime);
   color: #0f172a;
   transform: translate(-1px, -1px);
@@ -375,7 +384,12 @@
 .public-privacy-shell summary:focus-visible,
 .public-auth-shell a:focus-visible,
 .public-auth-shell button:focus-visible,
-.public-auth-shell summary:focus-visible {
+.public-auth-shell summary:focus-visible,
+.public-onboarding-shell a:focus-visible,
+.public-onboarding-shell button:focus-visible,
+.public-onboarding-shell summary:focus-visible,
+.public-onboarding-shell input:focus-visible,
+.public-onboarding-shell select:focus-visible {
   outline: 3px solid var(--lp-magenta);
   outline-offset: 3px;
 }
@@ -1332,7 +1346,8 @@
 /* Theme-Matched Footer */
 .public-home-shell .footer,
 .public-privacy-shell .footer,
-.public-auth-shell .footer {
+.public-auth-shell .footer,
+.public-onboarding-shell .footer {
   margin-top: 0;
   padding: 30px var(--lp-pad);
   background: var(--lp-footer-bg);
@@ -1344,7 +1359,8 @@
 
 .public-home-shell .footer-brand,
 .public-privacy-shell .footer-brand,
-.public-auth-shell .footer-brand {
+.public-auth-shell .footer-brand,
+.public-onboarding-shell .footer-brand {
   font-family: var(--lp-font-display);
   font-size: 18px;
   color: var(--lp-ink-strong);
@@ -1352,26 +1368,30 @@
 
 .public-home-shell .footer-links,
 .public-privacy-shell .footer-links,
-.public-auth-shell .footer-links {
+.public-auth-shell .footer-links,
+.public-onboarding-shell .footer-links {
   gap: 6px 18px;
 }
 
 .public-home-shell .footer-links a,
 .public-privacy-shell .footer-links a,
-.public-auth-shell .footer-links a {
+.public-auth-shell .footer-links a,
+.public-onboarding-shell .footer-links a {
   min-height: 36px;
   color: var(--lp-ink-strong);
 }
 
 .public-home-shell .footer-links a:hover,
 .public-privacy-shell .footer-links a:hover,
-.public-auth-shell .footer-links a:hover {
+.public-auth-shell .footer-links a:hover,
+.public-onboarding-shell .footer-links a:hover {
   color: var(--lp-link-accent);
 }
 
 .public-home-shell .footer-flower,
 .public-privacy-shell .footer-flower,
-.public-auth-shell .footer-flower {
+.public-auth-shell .footer-flower,
+.public-onboarding-shell .footer-flower {
   color: var(--lp-link-accent);
 }
 
@@ -1401,7 +1421,7 @@
 }
 
 @media (max-width: 760px) {
-  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1410,7 +1430,7 @@
     min-height: 68px;
   }
 
-  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar-actions {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar-actions {
     width: auto;
     flex-wrap: nowrap;
     gap: 8px;
@@ -1418,7 +1438,8 @@
 
   .public-home-shell .footer-links,
   .public-privacy-shell .footer-links,
-  .public-auth-shell .footer-links {
+  .public-auth-shell .footer-links,
+  .public-onboarding-shell .footer-links {
     gap: 4px 16px;
   }
 
@@ -1442,37 +1463,37 @@
 }
 
 @media (max-width: 480px) {
-  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar {
     padding-inline: 14px;
     gap: 8px;
   }
 
-  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar-actions {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar-actions {
     gap: 6px;
   }
 
-  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .brand {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .brand {
     font-size: 16px;
     gap: 6px;
   }
 
-  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .brand-mark {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .brand-mark {
     width: 28px;
     height: 28px;
   }
 
-  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .topbar .theme-toggle {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .topbar .theme-toggle {
     width: 34px;
     height: 34px;
   }
 
-  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell) .account-header-link {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-auth-shell, .public-onboarding-shell) .account-header-link {
     padding: 6px;
     font-size: 12px;
     white-space: nowrap;
   }
 
-  .workspace:is(.public-home-shell, .public-privacy-shell) .public-nav-cta {
+  .workspace:is(.public-home-shell, .public-privacy-shell, .public-onboarding-shell) .public-nav-cta {
     padding: 8px 10px;
     font-size: 12px;
     min-height: 36px;
@@ -2397,15 +2418,15 @@
   margin-top: 14px;
 }
 
-/* Auth Callback & Checking-Session Box */
-.workspace.public-auth-shell main:has(> .account-loading) {
+/* Auth & Setup Loading / Signed-Out Console Box */
+.workspace:is(.public-auth-shell, .public-onboarding-shell) main:has(> .account-loading) {
   padding: 0;
   min-height: calc(100dvh - 78px);
   display: flex;
   flex-direction: column;
 }
 
-.workspace.public-auth-shell .account-loading {
+.workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading {
   min-height: auto;
   max-width: 540px;
   width: calc(100% - 2 * var(--lp-pad));
@@ -2418,12 +2439,12 @@
   text-align: center;
 }
 
-.workspace.public-auth-shell main:has(> .account-loading) > .footer {
+.workspace:is(.public-auth-shell, .public-onboarding-shell) main:has(> .account-loading) > .footer {
   margin-top: auto;
   width: 100%;
 }
 
-.workspace.public-auth-shell .account-loading h1 {
+.workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading h1 {
   margin: 0;
   font-family: var(--lp-font-display);
   font-size: clamp(22px, 2.8vw, 30px);
@@ -2431,14 +2452,14 @@
   color: var(--lp-ink-strong);
 }
 
-.workspace.public-auth-shell .account-loading p {
+.workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading p {
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
   color: var(--lp-ink-body);
 }
 
-.workspace.public-auth-shell .account-loading .primary-button {
+.workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading .primary-button {
   font-family: var(--lp-font-sans);
   font-size: 14px;
   font-weight: 700;
@@ -2449,28 +2470,36 @@
   box-shadow: 4px 4px 0 #0f172a;
 }
 
-:root[data-theme='dark'] .workspace.public-auth-shell .account-loading .primary-button {
+:root[data-theme='dark'] .workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading .primary-button {
   box-shadow: 4px 4px 0 var(--lp-magenta);
 }
 
-.workspace.public-auth-shell .account-loading .primary-button:hover {
+.workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading .primary-button:hover {
   background: var(--lp-lime);
   color: #0f172a;
   transform: translate(-1px, -1px);
   box-shadow: 5px 5px 0 #0f172a;
 }
 
-.workspace.public-auth-shell .account-loading .secondary-button {
+.workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading .secondary-button {
   border-radius: 0;
   border: 2px solid var(--lp-border);
   background: var(--lp-surface-inset);
   color: var(--lp-ink-strong);
 }
 
-.workspace.public-auth-shell .account-loading .secondary-button:hover {
+.workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading .secondary-button:hover {
   background: var(--lp-lime);
   color: #0f172a;
   border-color: #0f172a;
+}
+
+.workspace:is(.public-auth-shell, .public-onboarding-shell) .account-loading .inline-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lp-link-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @media (max-width: 900px) {
@@ -2500,3 +2529,1000 @@
 }
 
 
+
+/* --------------------------------------------------------------------------
+   Revamped Install Extension & Setup Pages (scoped to .public-onboarding-shell)
+   -------------------------------------------------------------------------- */
+.workspace.public-onboarding-shell main {
+  background:
+    linear-gradient(to right, var(--lp-world-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lp-world-grid) 1px, transparent 1px),
+    linear-gradient(180deg, var(--lp-sky-top) 0%, var(--lp-sky-mid) 36%, var(--lp-world-bg) 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+  font-family: var(--lp-font-sans);
+  color: var(--lp-hero-ink);
+}
+
+.workspace.public-onboarding-shell main:has(> .goal-onboarding) {
+  min-height: calc(100dvh - 78px);
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace.public-onboarding-shell main:has(> .goal-onboarding) > .footer {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* Signed-in AccountMenu inside Setup Topbar */
+.workspace.public-onboarding-shell .account-menu-trigger {
+  border-radius: 0;
+  border: 2px solid var(--lp-console-border);
+  background: var(--lp-surface);
+  color: var(--lp-ink-strong);
+  padding: 4px 12px 4px 4px;
+  min-height: 42px;
+  font-weight: 600;
+}
+
+.workspace.public-onboarding-shell .account-menu-trigger:hover,
+.workspace.public-onboarding-shell .account-menu-trigger.is-current {
+  background: var(--lp-lime);
+  color: #0f172a;
+  border-color: #0f172a;
+}
+
+.workspace.public-onboarding-shell .account-avatar {
+  border-radius: 0;
+  width: 32px;
+  height: 32px;
+  background: var(--lp-yellow);
+  color: #0f172a;
+  border: 1px solid #0f172a;
+  font-family: var(--lp-font-mono);
+  font-weight: 700;
+}
+
+.workspace.public-onboarding-shell .account-menu-panel {
+  border-radius: 0;
+  border: 2px solid var(--lp-console-border);
+  background: var(--lp-surface);
+  color: var(--lp-ink-strong);
+  box-shadow: var(--lp-console-shadow);
+}
+
+.workspace.public-onboarding-shell .account-menu-identity {
+  border-bottom-color: var(--lp-border);
+}
+
+.workspace.public-onboarding-shell .account-menu-identity span {
+  color: var(--lp-ink-muted);
+}
+
+.workspace.public-onboarding-shell .account-menu-panel a,
+.workspace.public-onboarding-shell .account-menu-signout {
+  border-radius: 0;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .account-menu-panel a:hover,
+.workspace.public-onboarding-shell .account-menu-signout:hover {
+  background: var(--lp-lime);
+  color: #0f172a;
+}
+
+.workspace.public-onboarding-shell .account-menu-panel a[aria-current='page'] {
+  background: var(--lp-upnext-bg);
+  color: var(--lp-upnext-ink);
+  font-weight: 700;
+}
+
+.workspace.public-onboarding-shell .account-menu-signout {
+  border-top-color: var(--lp-border);
+}
+
+/* Shared Interactive Controls inside .public-onboarding-shell */
+.workspace.public-onboarding-shell .primary-button {
+  font-family: var(--lp-font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 12px 20px;
+  min-height: 46px;
+  border-radius: 0;
+  background: var(--lp-yellow);
+  color: #0f172a;
+  border: 2px solid #0f172a;
+  box-shadow: 4px 4px 0 #0f172a;
+  gap: 8px;
+}
+
+:root[data-theme='dark'] .workspace.public-onboarding-shell .primary-button {
+  box-shadow: 4px 4px 0 var(--lp-magenta);
+}
+
+.workspace.public-onboarding-shell .primary-button:hover:not(:disabled) {
+  background: var(--lp-lime);
+  color: #0f172a;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #0f172a;
+}
+
+.workspace.public-onboarding-shell .primary-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.workspace.public-onboarding-shell .secondary-button {
+  font-family: var(--lp-font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 18px;
+  min-height: 44px;
+  border-radius: 0;
+  background: var(--lp-surface-inset);
+  color: var(--lp-ink-strong);
+  border: 2px solid var(--lp-border);
+}
+
+.workspace.public-onboarding-shell .secondary-button:hover:not(:disabled) {
+  background: var(--lp-lime);
+  color: #0f172a;
+  border-color: #0f172a;
+}
+
+.workspace.public-onboarding-shell .inline-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lp-link-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.workspace.public-onboarding-shell .inline-link:hover {
+  color: var(--lp-tier2-ink);
+}
+
+:root[data-theme='dark'] .workspace.public-onboarding-shell .inline-link:hover {
+  color: var(--lp-yellow);
+}
+
+/* Standalone Extension Install Page (#/install-extension) */
+.workspace.public-onboarding-shell .installation-standalone {
+  padding: 0;
+  font-family: var(--lp-font-sans);
+  color: var(--lp-ink-strong);
+}
+
+.inst-hero {
+  padding: clamp(28px, 3.6vw, 44px) var(--lp-pad) clamp(30px, 4vw, 48px);
+  background:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, var(--lp-sky-top) 0%, var(--lp-sky-mid) 56%, var(--lp-sky-bottom) 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+  border-bottom: 1px solid var(--lp-border);
+}
+
+:root[data-theme='dark'] .inst-hero {
+  background:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, var(--lp-sky-top) 0%, var(--lp-sky-mid) 58%, var(--lp-sky-bottom) 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+}
+
+.inst-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: clamp(24px, 4vw, 52px);
+  align-items: center;
+}
+
+.inst-stage-tag,
+.setup-step-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  background: var(--lp-surface);
+  color: var(--lp-ink-strong);
+  border: 2px solid var(--lp-console-border);
+  box-shadow: 3px 3px 0 var(--lp-yellow);
+  font-family: var(--lp-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.inst-hero-copy h1 {
+  margin: 0;
+  font-family: var(--lp-font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--lp-hero-ink);
+  text-shadow: 4px 4px 0 var(--lp-yellow);
+}
+
+:root[data-theme='dark'] .inst-hero-copy h1 {
+  color: #ffffff;
+  text-shadow: 4px 4px 0 var(--lp-magenta), 7px 7px 0 #090d1f;
+}
+
+.inst-lead {
+  max-width: 44ch;
+  margin: 14px 0 20px;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.55;
+  color: var(--lp-hero-muted);
+}
+
+.inst-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.inst-hero-cta::before {
+  content: '▶';
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* Bridge Diagram Console */
+.inst-bridge-card {
+  background: var(--lp-surface);
+  color: var(--lp-ink-strong);
+  border: 2px solid var(--lp-console-border);
+  box-shadow: 8px 8px 0 var(--lp-lime);
+  padding: 22px;
+}
+
+.inst-bridge-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--lp-border);
+}
+
+.inst-bridge-dot {
+  width: 11px;
+  height: 11px;
+  background: var(--lp-magenta);
+  border: 1px solid #0f172a;
+}
+
+.inst-bridge-head strong {
+  font-family: var(--lp-font-display);
+  font-size: 14px;
+  color: var(--lp-ink-strong);
+}
+
+.inst-bridge-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.inst-bridge-flow li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--lp-surface-sub);
+  border: 1px solid var(--lp-border);
+}
+
+.inst-bridge-flow li:nth-child(1) { border-left: 4px solid var(--lp-tier1-border); }
+.inst-bridge-flow li:nth-child(2) { border-left: 4px solid var(--lp-tier2-border); }
+.inst-bridge-flow li:nth-child(3) { border-left: 4px solid var(--lp-tier3-border); }
+
+.inst-flow-idx {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-family: var(--lp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--lp-surface-inset);
+  color: var(--lp-ink-strong);
+  border: 1px solid var(--lp-border);
+}
+
+.inst-bridge-flow li:nth-child(1) .inst-flow-idx {
+  background: var(--lp-yellow);
+  color: #0f172a;
+  border-color: #0f172a;
+}
+
+.inst-bridge-flow li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inst-bridge-flow strong {
+  font-size: 14px;
+  color: var(--lp-ink-strong);
+}
+
+.inst-bridge-flow span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--lp-ink-body);
+}
+
+.inst-bridge-foot {
+  margin: 14px 0 0;
+  font-family: var(--lp-font-mono);
+  font-size: 12px;
+  color: var(--lp-ink-muted);
+}
+
+/* Install Main Body */
+.inst-body-band {
+  padding: clamp(28px, 3.6vw, 44px) var(--lp-pad) clamp(36px, 4.5vw, 54px);
+  background:
+    linear-gradient(to right, var(--lp-world-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lp-world-grid) 1px, transparent 1px),
+    var(--lp-world-bg);
+  background-size: 32px 32px;
+}
+
+.workspace.public-onboarding-shell .installation-standalone .installation-body {
+  margin-top: 0;
+  gap: 28px;
+}
+
+.workspace.public-onboarding-shell .installation-video {
+  border-radius: 0;
+  border: 2px solid var(--lp-console-border);
+  box-shadow: var(--lp-console-shadow);
+  background: var(--lp-surface);
+}
+
+.inst-section-head {
+  margin-bottom: 16px;
+}
+
+.inst-section-head h2 {
+  margin: 0;
+  font-family: var(--lp-font-display);
+  font-size: clamp(19px, 2.1vw, 25px);
+  line-height: 1.2;
+  color: var(--lp-ink-strong);
+}
+
+.inst-section-head p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--lp-ink-body);
+}
+
+.workspace.public-onboarding-shell .inst-steps-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.workspace.public-onboarding-shell .inst-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-top: 4px solid var(--lp-tier1-border);
+}
+
+.workspace.public-onboarding-shell .inst-step-card:nth-child(2) {
+  border-top-color: var(--lp-tier2-border);
+}
+
+.workspace.public-onboarding-shell .inst-step-card:nth-child(3) {
+  border-top-color: var(--lp-tier3-border);
+}
+
+.workspace.public-onboarding-shell .inst-step-card:nth-child(4) {
+  border-top-color: var(--lp-hero-ink);
+}
+
+.workspace.public-onboarding-shell .installation-instructions .inst-step-num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 0;
+  background: var(--lp-yellow);
+  color: #0f172a;
+  border: 2px solid #0f172a;
+  font-family: var(--lp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workspace.public-onboarding-shell .inst-step-card:nth-child(2) .inst-step-num {
+  background: var(--lp-magenta);
+  color: #ffffff;
+}
+
+.workspace.public-onboarding-shell .inst-step-card:nth-child(3) .inst-step-num {
+  background: var(--lp-lime);
+  color: #0f172a;
+}
+
+.workspace.public-onboarding-shell .installation-instructions h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .installation-instructions li p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lp-ink-body);
+}
+
+.workspace.public-onboarding-shell .installation-note {
+  margin: 16px 0 0;
+  padding: 11px 14px;
+  background: var(--lp-surface-sub);
+  border: 1px solid var(--lp-border);
+  border-left: 4px solid var(--lp-tier1-border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lp-ink-body);
+}
+
+.workspace.public-onboarding-shell .installation-footer {
+  margin-top: 22px;
+  padding: clamp(18px, 2.4vw, 24px);
+  background: var(--lp-surface);
+  border: 2px solid var(--lp-console-border);
+  box-shadow: var(--lp-console-shadow);
+  gap: 16px;
+}
+
+.workspace.public-onboarding-shell .installation-footer h3 {
+  margin: 0 0 4px;
+  font-family: var(--lp-font-display);
+  font-size: 18px;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .installation-footer p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lp-ink-body);
+}
+
+/* Workspace Setup Wizard (#/setup) — Wide Compact Single-Screen Layout */
+.workspace.public-onboarding-shell .goal-onboarding {
+  max-width: 1100px;
+  width: calc(100% - 2 * var(--lp-pad));
+  margin: 0 auto;
+  padding: clamp(18px, 2.5vw, 30px) 0 clamp(28px, 3.5vw, 40px);
+}
+
+.workspace.public-onboarding-shell .profile-setup-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace.public-onboarding-shell .profile-setup-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: var(--lp-surface);
+  border: 2px solid var(--lp-border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lp-ink-muted);
+}
+
+.setup-stepper-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace.public-onboarding-shell .profile-setup-steps li > span,
+.setup-stepper-btn > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface-inset);
+  color: var(--lp-ink-strong);
+  font-family: var(--lp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.workspace.public-onboarding-shell .profile-setup-steps li.is-done {
+  border-color: var(--lp-tier3-border);
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .profile-setup-steps li.is-done:hover {
+  background: var(--lp-surface-hover);
+}
+
+.workspace.public-onboarding-shell .profile-setup-steps li.is-done span {
+  background: var(--lp-lime);
+  color: #0f172a;
+  border-color: #0f172a;
+}
+
+.workspace.public-onboarding-shell .profile-setup-steps li[aria-current='step'] {
+  border-color: var(--lp-console-border);
+  background: var(--lp-surface);
+  box-shadow: 4px 4px 0 var(--lp-yellow);
+  color: var(--lp-ink-strong);
+  font-weight: 700;
+}
+
+:root[data-theme='dark'] .workspace.public-onboarding-shell .profile-setup-steps li[aria-current='step'] {
+  box-shadow: 4px 4px 0 var(--lp-magenta);
+}
+
+.workspace.public-onboarding-shell .profile-setup-steps li[aria-current='step'] > span {
+  background: var(--lp-yellow);
+  color: #0f172a;
+  border-color: #0f172a;
+}
+
+.setup-card {
+  padding: clamp(20px, 2.8vw, 30px);
+  background: var(--lp-surface);
+  color: var(--lp-ink-strong);
+  border: 2px solid var(--lp-console-border);
+  box-shadow: var(--lp-console-shadow);
+}
+
+.setup-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--lp-border);
+}
+
+.setup-card h1 {
+  margin: 0;
+  font-family: var(--lp-font-display);
+  font-weight: 700;
+  font-size: clamp(22px, 2.3vw, 29px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--lp-ink-strong);
+  text-shadow: 3px 3px 0 var(--lp-yellow);
+}
+
+:root[data-theme='dark'] .setup-card h1 {
+  color: #ffffff;
+  text-shadow: 3px 3px 0 var(--lp-magenta);
+}
+
+.setup-card .page-description {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lp-ink-body);
+}
+
+/* Step 1: Wide 2-Column Profile Preview & Form */
+.workspace.public-onboarding-shell .goal-onboarding .profile-form {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr);
+  gap: 12px 28px;
+  align-items: start;
+}
+
+.workspace.public-onboarding-shell .goal-onboarding .profile-preview {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  margin: 0;
+  padding: 20px;
+  border-radius: 0;
+  border: 2px solid var(--lp-border);
+  background: var(--lp-surface-sub);
+  height: 100%;
+}
+
+.workspace.public-onboarding-shell .profile-preview .profile-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
+}
+
+.workspace.public-onboarding-shell .profile-preview strong {
+  font-size: 18px;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .profile-preview > div > span {
+  font-size: 13px;
+  color: var(--lp-ink-muted);
+}
+
+.workspace.public-onboarding-shell .goal-onboarding .profile-form > label,
+.workspace.public-onboarding-shell .goal-onboarding .profile-form .data-note,
+.workspace.public-onboarding-shell .goal-onboarding .profile-form .account-error,
+.workspace.public-onboarding-shell .goal-onboarding .profile-form .row-actions {
+  grid-column: 2;
+  margin: 0;
+}
+
+.workspace.public-onboarding-shell .profile-form > label {
+  font-size: 14px;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .profile-form input {
+  font-family: var(--lp-font-sans);
+  font-size: 15px;
+  min-height: 44px;
+  border-radius: 0;
+  border: 2px solid var(--lp-border);
+  background: var(--lp-surface-sub);
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .profile-form input:focus {
+  border-color: var(--lp-magenta);
+  box-shadow: 0 0 0 3px rgba(255, 62, 157, 0.18);
+  outline: none;
+}
+
+.workspace.public-onboarding-shell .data-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lp-ink-muted);
+}
+
+/* Step 2: 2-Column Mode Cards + Preset Target Buttons */
+.workspace.public-onboarding-shell .goal-onboarding form:not(.profile-form) {
+  margin-top: 16px;
+}
+
+.workspace.public-onboarding-shell .goal-onboarding fieldset {
+  margin: 0 0 16px;
+}
+
+.workspace.public-onboarding-shell .goal-onboarding legend {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lp-ink-strong);
+  margin-bottom: 10px;
+}
+
+.setup-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.workspace.public-onboarding-shell .setup-mode-option {
+  margin-bottom: 0;
+  height: 100%;
+  border-radius: 0;
+  border: 2px solid var(--lp-border);
+  background: var(--lp-surface-sub);
+  padding: 15px 16px;
+  gap: 12px;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.workspace.public-onboarding-shell .setup-mode-option:hover {
+  border-color: var(--lp-ink-muted);
+  background: var(--lp-surface-hover);
+}
+
+.workspace.public-onboarding-shell .setup-mode-selected {
+  border-color: var(--lp-tier1-border);
+  background: var(--lp-upnext-card-bg);
+  box-shadow: 4px 4px 0 var(--lp-yellow);
+}
+
+:root[data-theme='dark'] .workspace.public-onboarding-shell .setup-mode-selected {
+  box-shadow: 4px 4px 0 var(--lp-magenta);
+}
+
+.workspace.public-onboarding-shell .setup-mode-option input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  accent-color: #0f172a;
+}
+
+:root[data-theme='dark'] .workspace.public-onboarding-shell .setup-mode-option input {
+  accent-color: var(--lp-yellow);
+}
+
+.workspace.public-onboarding-shell .setup-mode-option > span {
+  gap: 4px;
+}
+
+.workspace.public-onboarding-shell .setup-mode-option strong {
+  font-size: 15px;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .setup-mode-option > span > span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--lp-ink-body);
+}
+
+.setup-mode-tag {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-style: normal;
+  font-family: var(--lp-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  background: var(--lp-surface-inset);
+  color: var(--lp-ink-muted);
+  border: 1px solid var(--lp-border);
+}
+
+.setup-mode-selected .setup-mode-tag {
+  background: var(--lp-yellow);
+  color: #0f172a;
+  border-color: #0f172a;
+}
+
+.setup-goal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--lp-border);
+}
+
+.setup-target-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setup-target-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lp-ink-strong);
+}
+
+.setup-target-label small {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--lp-ink-muted);
+}
+
+.setup-target-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.setup-target-btn {
+  padding: 9px 14px;
+  min-height: 42px;
+  border-radius: 0;
+  border: 2px solid var(--lp-border);
+  background: var(--lp-surface-sub);
+  color: var(--lp-ink-strong);
+  font-family: var(--lp-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.setup-target-btn:hover:not(:disabled) {
+  border-color: var(--lp-ink-muted);
+  background: var(--lp-lime);
+  color: #0f172a;
+}
+
+.setup-target-btn.is-selected {
+  background: var(--lp-yellow);
+  color: #0f172a;
+  border-color: #0f172a;
+  box-shadow: 3px 3px 0 #0f172a;
+}
+
+:root[data-theme='dark'] .setup-target-btn.is-selected {
+  box-shadow: 3px 3px 0 var(--lp-magenta);
+}
+
+.workspace.public-onboarding-shell .setup-extension .setup-card {
+  padding: clamp(16px, 2.2vw, 22px) clamp(20px, 2.8vw, 28px);
+}
+
+.workspace.public-onboarding-shell .setup-extension .setup-step-tag {
+  margin-bottom: 6px;
+}
+
+.workspace.public-onboarding-shell .setup-extension .setup-card-head {
+  padding-bottom: 10px;
+}
+
+/* Step 3: Single-Row Compact Embedded Extension Guide inside Setup Card */
+.workspace.public-onboarding-shell .installation-embedded {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--lp-surface-sub);
+  border: 1px solid var(--lp-border);
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-heading {
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-heading h2 {
+  font-family: var(--lp-font-display);
+  font-size: 16px;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-heading .page-description {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-heading .primary-button,
+.workspace.public-onboarding-shell .installation-embedded .installation-heading .secondary-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-body {
+  margin-top: 10px;
+  gap: 14px;
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-instructions ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 10px;
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-instructions li {
+  margin: 0;
+  padding: 10px 12px;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-instructions .inst-step-num {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-instructions h3 {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-instructions li p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.workspace.public-onboarding-shell .installation-embedded .installation-note {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  background: var(--lp-surface);
+  font-size: 12px;
+}
+
+.workspace.public-onboarding-shell .account-notice {
+  margin: 10px 0;
+  padding: 9px 12px;
+  border-radius: 0;
+  border: 1px solid var(--lp-border);
+  border-left: 4px solid var(--lp-tier1-border);
+  background: var(--lp-surface-inset);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.public-onboarding-shell .account-notice.is-connected {
+  border-left-color: var(--lp-tier3-border);
+}
+
+.workspace.public-onboarding-shell .account-error {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lp-tier2-ink);
+}
+
+@media (max-width: 960px) {
+  .inst-hero-inner,
+  .setup-mode-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .workspace.public-onboarding-shell .inst-steps-grid,
+  .workspace.public-onboarding-shell .installation-embedded .installation-instructions ol {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace.public-onboarding-shell .goal-onboarding .profile-form {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace.public-onboarding-shell .goal-onboarding .profile-preview,
+  .workspace.public-onboarding-shell .goal-onboarding .profile-form > label,
+  .workspace.public-onboarding-shell .goal-onboarding .profile-form .data-note,
+  .workspace.public-onboarding-shell .goal-onboarding .profile-form .account-error,
+  .workspace.public-onboarding-shell .goal-onboarding .profile-form .row-actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 680px) {
+  .workspace.public-onboarding-shell .profile-setup-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace.public-onboarding-shell .setup-mode-tag {
+    display: none;
+  }
+
+  .workspace.public-onboarding-shell .installation-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
