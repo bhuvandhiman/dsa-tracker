@@ -30,12 +30,12 @@ function buildQueueExamples(mode){
 const examples=buildQueueExamples('interview');
 const exampleGoal={difficulty:{easy:{target:8,credited:6,actual:6},medium:{target:16,credited:9,actual:9},hard:{target:6,credited:2,actual:2}}};
 const questions=[
-  ['What does Recall track?','Recall organizes solved problems into patterns and subpatterns. Goal coverage shows where you have built breadth. Practice strength combines experience with dated recent practice to help you decide what needs attention.'],
-  ['Can I bring my existing LeetCode solves?','Yes. The extension imports accepted problems from the LeetCode account signed into your Chrome profile. Each problem counts once. Imported solves without a known practice date build experience, but do not establish retention.'],
-  ['How are problems classified?','Imported problems use their topic tags, with specialized techniques taking precedence. When you record practice, the topics you select determine one primary pattern. Other lets you search and choose a pattern directly, and you can correct placement later.'],
-  ['Is the retention bar a measured recall score?','No. It is an estimate based on recorded experience, recency and assistance. It does not test your memory. Recent-practice strength fades after its hold, and recorded practice can build it again.'],
-  ['Will one problem shuffle my whole queue?','Individual practice can grow the bar immediately. Queue reassessment waits for a meaningful practice block or enough new coverage, so switching topics after one problem does not repeatedly shuffle recommendations.'],
-  ['What do I need to use it today?','Install the Recall Chrome extension using the installation guide. The local workspace supports practice today. Account sign-in is available once configured; sign in on the Recall website to connect your extension automatically. Recall never asks for your LeetCode password.'],
+  ['What does Recall track?','Accepted LeetCode problems organized into patterns and subpatterns, combining goal coverage by difficulty with recency-weighted practice strength.'],
+  ['Can I import existing LeetCode solves?','Yes. The Chrome extension imports your accepted submissions automatically. Older solves without practice dates count toward experience without faking recent recall.'],
+  ['How are problems classified?','Imported solves map by topic tags with specialized patterns taking priority. After practicing, you confirm the pattern and how much help you needed.'],
+  ['Is practice strength a memory test?','No. It estimates readiness from your recorded experience, recency, and level of independence (solo, hints, or solution).'],
+  ['Will one problem scramble my queue?','Individual solves update your progress bar right away, while queue priority waits for a full practice block so your plan stays steady.'],
+  ['What do I need to get started?','Install the Recall Chrome extension and connect your account. Recall never asks for your LeetCode password.'],
 ];
 
 function Arrow(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;}
@@ -64,7 +64,7 @@ function HeroPatternQueue(){
     <figcaption className="lp-console-bar">
       <div className="lp-console-title-group">
         <span className="lp-console-dots" aria-hidden="true"><i /><i /><i /></span>
-        <h2 id="preview-title">NEXT IN QUEUE</h2>
+        <h2 id="preview-title">Next in queue</h2>
       </div>
       <div className="lp-mode-switch" role="group" aria-label="Preparation mode preview">
         <button type="button" className={mode==='interview'?'active':''} aria-pressed={mode==='interview'} onClick={()=>setMode('interview')}>Interview</button>
@@ -97,7 +97,7 @@ function HeroPatternQueue(){
       </div>
       <StrengthBar item={selected} name={selected.name} />
     </div>
-    <p className="lp-console-note">Illustrative queue preview (not your personal workspace)</p>
+    <p className="lp-console-note">Sample queue preview (not your personal workspace)</p>
   </figure>;
 }
 
@@ -115,9 +115,9 @@ function HorizonSeam(){
       <span className="b b1" /><span className="b b2" /><span className="b b3" /><span className="b b4" /><span className="b b5" /><span className="b b6" /><span className="b b7" /><span className="b b8" /><span className="b b9" /><span className="b b10" /><span className="b b11" /><span className="b b12" />
     </div>
     <nav className="lp-horizon-nav" aria-label="Landing page sections">
+      <a href="#difference" onClick={event=>jumpTo(event,'difference')}>Why Recall</a>
       <a href="#how-it-works" onClick={event=>jumpTo(event,'how-it-works')}>How it works</a>
-      <a href="#signals" onClick={event=>jumpTo(event,'signals')}>Signals</a>
-      <a href="#modes" onClick={event=>jumpTo(event,'modes')}>Modes</a>
+      <a href="#signals" onClick={event=>jumpTo(event,'signals')}>Live signals</a>
       <a href="#questions" onClick={event=>jumpTo(event,'questions')}>Questions</a>
     </nav>
   </div>;
@@ -125,7 +125,7 @@ function HorizonSeam(){
 
 function Home({signedIn,localMode,hosted}){
   const start=signedIn?'#/dashboard':'#/signup';
-  const startLabel=signedIn?'Open your dashboard':'Get started';
+  const startLabel=signedIn?'Open dashboard':'Get started';
   return <div className="landing-page">
     <section className="lp-hero" aria-labelledby="home-title">
       <div className="lp-clouds" aria-hidden="true">
@@ -138,15 +138,15 @@ function Home({signedIn,localMode,hosted}){
         <div className="lp-hero-copy">
           <div className="lp-mascot-row">
             <PixelMascot />
-            <span className="lp-speech-bubble">PATTERN QUEUE READY</span>
+            <span className="lp-speech-bubble">FOR LEETCODE PRACTICE</span>
           </div>
-          <h1 id="home-title" className="lp-hero-title">You solved it.<br />Now keep it.</h1>
-          <p className="lp-lead">Know which DSA pattern to practice next. Turn raw LeetCode solves into balanced coverage and steady recall, without guessing what to review tomorrow.</p>
+          <h1 id="home-title" className="lp-hero-title">Train patterns.<br />Not solve counts.</h1>
+          <p className="lp-lead">See which DSA patterns are fading, where difficulty gaps sit, and what to practice next.</p>
           <div className="lp-hero-actions">
             <a className="lp-pixel-btn" href={start}><span className="lp-play-tri" aria-hidden="true">&#9654;</span>{startLabel}</a>
             <a className="lp-secondary-link" href="#/home?section=how-it-works">See how it works</a>
           </div>
-          {localMode&&<a className="lp-local-link" href="#/dashboard">Open existing local workspace</a>}
+          {localMode&&<a className="lp-local-link" href="#/dashboard">Open local workspace</a>}
         </div>
         <HeroPatternQueue />
       </div>
@@ -155,87 +155,84 @@ function Home({signedIn,localMode,hosted}){
     <HorizonSeam />
 
     <div className="lp-obsidian-world">
-      <div className="lp-stars" aria-hidden="true">
-        <span className="s s1">+</span>
-        <span className="s s2">+</span>
-        <span className="s s3" />
-        <span className="s s4">+</span>
-        <span className="s s5" />
-      </div>
+      <section className="lp-section lp-usp" id="difference" tabIndex={-1} aria-labelledby="usp-title">
+        <div className="lp-section-head">
+          <h2 id="usp-title">Why Recall is different</h2>
+          <p className="lp-prose">A green checkmark doesn&apos;t tell you if you&apos;ll still recognize the pattern in an interview. Recall tracks three signals raw counters ignore.</p>
+        </div>
+        <div className="lp-usp-grid">
+          <article className="lp-tile lp-usp-card">
+            <span className="lp-pill lp-pill-pink">Experience vs. recency</span>
+            <h3>Separates old solves from fresh recall</h3>
+            <p>A DP problem solved three months ago builds experience, not current readiness.</p>
+          </article>
+          <article className="lp-tile lp-usp-card">
+            <span className="lp-pill lp-pill-lime">Difficulty balance</span>
+            <h3>Keeps Easy, Medium, and Hard honest</h3>
+            <p>Extra Easy problems never disguise an empty Medium or Hard subpattern goal.</p>
+          </article>
+          <article className="lp-tile lp-usp-card">
+            <span className="lp-pill lp-pill-yellow">Guided independence</span>
+            <h3>Weights solo solves above hints</h3>
+            <p>Record whether you solved alone, needed a hint, or read the solution to earn real credit.</p>
+          </article>
+        </div>
+      </section>
 
       <section className="lp-section lp-how" id="how-it-works" tabIndex={-1} aria-labelledby="how-title">
         <div className="lp-how-intro">
-          <h2 id="how-title">Less guessing.<br />More practice that sticks.</h2>
-          <p className="lp-prose">Keep solving on LeetCode where you already work. Recall reads your accepted submissions and puts <mark className="lp-hl-pink">coverage gaps</mark> beside <mark className="lp-hl-yellow">practice recency</mark>, so every session targets what actually needs attention.</p>
+          <h2 id="how-title">How it works</h2>
+          <p className="lp-prose">Keep solving on LeetCode. Recall organizes the rest in three steps.</p>
         </div>
         <ol className="lp-step-grid">
           <li className="lp-tile">
             <span className="lp-step-num lp-num-pink">01</span>
-            <h3>Bring your solves</h3>
-            <p>Import accepted problems through the Chrome extension. Each problem lands in a pattern and reveals Easy, Medium, and Hard gaps.</p>
+            <h3>Sync accepted solves</h3>
+            <p>The Chrome extension imports your LeetCode history into pattern buckets without asking for your password.</p>
           </li>
           <li className="lp-tile">
             <span className="lp-step-num lp-num-yellow">02</span>
-            <h3>Log how it went</h3>
-            <p>After an accepted submission, pick the topics you used and record whether you solved independently, took hints, or read the solution.</p>
+            <h3>Log how you solved</h3>
+            <p>Confirm the primary pattern and whether you solved solo, used hints, or read the editorial.</p>
           </li>
           <li className="lp-tile">
             <span className="lp-step-num lp-num-lime">03</span>
-            <h3>Return on cadence</h3>
-            <p>Experience and dated practice grow side by side. As freshness fades, your queue pulls older patterns back before they slip.</p>
+            <h3>Pick your pace</h3>
+            <p>Switch cleanly between Interview Focused breadth and Deep Understanding mastery whenever goals change.</p>
           </li>
         </ol>
       </section>
 
       <section className="lp-section lp-signals" id="signals" tabIndex={-1} aria-labelledby="signals-title">
         <div className="lp-section-head">
-          <h2 id="signals-title">Have you covered it?<br />Have you kept it?</h2>
-          <p className="lp-prose">A total solved count hides lopsided prep. Recall splits practice evidence from goal breadth so neither masks the other.</p>
+          <h2 id="signals-title">Two clear signals, side by side</h2>
+          <p className="lp-prose">Coverage shows what you&apos;ve explored. Practice strength shows what stayed fresh.</p>
         </div>
         <div className="lp-signal-grid">
           <article className="lp-signal-card lp-signal-retention">
             <div className="lp-signal-head">
               <span className="lp-square-badge lp-badge-pink" aria-hidden="true" />
-              <h3>Experience meets recent practice</h3>
+              <h3>Practice strength</h3>
             </div>
             <StrengthBar item={examples[1]} name="Example Graphs pattern" />
-            <p>Pink reflects accumulated problem experience. Yellow adds dated recent practice. Together they estimate practice strength rather than testing your memory.</p>
+            <p>Pink reflects accumulated solves; yellow shows dated recent practice.</p>
           </article>
           <article className="lp-signal-card lp-signal-coverage">
             <div className="lp-signal-head">
               <span className="lp-square-badge lp-badge-lime" aria-hidden="true" />
-              <h3>Every difficulty gap stays visible</h3>
+              <h3>Goal coverage by difficulty</h3>
             </div>
             <DifficultyMetrics goal={exampleGoal} name="Example pattern" goalConfigured />
-            <p>Extra Easy solves still count toward experience, but they never fill an empty Medium or Hard target inside a subpattern goal.</p>
+            <p>Each difficulty tier tracks its own target inside the pattern.</p>
           </article>
-        </div>
-      </section>
-
-      <section className="lp-section lp-modes" id="modes" tabIndex={-1} aria-labelledby="modes-title">
-        <div className="lp-modes-copy">
-          <h2 id="modes-title">Interview coming up,<br />or going deep?</h2>
-          <p className="lp-prose">Switch between <mark className="lp-hl-pink">Interview Focused</mark> and <mark className="lp-hl-lime">Deep Understanding</mark>. Your underlying history stays intact while the queue shifts emphasis toward breadth or depth.</p>
-          <a className="lp-link-bracket" href="#/about">[ Read the thinking behind Recall ]</a>
-        </div>
-        <div className="lp-mode-cards" aria-label="Preparation modes">
-          <div className="lp-mode-box lp-mode-interview">
-            <span className="lp-mode-icon" aria-hidden="true">01</span>
-            <h3>Interview focused</h3>
-            <p>Prioritizes breadth across core patterns and flags fading retention ahead of upcoming loops.</p>
-          </div>
-          <div className="lp-mode-box lp-mode-deep">
-            <span className="lp-mode-icon" aria-hidden="true">02</span>
-            <h3>Deep understanding</h3>
-            <p>Pushes harder subpattern targets and keeps you inside a topic through full practice blocks.</p>
-          </div>
         </div>
       </section>
 
       <section className="lp-section lp-faq" id="questions" tabIndex={-1} aria-labelledby="faq-title">
         <div className="lp-faq-head">
-          <h2 id="faq-title">Good questions.</h2>
-          <p className="lp-prose">Clear answers about how solves, retention estimates, and the Chrome extension work.</p>
+          <h2 id="faq-title">Questions</h2>
+          <p className="lp-prose">Quick answers about syncing, tracking, and privacy.</p>
+          <a className="lp-link-bracket" href="#/about">Read why we built Recall</a>
         </div>
         <div className="lp-faq-list">
           {questions.map(([question,answer],index)=><details key={question}>
@@ -243,7 +240,7 @@ function Home({signedIn,localMode,hosted}){
               <span>{question}</span>
               <span className="lp-faq-toggle" aria-hidden="true">+</span>
             </summary>
-            <p>{hosted&&index===questions.length-1?"Create a Recall account, install the extension from this website, and return here to connect automatically. Follow Connect LeetCode to import your solves. Recall never asks for your LeetCode password.":answer}</p>
+            <p>{hosted&&index===questions.length-1?"Create a Recall account, install the Chrome extension, and return here to connect automatically. Recall never asks for your LeetCode password.":answer}</p>
           </details>)}
         </div>
       </section>
@@ -251,8 +248,8 @@ function Home({signedIn,localMode,hosted}){
 
     <section className="lp-closing" aria-labelledby="closing-title">
       <div className="lp-closing-box">
-        <h2 id="closing-title">More direction.<br />Less starting over.</h2>
-        <p>Keep your practice rhythm steady, one pattern block at a time.</p>
+        <h2 id="closing-title">Ready to practice with direction?</h2>
+        <p>Start with the pattern that needs attention today.</p>
         <a className="lp-pixel-btn lp-pixel-btn-dark" href={start}><span className="lp-play-tri" aria-hidden="true">&#9654;</span>{startLabel}</a>
       </div>
     </section>
