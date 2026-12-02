@@ -177,13 +177,6 @@ export function selectedTopicUnit(problem,topics,selectedTopics) {
   return classifyProblem({...problem,providerTopics:chosen}).unit;
 }
 
-export function patternInventory(problems) {
-  return navigationCategories.map(category=>{
-    const members = problems.filter(p=>p.placement.category===category.slug);
-    return {...category,count:members.length,children:(category.children.length?unitsFor(category):[]).map(child=>({...child,count:members.filter(p=>unitForPlacement(p.placement)===child.slug).length}))};
-  });
-}
-
 export function unitsFor(category) {
   return category.children.length ? [...category.children,{slug:category.slug+'-general',name:'General / unspecified'}] : [{slug:category.slug,name:category.name}];
 }

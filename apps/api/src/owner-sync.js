@@ -1,7 +1,7 @@
 import { ownerId } from './owner-policy.js';
 import { normalizeProfileName, hasProfileName } from '../../shared/profile.js';
 
-export function indexedAccount(user){
+function indexedAccount(user){
   const name=normalizeProfileName(typeof user.user_metadata?.full_name==='string'?user.user_metadata.full_name.slice(0,100):'');
   return {id:ownerId(user.id),email:typeof user.email==='string'?user.email.slice(0,320):'',name:hasProfileName(name)?name:'',emailVerified:Boolean(user.email_confirmed_at),createdAt:typeof user.created_at==='string'&&Number.isFinite(Date.parse(user.created_at))?new Date(user.created_at).toISOString():null};
 }

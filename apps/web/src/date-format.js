@@ -1,5 +1,5 @@
 // Keep displayed practice dates consistent with the existing practice-day policy.
-export const PRACTICE_TIME_ZONE='Asia/Calcutta';
+const PRACTICE_TIME_ZONE='Asia/Calcutta';
 export const PRACTICE_TIME_ZONE_LABEL='India Standard Time (IST)';
 
 export function formatPracticeDate(value,{fallback='Not available',...options}={}){

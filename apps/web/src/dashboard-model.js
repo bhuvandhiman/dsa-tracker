@@ -1,10 +1,3 @@
-export function orderedPatterns(items) {
-  return [...items].sort((a, b) => {
-    if (a.slug === 'other' || b.slug === 'other') return Number(a.slug === 'other') - Number(b.slug === 'other');
-    return (a.order || 0) - (b.order || 0);
-  });
-}
-
 // The API already ranks coverage gaps using the selected goal and practice
 // evidence. Preserve that order instead of replacing it with catalog order.
 export function prioritizedPatterns(items) {
@@ -68,10 +61,7 @@ export function strengthBarModel(item) {
   const experienceWidth=Math.min(percent(base),score??100);
   const recentWidth=assessed?Math.max(0,score-experienceWidth):0;
   const practice=item.queueGate?.practice||evidence.practiceBlock||null;
-  const required=Number.isFinite(practice?.required)&&practice.required>0?practice.required:null;
-  const earned=required?Math.max(0,Math.min(required,Number(practice.earned)||0)):0;
-  return {score,experienceWidth,recentWidth,assessed,practice,blocks:evidence.completedPracticeBlocks||0,
-    steps:required?Array.from({length:Math.ceil(required)},(_,index)=>Math.max(0,Math.min(1,earned-index))):[]};
+  return {score,experienceWidth,recentWidth,assessed,practice};
 }
 
 // Raw solve totals are display-only. Fill always uses the capped goal credits,

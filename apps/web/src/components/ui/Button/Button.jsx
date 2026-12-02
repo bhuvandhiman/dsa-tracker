@@ -6,9 +6,6 @@ export const Button = forwardRef(function Button({
   variant = 'primary',
   size = 'md',
   disabled = false,
-  loading = false,
-  icon,
-  iconPosition = 'end',
   fullWidth = false,
   type = 'button',
   onClick,
@@ -25,7 +22,6 @@ export const Button = forwardRef(function Button({
     `btn--${size}`,
     fullWidth ? 'btn--full' : '',
     disabled ? 'btn--disabled' : '',
-    loading ? 'btn--loading' : '',
     className
   ].filter(Boolean).join(' ');
 
@@ -33,7 +29,7 @@ export const Button = forwardRef(function Button({
     ref: isLink ? undefined : ref,
     className: classNames,
     style,
-    disabled: isLink ? undefined : (disabled || loading),
+    disabled: isLink ? undefined : disabled,
     onClick: isLink ? undefined : onClick,
     ...props
   };
@@ -43,14 +39,11 @@ export const Button = forwardRef(function Button({
       <a
         {...commonProps}
         href={href}
-        aria-disabled={disabled || loading}
-        tabIndex={disabled || loading ? -1 : 0}
-        onClick={(e) => { if (disabled || loading) e.preventDefault(); else if (onClick) onClick(e); }}
+        aria-disabled={disabled}
+        tabIndex={disabled ? -1 : 0}
+        onClick={(e) => { if (disabled) e.preventDefault(); else if (onClick) onClick(e); }}
       >
-        {loading && <span className="btn__spinner" aria-hidden="true" />}
-        {icon && iconPosition === 'start' && <span className="btn__icon btn__icon--start">{icon}</span>}
         <span className="btn__text">{children}</span>
-        {icon && iconPosition === 'end' && <span className="btn__icon btn__icon--end">{icon}</span>}
       </a>
     );
   }
@@ -60,15 +53,12 @@ export const Button = forwardRef(function Button({
       ref={ref}
       type={type}
       className={classNames}
-      disabled={disabled || loading}
+      disabled={disabled}
       onClick={onClick}
       style={style}
       {...props}
     >
-      {loading && <span className="btn__spinner" aria-hidden="true" />}
-      {icon && iconPosition === 'start' && <span className="btn__icon btn__icon--start">{icon}</span>}
       <span className="btn__text">{children}</span>
-      {icon && iconPosition === 'end' && <span className="btn__icon btn__icon--end">{icon}</span>}
     </button>
   );
 });

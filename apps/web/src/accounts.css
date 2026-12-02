@@ -26,7 +26,6 @@
 .password-input { position:relative; }
 .password-input input { padding-right:68px; }
 .password-input button { position:absolute; inset:0 4px 0 auto; min-width:56px; border:0; background:none; font-size:11px; color:var(--accent-ink); }
-.account-form > .primary-button { width:100%; justify-content:space-between; font-size:14px; }
 .account-forgot { align-self:flex-end; min-height:30px; font-size:12px; color:var(--accent-ink); text-decoration:underline; text-underline-offset:4px; }
 .account-status, .account-error { font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
 .account-status { color:var(--accent-ink); }
@@ -42,14 +41,8 @@
 .account-shell .topbar { min-height:78px; }
 .account-shell .topbar-actions { margin-left:auto; }
 .account-shell .account-header-link { font-size:12px; min-height:44px; display:flex; align-items:center; color:var(--accent-ink); }
-.setup-progress { padding:32px 0; border-bottom:1px solid var(--line); }
-.setup-progress ol { list-style:none; margin:0; padding:0; display:flex; gap:35px; }
-.setup-progress li { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--muted); }
-.setup-progress li > span { display:grid; place-items:center; width:30px; height:30px; border:1px solid var(--line); border-radius:50%; background:var(--surface); }
-.setup-progress .setup-step-active { color:var(--ink); font-weight:700; }
-.setup-step-active > span { background:var(--mustard)!important; color:#202720; }
 .goal-onboarding { max-width:730px; margin:0 auto; padding:48px 0 60px; }
-.goal-onboarding h1, .installation-heading h1, .setup-complete h1 { font-size:clamp(38px,4.5vw,60px); letter-spacing:-2px; }
+.goal-onboarding h1, .installation-heading h1 { font-size:clamp(38px,4.5vw,60px); letter-spacing:-2px; }
 .goal-onboarding form { margin-top:30px; }
 .setup-extension .installation-page { padding:28px 0 0; }
 .setup-extension .installation-heading h2 { font-size:26px; }
@@ -73,10 +66,6 @@
 .installation-body { display:grid; grid-template-columns:1.2fr 1fr; gap:48px; margin-top:42px; align-items:start; }
 .installation-video { aspect-ratio:16/10; border:1px solid var(--line); border-radius:24px; background:var(--surface); overflow:hidden; }
 .installation-video video { width:100%; height:100%; object-fit:contain; background:#181f1c; }
-.installation-video-placeholder { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
-.installation-video-placeholder > span { display:grid; place-items:center; width:68px; height:68px; border-radius:50%; background:var(--mustard); color:#202720; font-size:24px; margin-bottom:24px; }
-.installation-video-placeholder h2 { font-size:clamp(23px,2.4vw,34px); line-height:1.2; }
-.installation-video-placeholder > p:last-child { font-size:13px; color:var(--muted); line-height:1.6; }
 .installation-instructions ol { list-style:none; margin:0; padding:0; }
 .installation-instructions li { display:flex; gap:15px; margin-bottom:24px; }
 .installation-instructions li > span { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; flex-shrink:0; background:var(--coral-soft); color:var(--nav-ink); font-size:12px; font-weight:700; }
@@ -85,19 +74,11 @@
 .installation-note { font-size:11px; line-height:1.7; color:var(--muted); border-top:1px solid var(--line); padding-top:16px; }
 .installation-footer { display:flex; align-items:center; justify-content:space-between; gap:20px; border-top:1px solid var(--line); padding-top:25px; margin-top:30px; }
 .installation-footer p { font-size:13px; color:var(--muted); line-height:1.7; }
-.setup-complete { max-width:740px; margin:0 auto; padding:48px 0; }
-.setup-complete-mark { display:block; font-size:62px; color:var(--mustard); margin-bottom:24px; }
-.setup-complete > p:not(.eyebrow) { color:var(--muted); line-height:1.8; max-width:580px; font-size:15px; margin:25px 0; }
-.setup-import-note { border:1px solid var(--line); border-radius:20px; padding:24px; background:var(--surface); margin:30px 0; }
-.setup-import-note h2 { font-size:22px; }
-.setup-import-note p { color:var(--muted); font-size:13px; line-height:1.8; }
-.setup-complete > .public-text-link { margin-left:22px; }
 .account-loading { min-height:45vh; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:16px; padding:50px 0; }
-.account-signout { font-size:12px; color:var(--accent-ink); }
 .account-header-link { display:inline-flex; align-items:center; min-height:44px; font-size:12px; white-space:nowrap; color:var(--accent-ink); }
 .public-local-link { display:inline-block; font-size:11px; color:var(--muted); margin-top:12px; }
 @media(max-width:900px){ .account-split { grid-template-columns:1fr; gap:40px; padding-top:35px; } .account-story { max-width:500px; } .account-story h1 { font-size:42px; } .account-story > p:not(.eyebrow) { font-size:14px; margin:15px 0; } .account-illustration { display:none; } .account-form-panel { max-width:500px; justify-self:start; } .installation-body { grid-template-columns:1fr; gap:30px; } .installation-video { max-width:650px; width:100%; } }
-@media(max-width:600px){ .account-split { display:flex; flex-direction:column; align-items:stretch; gap:25px; padding-bottom:35px; } .account-story h1 { font-size:34px; letter-spacing:-1.4px; } .account-story > p:not(.eyebrow) { font-size:13px; } .account-form-panel h2 { font-size:29px; } .account-back { margin:0 0 12px; } .account-intro { margin-bottom:20px; } .account-shell .topbar { display:flex; flex-wrap:nowrap; min-height:72px; } .account-shell .topbar-actions { gap:12px; } .setup-progress ol { gap:12px; } .setup-progress li { flex:1; flex-direction:column; align-items:flex-start; gap:8px; font-size:10px; line-height:1.5; } .setup-mode-option { padding:18px 16px; gap:12px; } .setup-mode-option i { display:none; } .installation-heading { flex-direction:column; align-items:flex-start; } .installation-heading > a { margin-top:8px; } .installation-body { margin-top:28px; } .installation-footer { flex-direction:column; align-items:flex-start; gap:8px; } .installation-video { aspect-ratio:1.2; } .installation-video-placeholder > span { width:52px; height:52px; font-size:20px; margin-bottom:18px; } .setup-complete > .public-text-link { display:flex; margin-left:0; margin-top:12px; } }
+@media(max-width:600px){ .account-split { display:flex; flex-direction:column; align-items:stretch; gap:25px; padding-bottom:35px; } .account-story h1 { font-size:34px; letter-spacing:-1.4px; } .account-story > p:not(.eyebrow) { font-size:13px; } .account-form-panel h2 { font-size:29px; } .account-back { margin:0 0 12px; } .account-intro { margin-bottom:20px; } .account-shell .topbar { display:flex; flex-wrap:nowrap; min-height:72px; } .account-shell .topbar-actions { gap:12px; } .setup-mode-option { padding:18px 16px; gap:12px; } .setup-mode-option i { display:none; } .installation-heading { flex-direction:column; align-items:flex-start; } .installation-heading > a { margin-top:8px; } .installation-body { margin-top:28px; } .installation-footer { flex-direction:column; align-items:flex-start; gap:8px; } .installation-video { aspect-ratio:1.2; } }
 .workspace-account-controls { margin-top:24px; }
 .connection-page { max-width:1100px; margin:32px auto 60px; }
 .connection-page > .eyebrow { margin-top:32px; }

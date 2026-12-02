@@ -1,5 +1,5 @@
 // LeetCode topic names map to our standard pattern inventory. Keep provider vocabulary here.
-export const topicPatterns = {
+const topicPatterns = {
   'Array': 'arrays-hashing', 'Hash Table': 'hash-table', 'String': 'strings',
   'Two Pointers': 'two-pointers', 'Sliding Window': 'sliding-window', 'Binary Search': 'binary-search',
   'Stack': 'stack', 'Monotonic Stack': 'monotonic-stack', 'Linked List': 'linked-list',
@@ -21,7 +21,7 @@ export const topicPatterns = {
   'Merge Sort': 'sorting', 'Quickselect': 'sorting', 'Randomized': 'randomized', 'Database': 'database',
   'Concurrency': 'concurrency', 'Iterator': 'design', 'Data Stream': 'design',
 };
-export function normalizeTopic(topic) {
+function normalizeTopic(topic) {
   return topic.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 }
 const normalizedTopics = new Map(Object.entries(topicPatterns).map(([name,slug]) => [normalizeTopic(name),slug]));

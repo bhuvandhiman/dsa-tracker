@@ -42,7 +42,7 @@ export function createApp({ repository = null, auth = {mode:'local',configured:f
     response.set('Cache-Control','no-store');
     response.json({mode:auth.mode,configured:auth.configured,...(auth.configured?{url:auth.url,key:auth.key}:{}),installation,deployment});
   });
-  for(const kind of ['login','refresh','connect'])app.post(`/api/auth/extension/${kind}`,async(request,response)=>{
+  for(const kind of ['refresh','connect'])app.post(`/api/auth/extension/${kind}`,async(request,response)=>{
     response.set('Cache-Control','no-store');
     const result=await timedStage('auth',()=>extensionAuth(kind,request.body));
     if(kind==='connect')operations?.connected(result.user,request.body.version);
@@ -55,7 +55,7 @@ export function createApp({ repository = null, auth = {mode:'local',configured:f
   // Match known data resources only, so unrelated URLs retain a JSON 404 even without a database.
   const routes = dataRoutes(repository);
   app.use('/api', async (request, response, next) => {
-    if (!/^\/(account|session|setup|patterns|problems|attempts|imports|pattern-problems|practice-context|capture|retention|goal|workspace|ready|history|diagnostics)(\/|$)/.test(request.path)) return next();
+    if (!/^\/(account|session|setup|patterns|problems|attempts|imports|pattern-problems|practice-context|capture|retention|goal|workspace|ready|diagnostics)(\/|$)/.test(request.path)) return next();
     if(auth.mode==='supabase'){
       response.set('Cache-Control','no-store');
       const user=await timedStage('auth',()=>authenticate(request));
@@ -75,7 +75,7 @@ export function createApp({ repository = null, auth = {mode:'local',configured:f
         response.once('finish',()=>{
           const success=response.statusCode<400;
           const summary=success&&(['/session'].includes(path)||!['GET','HEAD'].includes(request.method)&&!path.startsWith('/account'));
-          if(success&&(summary||['/retention','/history'].includes(path)))operations.observe(user,{summary,active:path!=='/session'});
+          if(success&&(summary||path==='/retention'))operations.observe(user,{summary,active:path!=='/session'});
           operations.outcome(user,path,response.statusCode,outcome,response.get('X-Recall-Request-ID'));
         });
       }
@@ -114,7 +114,7 @@ export function createApp({ repository = null, auth = {mode:'local',configured:f
 
   if(webRoot){
     app.use((request,response,next)=>request.path.startsWith('/api')?next():express.static(webRoot,{index:false,dotfiles:'deny',setHeaders(response,path){response.set('Cache-Control',/[/\\]assets[/\\]/.test(path)?'public,max-age=31536000,immutable':'no-store');}})(request,response,next));
-    for(const path of ['/','/home','/about','/privacy','/signup','/login','/forgot-password','/reset-password','/install-extension','/connect','/profile','/history','/dashboard','/patterns','/patterns/:slug','/settings','/setup','/owner','/owner/:section'])app.get(path,(_request,response)=>{response.set('Cache-Control','no-store');response.sendFile('index.html',{root:webRoot});});
+    for(const path of ['/','/home','/about','/privacy','/signup','/login','/forgot-password','/reset-password','/install-extension','/connect','/profile','/dashboard','/patterns','/patterns/:slug','/settings','/setup','/owner','/owner/:section'])app.get(path,(_request,response)=>{response.set('Cache-Control','no-store');response.sendFile('index.html',{root:webRoot});});
   }
   app.use((_request, response) => response.status(404).json({ error: 'Route not found.' }));
   // Express requires all four parameters to recognize error middleware.

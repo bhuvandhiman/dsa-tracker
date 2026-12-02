@@ -1,7 +1,7 @@
 import { DomainError } from './domain.js';
 
 export const OWNER_PERMISSIONS=['overview:read','users:read','diagnostics:read','health:read','audit:read'];
-export const OWNER_MFA_SECONDS=900;
+const OWNER_MFA_SECONDS=900;
 const verifiedSessions=new WeakMap();
 const validId=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 
@@ -38,8 +38,8 @@ export function maskEmail(value){
   if(typeof value!=='string'||!value.includes('@'))return 'Unavailable';
   const [local,domain]=value.split('@');return `${local.slice(0,1)}•••@${domain}`;
 }
-export const DIAGNOSTIC_OPERATIONS=['connection','capture','import','dashboard'];
-export const DIAGNOSTIC_CODES=['TIMEOUT','NETWORK','SIGNED_OUT','LEETCODE_SIGNED_OUT','RATE_LIMIT','UNKNOWN'];
+const DIAGNOSTIC_OPERATIONS=['connection','capture','import','dashboard'];
+const DIAGNOSTIC_CODES=['TIMEOUT','NETWORK','SIGNED_OUT','LEETCODE_SIGNED_OUT','RATE_LIMIT','UNKNOWN'];
 export function diagnosticInput(body){
   if(!body||Object.keys(body).some(k=>!['operation','code','eventId','version'].includes(k))||!DIAGNOSTIC_OPERATIONS.includes(body.operation)||!DIAGNOSTIC_CODES.includes(body.code)||!validId(body.eventId)||body.version!==undefined&&!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(body.version))throw new DomainError(400,'Invalid diagnostic report.');
   return {operation:body.operation,code:body.code,eventId:body.eventId.toLowerCase(),version:body.version||null};
@@ -47,7 +47,7 @@ export function diagnosticInput(body){
 export function metricRoute(path){
   if(typeof path!=='string'||!path.startsWith('/api/'))return null;
   const parts=path.slice(5).split('/');
-  if(!['auth','health','session','setup','account','patterns','problems','attempts','imports','pattern-problems','practice-context','capture','retention','goal','workspace','ready','history','owner','diagnostics'].includes(parts[0]))return null;
-  const known=new Set(['config','extension','login','refresh','connect','profile','export','backup','restore','recent','legacy','reconcile','history','removed','difficulty','placement','patterns','overview','users','health','activity','contact','diagnostics']);
+  if(!['auth','health','session','setup','account','patterns','problems','attempts','imports','pattern-problems','practice-context','capture','retention','goal','workspace','ready','owner','diagnostics'].includes(parts[0]))return null;
+  const known=new Set(['config','extension','refresh','connect','profile','export','backup','restore','recent','legacy','reconcile','removed','placement','placements','overview','users','health','activity','contact','diagnostics']);
   return '/'+parts.map((part,i)=>i===0||known.has(part)?part:':id').slice(0,4).join('/');
 }

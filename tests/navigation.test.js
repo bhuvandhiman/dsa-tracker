@@ -38,9 +38,9 @@ test('profile goal links resolve to the dashboard editor across hash and direct 
   assert.equal(safeDestination('/dashboard?section=goal'),'/dashboard?section=goal');
 });
 
-test('profile and history reload directly and survive the login/setup return path',()=>{
+test('profile reloads directly and survives the login/setup return path',()=>{
   const data=new Map(),storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};
-  for(const page of ['profile','history']){
+  for(const page of ['profile']){
     assert.equal(readRoute(`#/${page}`).page,page);
     assert.equal(readLocation({pathname:`/${page}`,hash:'',search:''}).page,page);
     assert.equal(readRoute(`#/${page}/foreign`).page,'dashboard');

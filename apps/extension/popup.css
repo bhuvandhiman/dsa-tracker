@@ -17,7 +17,7 @@ button:hover:not(:disabled) { background:var(--teal); color:#fffdec; }
 button:disabled { opacity:.6; cursor:default; }
 .secondary { background:var(--surface); color:var(--ink); border-color:var(--line); margin-top:10px; }
 .secondary:hover:not(:disabled) { background:var(--soft-coral); color:var(--ink); }
-#record,#refresh,#settings,#legacy-setup { width:100%; }
+#record,#refresh,#settings { width:100%; }
 #launch-status { color:var(--accent); }
 button:focus-visible,a:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 a { color:var(--success); font-size:13px; display:inline-block; margin-top:18px; text-underline-offset:3px; }

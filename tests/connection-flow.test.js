@@ -16,13 +16,12 @@ test('connection status exposes only current-account import summaries',async()=>
   f.storage['alice:legacySetup']={decision:'complete',count:21};f.storage['alice:retentionSetup']={complete:true};assert.equal((await f.run('STATUS')).import.datesComplete,true);
   f.storage['alice:legacySetup']={decision:'complete'};assert.equal((await f.run('STATUS')).import.saved,null);
 });
-test('stale and foreign accounts cannot inspect state or open import tabs',async()=>{
-  const f=fixture();await assert.rejects(f.run('OPEN_IMPORT','bob'),/account changed/);assert.equal(f.calls.length,0);
+test('stale and foreign accounts cannot inspect state or start imports',async()=>{
+  const f=fixture();await assert.rejects(f.run('STATUS','bob'),/account changed/);assert.equal(f.calls.length,0);
   f.chromeApi.storage.local.get=async()=>{f.switchOwner('bob');return {};};await assert.rejects(f.run('STATUS'),/account changed/);
 });
-test('import resumes the existing exact extension page and rejects arbitrary commands',async()=>{
-  const f=fixture();f.chromeApi.tabs.query=async()=>[{id:1,url:'https://evil.test/setup.html'},{id:2,url:'chrome-extension://recall/setup.html#old'}];
-  await f.run('OPEN_IMPORT');assert.equal(f.calls[0].id,2);assert.match(f.calls[0].url,/^chrome-extension:\/\/recall\/setup.html#start-import-/);
+test('connection rejects arbitrary commands',async()=>{
+  const f=fixture();
   await assert.rejects(f.run('FETCH_URL'),/Unknown/);
 });
 test('LeetCode verification reports missing tabs, signed-out accounts and verified users',async()=>{

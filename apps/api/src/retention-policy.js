@@ -22,7 +22,7 @@ export const categoryBreadthTargets = Object.freeze({
   backtracking:18,graphs:28,'dynamic-programming':35,greedy:20,
   intervals:14,math:24,'bit-manipulation':14,other:24,
 });
-export const policy = Object.freeze({
+const policy = Object.freeze({
   ceiling:100,cap:100,halfLifeDays:30,timeZone:'Asia/Calcutta',defaultBreadthTarget:12,depthScale:10,
   weights:{breadth:0.5,reinforcement:0.3,recency:0.2},
   recovery:{independent:0.6,hint:0.4,solution:0.2,unknown:0.3},
@@ -43,16 +43,6 @@ function datedEvents(events,now) {
     if(!old||rank>old.rank||(rank===old.rank&&time>old.time))daily.set(key,{...event,time,rank});
   }
   return [...daily.values()].sort((a,b)=>a.time-b.time||a.problemId-b.problemId);
-}
-function activityFor(events,now,windowDays=84) {
-  const cutoffDay=practiceDay(now-(windowDays-1)*day);
-  const totals=new Map();
-  for(const event of events) {
-    const key=practiceDay(event.time);
-    if(key<cutoffDay) continue;
-    totals.set(key,(totals.get(key)||0)+1);
-  }
-  return [...totals.entries()].map(([date,count])=>({date,count}));
 }
 function earnedBlocks(daily) {
   const units=new Map(),blocks=[];
@@ -78,13 +68,13 @@ function earnedBlocks(daily) {
 
 function summarizePractice(daily,now,distinctProblems,breadthTarget) {
   const {blocks,practiceBlock}=earnedBlocks(daily),byIndex=new Map(blocks.map(block=>[block.index,block]));
-  let recency=0,previous=null,weightedRevisits=0,revisitCount=0;
+  let recency=0,previous=null,weightedRevisits=0;
   let holdUntil=0;
   const seen=new Set();
   for(const [index,event] of daily.entries()) {
     if(previous!==null)recency=decay(recency,Math.max(0,event.time-Math.max(previous,holdUntil))/day);
     recency+=(1-recency)*policy.recovery[event.assistance];
-    if(seen.has(event.problemId)) { weightedRevisits+=policy.reinforcement[event.assistance];revisitCount++; }
+    if(seen.has(event.problemId)) weightedRevisits+=policy.reinforcement[event.assistance];
     seen.add(event.problemId);previous=event.time;
     const block=byIndex.get(index);
     if(block)holdUntil=Math.max(holdUntil,block.time+block.holdDays*day);
@@ -100,12 +90,11 @@ function summarizePractice(daily,now,distinctProblems,breadthTarget) {
   const totalDistinct=distinctProblems??seen.size;
   const datedDistinctSolved=seen.size;
   return {
-    assessed:previous!==null,strength,displayStrength:strength??experienceScore,retention:strength,
+    assessed:previous!==null,strength,displayStrength:strength??experienceScore,
     strengthComponents:{experience:experienceScore,recentPractice:strength===null?null:Math.max(0,strength-experienceScore)},
-    breadth,breadthTarget,reinforcement,recency:previous===null?null:recency,weightedRevisits,revisitCount,
+    breadth,breadthTarget,reinforcement,recency:previous===null?null:recency,weightedRevisits,
     datedDistinctSolved,legacyDistinctSolved:Math.max(0,totalDistinct-datedDistinctSolved),
     lastPracticedAt:previous===null?null:new Date(previous).toISOString(),experienceScore,
-    activity:activityFor(daily,now),
     completedPracticeBlocks:blocks.length,practiceBlock,
   };
 }
@@ -122,17 +111,7 @@ export function retentionFor(events,now=Date.now(),distinctProblems,breadthTarge
   const queueEvidenceKey=createHash('sha256').update(JSON.stringify(committed.filter(e=>practicePolicy.evidenceWeight[e.assistance]>0).map(e=>[e.problemId,e.time,e.assistance,e.practiceUnit||null]))).digest('hex');
   return {...result,queueStrength:queue.displayStrength,queueEvidenceKey};
 }
-function trendFor(events,legacyProblemIds,now,breadthTarget,current) {
-  if(!current.assessed) return null;
-  const then=now-policy.halfLifeDays*day;
-  const priorEvents=events.filter(event=>new Date(event.at).getTime()<=then);
-  const priorDistinct=new Set(legacyProblemIds);
-  for(const event of priorEvents) priorDistinct.add(event.problemId);
-  const prior=retentionFor(priorEvents,then,priorDistinct.size,breadthTarget);
-  const delta=current.displayStrength-prior.displayStrength;
-  return {days:policy.halfLifeDays,delta:Number(delta.toFixed(1)),previous:Number(prior.displayStrength.toFixed(1))};
-}
-export function overview(problems,events,_preferences={},now=Date.now()) {
+export function overview(problems,events,now=Date.now()) {
   const placements=new Map(problems.map(p=>[p.id,unitForPlacement(p.placement)]));
   const solvedIds=new Set([...problems.filter(p=>p.historicallySolved).map(p=>p.id),...events.map(e=>e.problemId)]);
   const groups=navigationCategories.map((category,index)=>{
@@ -149,8 +128,7 @@ export function overview(problems,events,_preferences={},now=Date.now()) {
       const queuePriority=experienced&&category.slug!=='other'?100-freshness.queueStrength:null;
       const days=freshness.lastPracticedAt?Math.floor((now-new Date(freshness.lastPracticedAt))/day):null;
       const reason=!experienced?'No solved problems here yet':!freshness.assessed?distinctSolved+' previous '+(distinctSolved===1?'solve':'solves')+' · dates unavailable':freshness.breadth<0.5?'Only a few problems solved in this pattern':days>=30?'No practice here for '+Math.floor(days/7)+' weeks':freshness.weightedRevisits<3?'Most practice here was one-time solves':'Practiced recently with repeat work';
-      const trend30Days=trendFor(evidence,legacyProblemIds,now,breadthTargets[unit.slug]??policy.defaultBreadthTarget,freshness);
-      return {...unit,...freshness,count:matching.length,coverageSolved:matching.filter(p=>solvedIds.has(p.id)).length,distinctSolved,experienced,priority,queuePriority,reason,trend30Days,order};
+      return {...unit,...freshness,count:matching.length,coverageSolved:matching.filter(p=>solvedIds.has(p.id)).length,distinctSolved,experienced,priority,queuePriority,reason,order};
     }).sort((a,b)=>Math.floor((b.queuePriority??-1)/practicePolicy.bufferCredits)-Math.floor((a.queuePriority??-1)/practicePolicy.bufferCredits)||a.order-b.order);
     const attention=children.find(c=>c.priority!==null);
     const categoryEvidence=events.filter(e=>unitSlugs.includes(e.practiceUnit||placements.get(e.problemId))).map(e=>({...e,practiceUnit:e.practiceUnit||placements.get(e.problemId)}));
@@ -160,8 +138,7 @@ export function overview(problems,events,_preferences={},now=Date.now()) {
     const experienced=distinctSolved>0;
     const days=summaryFreshness.lastPracticedAt?Math.floor((now-new Date(summaryFreshness.lastPracticedAt))/day):null;
     const reason=!experienced?'No solved problems here yet':!summaryFreshness.assessed?distinctSolved+' previous '+(distinctSolved===1?'solve':'solves')+' · dates unavailable':summaryFreshness.breadth<0.5?'Only a few problems solved across this pattern':days>=30?'No practice here for '+Math.floor(days/7)+' weeks':summaryFreshness.weightedRevisits<3?'Most practice here was one-time solves':'Practiced recently with repeat work';
-    const trend30Days=trendFor(categoryEvidence,legacyProblemIds,now,categoryBreadthTargets[category.slug]??policy.defaultBreadthTarget,summaryFreshness);
-    const summary={name:category.name,...summaryFreshness,coverageSolved:members.filter(p=>solvedIds.has(p.id)).length,distinctSolved,experienced,reason,trend30Days};
+    const summary={name:category.name,...summaryFreshness,coverageSolved:members.filter(p=>solvedIds.has(p.id)).length,distinctSolved,experienced,reason};
     const priority=experienced&&category.slug!=='other'?100-summary.displayStrength:null;
     const queuePriority=experienced&&category.slug!=='other'?100-summary.queueStrength:null;
     return {slug:category.slug,name:category.name,count:members.length,tracked:children.filter(c=>c.assessed).length,children,summary,attention:attention?.slug||null,priority,queuePriority,order:index};

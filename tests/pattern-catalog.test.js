@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {candidateUnits, classifyProblem, patternInventory, categories} from '../apps/api/src/pattern-catalog.js';
+import {candidateUnits, classifyProblem, categories} from '../apps/api/src/pattern-catalog.js';
 import {mapTopics} from '../apps/api/src/platforms/leetcode-topics.js';
 const problem = (externalId, patternSlugs=[]) => ({platform:'leetcode',externalId,patternSlugs});
 test('primary patterns override broad provider tags without changing them',()=>{
@@ -60,14 +60,11 @@ test('candidate choices stay within curated mappings and LeetCode topics',()=>{
   assert.deepEqual(candidateUnits(problem('unknown',['recursion'])),[]);
   assert.equal(classifyProblem(problem('unknown',['recursion'])).category,'other');
 });
-test('each problem contributes to exactly one major pattern, with nested counts',()=>{
+test('each problem contributes to exactly one major pattern',()=>{
   const problems=[problem('3sum'),problem('coin-change'),problem('target-sum'),problem('unknown')].map(p=>({...p,placement:classifyProblem(p)}));
-  const inventory=patternInventory(problems);
   assert.equal(categories.length,16);
-  assert.equal(inventory.reduce((n,p)=>n+p.count,0),4);
-  const dp=inventory.find(p=>p.slug==='dynamic-programming');
-  assert.equal(dp.count,2);
-  assert.equal(dp.children.filter(p=>p.slug.startsWith('knapsack-')).reduce((n,p)=>n+p.count,0),2);
+  assert.equal(problems.filter(p=>p.placement.category==='dynamic-programming').length,2);
+  assert.equal(problems.filter(p=>p.placement.subpattern?.startsWith('knapsack-')).length,2);
 });
 
 test('provider normalization handles punctuation, case and Unicode variants without losing raw names',()=>{

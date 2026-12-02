@@ -64,11 +64,11 @@ test('profile failures stay retryable without leaking provider responses',async(
 
 test('a saved goal cannot bypass missing profile setup, and the intended destination survives both steps',()=>{
   const data=new Map(),storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};
-  rememberDestination('/history',storage);
+  rememberDestination('/patterns',storage);
   assert.equal(needsWorkspaceSetup({completed:true,goal:{configured:true},profileConfigured:false}),true);
   assert.equal(accountDestination({goal:{configured:true},profileConfigured:false},storage),'/setup');
   assert.equal(accountDestination({goal:{configured:false},profileConfigured:true},storage),'/setup');
-  assert.equal(accountDestination({goal:{configured:true},profileConfigured:true},storage),'/history');
+  assert.equal(accountDestination({goal:{configured:true},profileConfigured:true},storage),'/patterns');
   assert.equal(needsWorkspaceSetup({goal:{configured:true},profileConfigured:true}),false);
 });
 

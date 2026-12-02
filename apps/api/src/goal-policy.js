@@ -287,14 +287,11 @@ function attentionScore(item) {
   return (1 - PRACTICE_ATTENTION_SHARE) * gap + PRACTICE_ATTENTION_SHARE * target * practiceNeed(item);
 }
 
-function withPriorityProgress(item,importance,profileName,previous,scale) {
+function withPriorityProgress(item,importance,profileName,previous) {
   const score = attentionScore(item);
   const gap=remainingGoalGap(item),target=Math.max(gap,Number(item.goal?.target)||0);
   const scored=item.slug!=='other'&&Boolean(item.goal);
   const evidence=item.summary||item;
-  const coverage=item.goal?.coverage??(target?100*(1-gap/target):0);
-  const strength=evidence.displayStrength??(Number.isFinite(item.priority)?100-item.priority:0);
-  const progress=Math.max(0,Math.min(100,0.65*coverage+0.35*strength));
   const credited=item.goal?.credited??target-gap,blocks=evidence.completedPracticeBlocks||0;
   const validMemory=previous&&['anchor','credited','blocks','gap'].every(key=>Number.isFinite(previous[key])&&previous[key]>=0)
     && previous.anchor<=target && Number.isInteger(previous.credited) && Number.isInteger(previous.blocks)
@@ -317,13 +314,9 @@ function withPriorityProgress(item,importance,profileName,previous,scale) {
   const coverageGate={active:gap>0,earned,required,remaining};
   const practiceGate=evidence.practiceBlock||{unit:null,earned:0,distinct:0,required:practicePolicy.blockWeight,minimumDistinct:practicePolicy.minimumDistinct};
   const queueGate={coverage:coverageGate,practice:practiceGate,held:rankingPriority>score+1e-9,reason:!previous?'initial':corrected?'correction':practiceRelease?'practice':coverageRelease?'coverage':'held'};
-  const releaseMark=gap>0?Number((100*(score-0.65*remaining)/scale).toFixed(10)):null;
   const tier=importance>=0.5?'high':importance>=0.25?'medium':'lower';
-  return {...item,dashboardPriority:score,
+  return {...item,
     rankingPriority,queueMemory,queueGate:scored?queueGate:null,
-    prioritySignals:scored?{focusPush:100*gap/scale,retentionPush:100*target*practiceNeed(item)/scale,scale,retentionAssessed:Boolean(evidence.assessed),releaseCredits:earned,releaseTarget:required,releaseMark}:null,
-    capabilitySignals:scored?{foundation:coverage,retention:evidence.assessed&&Number.isFinite(evidence.strength)?evidence.strength:null,foundationShare:0.65,retentionShare:0.35,coverageMark:gap>0&&target>0?Math.min(100,0.65*(coverage+100*remaining/target)+0.35*(evidence.assessed&&Number.isFinite(evidence.strength)?evidence.strength:0)):null}:null,
-    patternProgress:scored?progress:null,
     emphasis:scored?{tier,label: `${tier==='lower'?'Lower':tier==='high'?'High':'Medium'} emphasis`,profileName:profileName||'Selected focus'}:null,
     priorityDetails:scored?{score,coverageContribution:0.65*gap,practiceContribution:0.35*target*practiceNeed(item),actualGap:gap,target,profileName:profileName||'Selected focus'}:null};
 }
@@ -344,21 +337,20 @@ export function applyGoalOrdering(categories, goal, snapshot) {
   const memory=valid?snapshot.items||{}:{};
   const weights=categoryWeights[goal.profile]||{};
   const maximum=Math.max(1e-9,...Object.values(weights));
-  const categoryScale=Math.max(1,...goal.categories.map(c=>Number(c.target)||c.deficit||0));
   return categories.map(category => {
     const categoryGoal = byCategory.get(category.slug) || null;
     const byUnit = new Map((categoryGoal?.units || []).map(unit => [unit.slug, unit]));
     const unitScale=Math.max(1,...(categoryGoal?.units||[]).map(u=>Number(u.target)||u.deficit||0));
     const importance=(weights[category.slug]??0)/maximum;
     const children = category.children
-      .map(unit => withPriorityProgress({ ...unit, goal: byUnit.get(unit.slug) || null },importance*(byUnit.get(unit.slug)?.target||0)/unitScale,goal.profileName,memory['unit:'+unit.slug],unitScale))
+      .map(unit => withPriorityProgress({ ...unit, goal: byUnit.get(unit.slug) || null },importance*(byUnit.get(unit.slug)?.target||0)/unitScale,goal.profileName,memory['unit:'+unit.slug]))
       .sort(compareGoalAttention);
     return withPriorityProgress({
       ...category,
       goal: categoryGoal,
       children,
       attention: children[0]?.slug || null,
-    },importance,goal.profileName,memory['category:'+category.slug],categoryScale);
+    },importance,goal.profileName,memory['category:'+category.slug]);
   }).sort(compareGoalAttention);
 }
 

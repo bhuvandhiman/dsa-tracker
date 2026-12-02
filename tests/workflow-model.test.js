@@ -2,15 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validPageOffset, undatedPracticeLabel, backupSummary, subpatternQuery, nextProblemSort, safeProblemUrl, readRemovedRecordings } from '../apps/web/src/workflow-model.js';
 import { readRoute } from '../apps/web/src/navigation.js';
-import { historyInput, libraryInput, placementChangeInput } from '../apps/api/src/domain.js';
+import { libraryInput, placementChangeInput } from '../apps/api/src/domain.js';
 test('problem links refuse credentials, custom ports and missing slugs',()=>{
   for(const url of ['https://user:pass@leetcode.com/problems/two-sum/','https://leetcode.com:8443/problems/two-sum/','https://leetcode.com/problems/','https://evil.test/problems/two-sum/'])assert.equal(safeProblemUrl(url),null);
   assert.equal(safeProblemUrl('https://leetcode.com/problems/two-sum/'),'https://leetcode.com/problems/two-sum/');
 });
 
-test('history opens the simple solve list and removed problem URLs fall back to the dashboard',()=>{
-  assert.equal(readRoute('#/history').page,'history');
-  assert.deepEqual(readRoute('#/history?q=two-sum'),{page:'history'});
+test('removed history and problem URLs fall back to the dashboard',()=>{
+  assert.equal(readRoute('#/history').page,'dashboard');
   assert.equal(readRoute('#/settings').page,'settings');
   assert.notEqual(readRoute('#/problems/12').page,'problems');
 });
@@ -40,14 +39,6 @@ test('backup preview rejects invalid formats and reports real record counts',()=
   assert.deepEqual(backupSummary(backup),{records:4,problems:2,attempts:1});
   assert.throws(()=>backupSummary({...backup,version:2}),/version 1/);
   assert.throws(()=>backupSummary({...backup,tables:{problems:'wrong'}}),/invalid/);
-});
-
-test('history filtering validates assistance and paginates after applying search',()=>{
-  assert.deepEqual(historyInput({q:' Two Sum ',assistance:'hint',limit:'25',offset:'25'}),{q:'Two Sum',assistance:'hint',limit:25,offset:25});
-  assert.deepEqual(historyInput({limit:'25'}),{limit:25,offset:0});
-  assert.throws(()=>historyInput({assistance:'unknown'}),/assistance/);
-  assert.throws(()=>historyInput({q:'x'.repeat(201)}),/200/);
-  assert.throws(()=>historyInput({unexpected:'field'}),/unsupported/);
 });
 
 test('manual placement is explicit and still restricted to catalog patterns',()=>{

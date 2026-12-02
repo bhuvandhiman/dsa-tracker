@@ -6,7 +6,7 @@ import { recallRuntime } from '../apps/extension/src/runtime-config.js';
 
 const source = readFileSync(new URL('../apps/extension/src/popup.js', import.meta.url), 'utf8').replace(/^import .*;\r?$/gm,'');
 function popup({ ping, tabs, reply, create, apiReply } = {}) {
-  const elements = Object.fromEntries(['#worker', '#problem', '#refresh', '#record', '#launch-status', '#api'].map((key) => [key, {
+  const elements = Object.fromEntries(['#worker', '#problem', '#refresh', '#record', '#settings', '#launch-status', '#api'].map((key) => [key, {
     textContent: '', disabled: false, addEventListener(_event, listener) { this.click = listener; },
   }]));
   const messages = [];

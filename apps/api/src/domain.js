@@ -17,7 +17,7 @@ export function positiveId(value) {
   if (!Number.isInteger(value) || value < 1 || value > 2147483647) invalid('A positive integer problem ID is required.');
   return value;
 }
-export function patterns(value) {
+function patterns(value) {
   if (!Array.isArray(value) || value.length > 15 || value.some((slug) => typeof slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100)) invalid('patternSlugs must be an array of up to 15 pattern slugs.');
   return [...new Set(value)].sort();
 }
@@ -29,7 +29,7 @@ export function problemInput(body) {
   if (body.difficulty != null && !['easy', 'medium', 'hard'].includes(body.difficulty)) invalid('difficulty must be easy, medium, hard, or null.');
   return { ...problem, title: body.title.trim(), difficulty: body.difficulty ?? null, patternSlugs: patterns(body.patternSlugs ?? []), ...(body.placement !== undefined ? {placement:placementInput({unit:body.placement})} : {}) };
 }
-export function attemptInput(body) {
+function attemptInput(body) {
   object(body, ['requestId', 'problemId', 'assistance', 'patternSlugs', 'notes', 'attemptedAt']);
   if (typeof body.requestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.requestId)) invalid('requestId must be a version 4 UUID; reuse it only when retrying the same attempt.');
   if (!['independent', 'hint', 'solution'].includes(body.assistance)) invalid('assistance must be independent, hint, or solution.');
@@ -44,12 +44,6 @@ export function attemptInput(body) {
   if(value.startsWith('0000-'))invalid('attemptedAt must use a valid calendar year.');
   return { requestId: body.requestId.toLowerCase(), problemId: positiveId(body.problemId), assistance: body.assistance, patternSlugs: selected, notes, attemptedAt: value };
 }
-export function importInput(body) {
-  object(body, ['problemIds']);
-  if (!Array.isArray(body.problemIds) || !body.problemIds.length || body.problemIds.length > 100) invalid('problemIds must contain 1–100 problem IDs.');
-  return [...new Set(body.problemIds.map(positiveId))].sort((a, b) => a - b);
-}
-export function patternInput(body) { object(body, ['patternSlugs']); return patterns(body.patternSlugs); }
 export function pageInput(query) {
   object(query, ['limit', 'offset']);
   const limit = query.limit === undefined ? 50 : Number(query.limit);
@@ -59,15 +53,6 @@ export function pageInput(query) {
   return { limit, offset };
 }
 
-export function historyInput(query) {
-  object(query,['q','assistance','limit','offset']);
-  const {q = '', assistance = '', ...pagination} = query;
-  if (typeof q !== 'string' || q.length > 200) invalid('History search must be at most 200 characters.');
-  if (!['','independent','hint','solution'].includes(assistance)) invalid('Choose valid assistance for history.');
-  return {...pageInput(pagination),...(q.trim() ? {q:q.trim()} : {}),...(assistance ? {assistance} : {})};
-}
-
-
 export function uuid(value) {
   if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) invalid('A version 4 UUID is required.');
   return value.toLowerCase();
@@ -75,13 +60,6 @@ export function uuid(value) {
 export function revisionInput(body) {
   object(body, ['revision']);
   return positiveId(body.revision);
-}
-export function correctionInput(body) {
-  object(body, ['revision', 'assistance', 'patternSlugs', 'notes', 'attemptedAt', 'practiceUnit']);
-  const { revision, practiceUnit, ...fields } = body;
-  const validated = attemptInput({ ...fields, requestId: '00000000-0000-4000-8000-000000000000', problemId: 1 });
-  const { assistance, patternSlugs, notes, attemptedAt } = validated;
-  return { revision: positiveId(revision), assistance, patternSlugs, notes, attemptedAt, ...(practiceUnit !== undefined ? {practiceUnit: placementInput({unit:practiceUnit})} : {}) };
 }
 export function libraryInput(query) {
   object(query,['q','pattern','category','status','difficulty','dates','sort','limit','offset']);
@@ -167,7 +145,7 @@ export function placementChangeInput(body) {
   return {unit:placementInput({unit:body.unit}),manual:body.manual === true};
 }
 
-export function placementInput(body) {
+function placementInput(body) {
   object(body,['unit']);
   if(body.unit!==null&&!retentionUnits.some(u=>u.slug===body.unit)) invalid('Choose a valid primary pattern.');
   return body.unit;

@@ -18,8 +18,7 @@
   margin-left: var(--spacing-1);
 }
 
-.form-field__input,
-.form-field__select {
+.form-field__input {
   font-family: var(--font-family-base);
   font-size: var(--font-size-base);
   color: var(--color-ink);
@@ -35,41 +34,34 @@
               background-color var(--duration-fast) var(--easing-ease-out);
 }
 
-.form-field__input::placeholder,
-.form-field__select:invalid {
+.form-field__input::placeholder {
   color: var(--color-muted);
 }
 
-.form-field__input:hover,
-.form-field__select:hover {
+.form-field__input:hover {
   border-color: var(--color-accent-ink);
 }
 
-.form-field__input:focus,
-.form-field__select:focus {
+.form-field__input:focus {
   outline: none;
   border-color: var(--color-coral);
   box-shadow: 0 0 0 3px var(--color-coral-soft);
 }
 
-.form-field__input:focus-visible,
-.form-field__select:focus-visible {
+.form-field__input:focus-visible {
   outline: 3px solid var(--color-coral);
   outline-offset: 3px;
 }
 
-.form-field--error .form-field__input,
-.form-field--error .form-field__select {
+.form-field--error .form-field__input {
   border-color: var(--color-coral);
 }
 
-.form-field--error .form-field__input:focus,
-.form-field--error .form-field__select:focus {
+.form-field--error .form-field__input:focus {
   box-shadow: 0 0 0 3px var(--color-coral-soft);
 }
 
-.form-field--disabled .form-field__input,
-.form-field--disabled .form-field__select {
+.form-field--disabled .form-field__input {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
   background: var(--color-surface);
@@ -89,39 +81,9 @@
   line-height: var(--line-height-body);
 }
 
-/* Password input wrapper */
-.form-field--password {
-  position: relative;
-}
-
-.form-field--password .form-field__input {
-  padding-right: 48px;
-}
-
-.form-field__toggle {
-  position: absolute;
-  right: var(--spacing-2);
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: 0;
-  color: var(--color-accent-ink);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  padding: var(--spacing-1);
-  min-height: auto;
-  display: flex;
-  align-items: center;
-}
-
-.form-field__toggle:hover {
-  color: var(--color-teal);
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .form-field__input,
-  .form-field__select {
+  .form-field__input {
     transition: none;
   }
 }

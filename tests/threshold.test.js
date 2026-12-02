@@ -13,7 +13,7 @@ test('corrupt queue memory cannot create extreme priority or block valid evidenc
   const baseline=run(5),snapshot=save(baseline,5);
   for(const change of [{anchor:999999},{credited:999},{credited:1.5},{blocks:1.5},{gap:999},{lastCredited:999},{lastCredited:0}]){
     const corrupted=structuredClone(snapshot);Object.assign(corrupted.items['category:arrays-hashing'],change);
-    const item=run(5,corrupted);assert.equal(item.rankingPriority,baseline.rankingPriority);assert.ok(Number.isFinite(item.capabilitySignals.foundation));assert.equal(item.queueGate.reason,'initial');
+    const item=run(5,corrupted);assert.equal(item.rankingPriority,baseline.rankingPriority);assert.equal(item.queueGate.reason,'initial');
   }
 });
 
@@ -39,7 +39,6 @@ test('near completion uses the real remaining quota and has no phantom gate when
   assert.equal(partial.queueGate.coverage.earned,1);
   const complete=run(2,save(partial,1,2),undefined,2);
   assert.equal(complete.queueGate.coverage.active,false);
-  assert.equal(complete.prioritySignals.releaseMark,null);
   assert.ok(complete.rankingPriority<partial.rankingPriority);
 });
 
@@ -86,40 +85,13 @@ test('malformed derived memory cannot create NaN rankings or block legitimate up
   assert.equal(next.queueGate.coverage.earned,0);
 });
 
-test('coverage marker stays fixed within a block, tracks recency, then rolls forward',()=>{
-  const initial=run(),snapshot=save(initial);
-  const marker=initial.prioritySignals.releaseMark;
-  for(let credit=1;credit<=3;credit++)assert.equal(run(credit,snapshot).prioritySignals.releaseMark,marker);
-  const completed=run(4,snapshot);
-  assert.ok(completed.prioritySignals.releaseMark<marker);
-});
-
-
-test('policy changes and partial-credit corrections reset derived gates',()=>{
-  const initial=run(),partial=run(3,save(initial)),snapshot=save(partial,3);
-  const corrected=run(2,snapshot);
-  assert.equal(corrected.queueGate.reason,'correction');assert.equal(corrected.queueGate.coverage.earned,0);
-  const switched=applyGoalOrdering(rows(retentionFor([],now)),{...goal(3),profile:'deep'},snapshot)[0];
-  assert.equal(switched.queueGate.coverage.earned,0);
-  const resized=applyGoalOrdering(rows(retentionFor([],now)),{...goal(3),target:500},snapshot)[0];
-  assert.equal(resized.queueGate.coverage.earned,0);
-});
-
-test('duplicate, future and missing-date events do not advance the revision gate',()=>{
-  const existing=events(3);
-  assert.equal(retentionFor([...existing,...existing],now).practiceBlock.earned,3);
-  assert.equal(retentionFor([...existing,...events(8,'independent','hashing',now+day)],now).practiceBlock.earned,3);
-  assert.equal(retentionFor([...existing,...events(8).map(e=>({...e,at:null}))],now).practiceBlock.earned,3);
-  assert.equal(retentionFor(events(4),now).practiceBlock.earned,0);
-});
-
 test('decay raises revision need after holds without minting block progress',()=>{
   const evidence=events(4);
   const fresh=run(4,undefined,retentionFor(evidence,now,4));
   const held=run(4,save(fresh,4),retentionFor(evidence,now+3*day,4));
   const decayed=run(4,save(held,4),retentionFor(evidence,now+34*day,4));
-  assert.equal(held.dashboardPriority,fresh.dashboardPriority);
-  assert.ok(decayed.dashboardPriority>held.dashboardPriority);
+  assert.equal(held.priorityDetails.score,fresh.priorityDetails.score);
+  assert.ok(decayed.priorityDetails.score>held.priorityDetails.score);
   assert.equal(decayed.queueGate.practice.earned,0);assert.equal(decayed.queueGate.coverage.earned,0);
 });
 
@@ -141,10 +113,7 @@ test('all quota sizes keep gate counters and markers bounded through complete se
       item=run(credit,snapshot,undefined,target);snapshot=save(item,credit,target);
       const gate=item.queueGate.coverage;
       assert.ok(gate.earned>=0&&gate.earned<Math.max(1,gate.required));
-      if(gate.active) {
-        assert.ok(gate.required>=1&&gate.required<=4);
-        assert.ok(item.prioritySignals.releaseMark>=0&&item.prioritySignals.releaseMark<=100*item.dashboardPriority/target+1e-8);
-      } else assert.equal(item.prioritySignals.releaseMark,null);
+      if(gate.active) assert.ok(gate.required>=1&&gate.required<=4);
       if(item.queueGate.reason==='held')assert.equal(item.rankingPriority,prior.rankingPriority);
       else assert.ok(item.rankingPriority<prior.rankingPriority);
     }

@@ -1,5 +1,5 @@
 const duplicateCodes=new Set(['user_already_exists','email_exists']);
-export function existingAccountError(error){
+function existingAccountError(error){
   return duplicateCodes.has(error?.code)||/^user already registered\.?$/i.test(error?.message||'');
 }
 

@@ -63,26 +63,44 @@ test('legacy API bounds batch size, maps standard topics and rejects invented da
   assert.equal(legacyInput({...valid,problems:[],complete:true}).complete,true);
 });
 
-test('first-run setup persists decisions across worker restarts and ignores foreign senders',async()=>{
-  const stored={};const tabs=[];
-  function load(){let onInstall,listener;const context=vm.createContext({crypto:{randomUUID:()=>installationId},chrome:{storage:{local:{async get(){return stored;},async set(value){Object.assign(stored,value);}}},tabs:{async create(value){tabs.push(value);}},runtime:{id:'recall',getURL:path=>'chrome-extension://recall/'+path,onInstalled:{addListener(fn){onInstall=fn;}},onMessage:{addListener(fn){listener=fn;}}}}});
-    context.recallAccount={localScope:async()=>'local',key:(_scope,key)=>key};
-    context.recallRuntime={websiteOrigin:'https://recall.test'};
-    context.openRecallWebsite=async(chromeApi,origin)=>chromeApi.tabs.create({url:origin+'/#/connect'});
-    vm.runInContext(readFileSync(new URL('../apps/extension/src/legacy-setup.js',import.meta.url),'utf8').replace(/^import .*;\r?$/gm,''),context);
-    return {onInstall,send:(message,sender={id:'recall',url:'chrome-extension://recall/popup.html'})=>new Promise(resolve=>listener(message,sender,resolve))};
-  }
-  const initial=load();await initial.onInstall({reason:'install'});assert.equal(tabs.length,1);assert.equal(tabs[0].url,'https://recall.test/#/connect');
-  assert.equal((await initial.send({type:'LEGACY_SETUP_STATE'})).decision,'pending');
-  stored.legacySetup.decision='complete';
-  const restarted=load();await restarted.onInstall({reason:'update'});assert.equal(tabs.length,1);
-  assert.equal((await restarted.send({type:'LEGACY_SETUP_STATE'})).decision,'complete');
-  assert.ok((await restarted.send({type:'LEGACY_SETUP_STATE'},{id:'other',url:'https://evil.test'})).error);
+test('first-run install opens the Recall connect page once and skips updates',async()=>{
+  const tabs=[];
+  let onInstall;
+  const context=vm.createContext({
+    URL,
+    DsaAdapters:[{getProblem:()=>null}],
+    recallAccount:{localScope:async()=>'local',key:(_scope,key)=>key},
+    recallRuntime:{websiteOrigin:'https://recall.test'},
+    readRecallResponse:async r=>r.json(),
+    notifyPracticeChanged:async()=>{},
+    openRecallWebsite:async(chromeApi,origin)=>chromeApi.tabs.create({url:origin+'/#/connect'}),
+    chrome:{
+      tabs:{async create(value){tabs.push(value);}},
+      runtime:{id:'recall',getURL:path=>'chrome-extension://recall/'+path,onInstalled:{addListener(fn){onInstall=fn;}},onMessage:{addListener(){}}},
+      alarms:{create(){},onAlarm:{addListener(){}}},
+      storage:{local:{async get(){return {};}}},
+    },
+  });
+  vm.runInContext(readFileSync(new URL('../apps/extension/src/service-worker.js',import.meta.url),'utf8').replace(/^import .*;\r?$/gm,''),context);
+  await onInstall({reason:'install'});
+  assert.equal(tabs.length,1);assert.equal(tabs[0].url,'https://recall.test/#/connect');
+  await onInstall({reason:'update'});
+  assert.equal(tabs.length,1);
 });
 test('popup import controls reuse an existing tab instead of opening duplicates',async()=>{
   let clicked,closed=false;const opened=[];
-  const context=vm.createContext({document:{querySelector:()=>({addEventListener(_event,fn){clicked=fn;}})},chrome:{runtime:{getURL:path=>'chrome-extension://recall/'+path},tabs:{query:async()=>[{id:7,url:'chrome-extension://recall/setup.html#start-import-old'}],update:async(id)=>opened.push(id),create:()=>assert.fail('Do not duplicate the import tab')}},window:{close(){closed=true;}}});
-  vm.runInContext(readFileSync(new URL('../apps/extension/src/popup-legacy.js',import.meta.url),'utf8'),context);
+  const button=()=>({disabled:false,textContent:'',addEventListener(_event,fn){clicked=fn;}});
+  const elements={ '#settings':button(), '#refresh':{disabled:false,addEventListener(){}}, '#record':{disabled:false,addEventListener(){}}, '#worker':{textContent:''}, '#problem':{textContent:''}, '#launch-status':{textContent:''} };
+  const context=vm.createContext({
+    document:{querySelector:selector=>elements[selector]||null},
+    chrome:{runtime:{getURL:path=>'chrome-extension://recall/'+path,sendMessage:async()=>({status:'worker-ready',version:'0.1.0'})},tabs:{query:async()=>[{id:7,url:'chrome-extension://recall/setup.html'}],update:async(id)=>opened.push(id),create:()=>assert.fail('Do not duplicate the import tab'),sendMessage:async()=>({status:'content-script-ready',problem:null})}},
+    window:{close(){closed=true;}},
+    DsaAdapters:[],
+    api:async()=>({status:'ready'}),
+    connection:async()=>({connected:true}),
+    recallRuntime:{apiOrigin:'http://127.0.0.1:3001',websiteOrigin:'http://127.0.0.1:5173'},
+  });
+  vm.runInContext(readFileSync(new URL('../apps/extension/src/popup.js',import.meta.url),'utf8').replace(/^import .*;\r?$/gm,''),context);
   await clicked();assert.deepEqual(opened,[7]);assert.equal(closed,true);
 });
 

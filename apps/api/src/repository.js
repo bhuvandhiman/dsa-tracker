@@ -1,7 +1,7 @@
-import { overview, practiceDay } from './retention-policy.js';
+import { overview } from './retention-policy.js';
 import { createHash } from 'node:crypto';
 import { DomainError } from './domain.js';
-import { candidateUnits, classifyProblem, patternInventory, unitForPlacement, retentionUnits } from './pattern-catalog.js';
+import { candidateUnits, classifyProblem, unitForPlacement, retentionUnits } from './pattern-catalog.js';
 import { GOAL_POLICY_VERSION, applyGoalOrdering, goalCoverage, goalQueueSnapshot, unconfiguredGoal } from './goal-policy.js';
 import { isDsaTrackingProblem, splitDsaTrackingProblems } from './problem-scope.js';
 import { exportBackup, restoreBackup } from './backup.js';
@@ -28,9 +28,6 @@ export function createRepository(pool) {
   async function requirePatterns(client, slugs) {
     const { rows } = await client.query('SELECT slug FROM patterns WHERE slug = ANY($1::text[])', [slugs]);
     if (rows.length !== slugs.length) throw new DomainError(400, 'One or more patterns do not exist. Use GET /api/patterns.');
-  }
-  async function requireProblem(client, id) {
-    if (!(await client.query('SELECT id FROM problems WHERE id=$1', [id])).rowCount) throw new DomainError(404, 'Problem not found.');
   }
   async function lockAccount(client,username) {
     await client.query('INSERT INTO workspace_account(username) VALUES($1) ON CONFLICT DO NOTHING',[username]);
@@ -66,11 +63,6 @@ export function createRepository(pool) {
     },
     async removedAttempts({limit,offset}) {
       return (await pool.query(attemptSelect+' WHERE a.deleted_at IS NOT NULL ORDER BY a.deleted_at DESC LIMIT $1 OFFSET $2',[limit,offset])).rows;
-    },
-    async repairDifficulty(id, difficulty) {
-      const result=await pool.query('UPDATE problems SET difficulty=$2 WHERE id=$1 RETURNING id',[id,difficulty]);
-      if(!result.rowCount)throw new DomainError(404,'Problem not found.');
-      return {saved:true};
     },
     async captureStatus(input) {
       const row=(await pool.query('SELECT id,deleted_at,request_hash FROM attempts WHERE id=$1',[input.attempt.requestId])).rows[0];
@@ -167,34 +159,6 @@ export function createRepository(pool) {
         return {completed:complete,added,alreadyPresent:problems.length-added,excluded:problems.filter(p=>!isDsaTrackingProblem(p)).length};
       });
     },
-    async problemHistory(id,{limit,offset}) {
-      return transaction(async client=>{
-        const problem=(await client.query(`${problemSelect} WHERE p.id=$1`,[id])).rows[0];
-        if(!problem) throw new DomainError(404,'Problem not found.');
-        const attempts=(await client.query(attemptSelect+' WHERE a.problem_id=$1 AND a.deleted_at IS NULL ORDER BY a.attempted_at DESC,a.created_at DESC,a.id DESC',[id])).rows;
-        const importedUnit=classifyProblem(problem).unit;
-        const recordedDays=new Set(attempts.map(a=>practiceDay(a.attemptedAt)));
-        const seen=new Set();
-        const imported=(await client.query('SELECT submission_id AS id,submitted_at AS "attemptedAt" FROM imported_submissions WHERE problem_id=$1 ORDER BY submitted_at DESC',[id])).rows.filter(a=>{const day=practiceDay(a.attemptedAt);if(recordedDays.has(day)||seen.has(day))return false;seen.add(day);return true;}).map(a=>({...a,id:'import-'+a.id,assistance:'unknown',imported:true,practiceUnit:importedUnit,approachSource:'inferred',patternSlugs:[],notes:''}));
-        const history=[...attempts,...imported].sort((a,b)=>new Date(b.attemptedAt)-new Date(a.attemptedAt)||String(b.id).localeCompare(String(a.id)));
-        return {problem:{...problem,placement:classifyProblem(problem),candidates:candidateUnits(problem)},attempts:history.slice(offset,offset+limit),more:history.length>offset+limit,legacy:problem.historicallySolved,units:retentionUnits};
-      },{readOnly:true});
-    },
-    async solvedHistory({limit,offset}) {
-      // Import time is not a solve date. Undated historical solves stay out of
-      // this feed; repeats and imported evidence collapse to one latest solve.
-      const {rows}=await pool.query(`WITH dated_solves AS (
-        SELECT problem_id,attempted_at AS solved_at FROM attempts WHERE deleted_at IS NULL
-        UNION ALL SELECT problem_id,submitted_at FROM imported_submissions
-      ), latest AS (
-        SELECT problem_id,max(solved_at) AS solved_at FROM dated_solves GROUP BY problem_id
-      )
-      SELECT p.id,p.title,p.url,p.difficulty,l.solved_at AS "solvedAt"
-      FROM latest l JOIN problems p ON p.id=l.problem_id
-      WHERE NOT EXISTS(SELECT 1 FROM problem_patterns pp WHERE pp.problem_id=p.id AND pp.pattern_slug='database')
-      ORDER BY l.solved_at DESC,p.id DESC LIMIT $1 OFFSET $2`,[limit+1,offset]);
-      return {problems:rows.slice(0,limit),more:rows.length>limit};
-    },
     async capture(input) {
       const hash = captureHash(input);
       // Older extension drafts must still recover a committed save after an upgrade.
@@ -230,24 +194,6 @@ export function createRepository(pool) {
         }
         return { created: Boolean(inserted.rowCount), attempt: (await client.query(`${attemptSelect} WHERE a.id=$1`,[a.requestId])).rows[0] };
       });
-    },
-    async summary() {
-      return transaction(async client=>{
-        const stats = (await client.query(`SELECT
-          (SELECT count(*)::int FROM problems) AS problems,
-          (SELECT count(*)::int FROM (SELECT problem_id FROM attempts WHERE deleted_at IS NULL UNION SELECT problem_id FROM historical_solves UNION SELECT problem_id FROM imported_submissions) done) AS "uniqueProblems",
-          count(*)::int AS attempts, count(DISTINCT problem_id)::int AS practiced,
-          count(*) FILTER (WHERE assistance='independent')::int AS independent,
-          (SELECT count(*)::int FROM historical_solves) AS historical
-          FROM attempts WHERE deleted_at IS NULL`)).rows[0];
-        const patterns = (await client.query(`SELECT p.slug, p.name,
-          (SELECT count(*)::int FROM problem_patterns pp WHERE pp.pattern_slug=p.slug) AS catalog,
-          (SELECT count(DISTINCT a.problem_id)::int FROM attempt_patterns ap JOIN attempts a ON a.id=ap.attempt_id
-            WHERE ap.pattern_slug=p.slug AND a.deleted_at IS NULL AND a.pattern_source='explicit') AS practiced
-          FROM patterns p ORDER BY p.name`)).rows;
-        const inventory = patternInventory(await classifiedProblems(client));
-        return { ...stats, patterns, inventory };
-      },{readOnly:true});
     },
     async library({ limit, offset, q = '', pattern = '', status='all', category = '', difficulty='', dates='all', sort='newest' }) {
       return transaction(async client=>{
@@ -287,111 +233,6 @@ export function createRepository(pool) {
         });
         return resultPage;
       },{readOnly:true});
-    },
-    async updateProblem(id, input) {
-      return transaction(async client => {
-        const old = (await client.query('SELECT * FROM problems WHERE id=$1 FOR UPDATE', [id])).rows[0];
-        if (!old) throw new DomainError(404, 'Problem not found.');
-        if (old.platform !== input.platform || old.external_id !== input.externalId) throw new DomainError(400, 'The problem URL identity cannot be changed.');
-        await requirePatterns(client, input.patternSlugs);
-        await client.query('UPDATE problems SET title=$2,difficulty=$3 WHERE id=$1',[id,input.title,input.difficulty]);
-        await client.query('DELETE FROM problem_patterns WHERE problem_id=$1',[id]);
-        for (const slug of input.patternSlugs) await client.query('INSERT INTO problem_patterns VALUES ($1,$2)',[id,slug]);
-        if(input.placement !== undefined) {
-          await client.query('DELETE FROM problem_placements WHERE problem_id=$1',[id]);
-          if(input.placement) await client.query('INSERT INTO problem_placements VALUES($1,$2)',[id,input.placement]);
-        }
-        return (await client.query(`${problemSelect} WHERE p.id=$1`,[id])).rows[0];
-      });
-    },
-    async correctAttempt(id, input) {
-      return transaction(async client => {
-        const old = (await client.query('SELECT revision,pattern_source FROM attempts WHERE id=$1 AND deleted_at IS NULL FOR UPDATE',[id])).rows[0];
-        if (!old) throw new DomainError(404, 'Attempt not found.');
-        if (old.revision !== input.revision) throw new DomainError(409, 'This attempt changed. Close this editor and refresh history before trying again.');
-        await requirePatterns(client,input.patternSlugs);
-        const previous = (await client.query('SELECT pattern_slug FROM attempt_patterns WHERE attempt_id=$1 ORDER BY pattern_slug',[id])).rows.map(row=>row.pattern_slug);
-        const source = old.pattern_source === 'inferred' && JSON.stringify(previous) === JSON.stringify(input.patternSlugs) ? 'inferred' : 'explicit';
-        await client.query(`UPDATE attempts SET assistance=$2,notes=$3,attempted_at=$4,revision=revision+1,pattern_source=$5,practice_unit=COALESCE($6,practice_unit),approach_source=CASE WHEN $6 IS NULL THEN approach_source ELSE 'confirmed' END WHERE id=$1`,[id,input.assistance,input.notes,input.attemptedAt,source,input.practiceUnit??null]);
-        await client.query('DELETE FROM attempt_patterns WHERE attempt_id=$1',[id]);
-        for (const slug of input.patternSlugs) await client.query('INSERT INTO attempt_patterns VALUES ($1,$2)',[id,slug]);
-        return (await client.query(`${attemptSelect} WHERE a.id=$1`,[id])).rows[0];
-      });
-    },
-    async removeAttempt(id, revision) {
-      return transaction(async client => {
-        const old = (await client.query('SELECT revision,deleted_at FROM attempts WHERE id=$1 FOR UPDATE',[id])).rows[0];
-        if (!old) throw new DomainError(404, 'Attempt not found.');
-        if (old.deleted_at) return { removed: true };
-        if (old.revision !== revision) throw new DomainError(409, 'This attempt changed. Refresh history before removing it.');
-        await client.query('UPDATE attempts SET deleted_at=now(),revision=revision+1 WHERE id=$1',[id]);
-        return { removed: true };
-      });
-    },
-    async removeImport(id) {
-      await pool.query('DELETE FROM historical_solves WHERE problem_id=$1',[id]);
-      return { removed: true };
-    },
-    async listPatterns() { return (await pool.query('SELECT slug, name FROM patterns ORDER BY name')).rows; },
-    async listProblems({ limit, offset }) { return (await pool.query(`${problemSelect} ORDER BY p.id DESC LIMIT $1 OFFSET $2`, [limit, offset])).rows; },
-    async createProblem(input) {
-      return transaction(async (client) => {
-        await requirePatterns(client, input.patternSlugs);
-        const inserted = await client.query(`INSERT INTO problems (platform, external_id, title, url, difficulty)
-          VALUES ($1,$2,$3,$4,$5) ON CONFLICT (platform, external_id) DO NOTHING RETURNING id`,
-        [input.platform, input.externalId, input.title, input.url, input.difficulty]);
-        const created = inserted.rowCount === 1;
-        const id = created ? inserted.rows[0].id : (await client.query('SELECT id FROM problems WHERE platform=$1 AND external_id=$2', [input.platform, input.externalId])).rows[0].id;
-        if (created) {
-          for (const slug of input.patternSlugs) await client.query('INSERT INTO problem_patterns (problem_id, pattern_slug) VALUES ($1,$2)', [id, slug]);
-        }
-        return { created, problem: (await client.query(`${problemSelect} WHERE p.id=$1`, [id])).rows[0] };
-      });
-    },
-    async setProblemPatterns(id, slugs) {
-      return transaction(async (client) => {
-        // Serialize replacements on the same problem so concurrent PUTs cannot merge accidentally.
-        if (!(await client.query('SELECT id FROM problems WHERE id=$1 FOR UPDATE', [id])).rowCount) throw new DomainError(404, 'Problem not found.');
-        await requirePatterns(client, slugs);
-        await client.query('DELETE FROM problem_patterns WHERE problem_id=$1', [id]);
-        for (const slug of slugs) await client.query('INSERT INTO problem_patterns (problem_id, pattern_slug) VALUES ($1,$2)', [id, slug]);
-        return (await client.query(`${problemSelect} WHERE p.id=$1`, [id])).rows[0];
-      });
-    },
-    async listAttempts({ limit, offset, q = '', assistance = '' }) { return (await pool.query(`${attemptSelect} WHERE a.deleted_at IS NULL AND ($3::text='' OR strpos(lower(p.title || ' ' || a.notes),lower($3))>0) AND ($4::text='' OR a.assistance=$4) ORDER BY a.attempted_at DESC, a.id DESC LIMIT $1 OFFSET $2`, [limit, offset,q,assistance])).rows; },
-    async createAttempt(input) {
-      const hash = createHash('sha256').update(JSON.stringify(input)).digest('hex');
-      return transaction(async (client) => {
-        await requireProblem(client, input.problemId);
-        await requirePatterns(client, input.patternSlugs);
-        const inserted = await client.query(`INSERT INTO attempts (id, problem_id, assistance, notes, attempted_at, request_hash)
-          VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING RETURNING id`,
-        [input.requestId, input.problemId, input.assistance, input.notes, input.attemptedAt, hash]);
-        const created = inserted.rowCount === 1;
-        if (!created) {
-          const existing = (await client.query('SELECT request_hash, deleted_at FROM attempts WHERE id=$1', [input.requestId])).rows[0];
-          if (existing.deleted_at) throw new DomainError(409, 'This attempt was removed. Use a new requestId for a new attempt.');
-          if (existing.request_hash !== hash) throw new DomainError(409, 'requestId already belongs to a different attempt. Use a new UUID for a new attempt.');
-        } else {
-          const problem=(await client.query(problemSelect+' WHERE p.id=$1',[input.problemId])).rows[0];
-          await client.query('UPDATE attempts SET practice_unit=$2 WHERE id=$1',[input.requestId,classifyProblem(problem).unit]);
-          for (const slug of input.patternSlugs) await client.query('INSERT INTO attempt_patterns (attempt_id, pattern_slug) VALUES ($1,$2)', [input.requestId, slug]);
-        }
-        return { created, attempt: (await client.query(`${attemptSelect} WHERE a.id=$1`, [input.requestId])).rows[0] };
-      });
-    },
-    async importHistory(ids) {
-      return transaction(async (client) => {
-        const found = await client.query('SELECT id FROM problems WHERE id=ANY($1::int[])', [ids]);
-        if (found.rowCount !== ids.length) throw new DomainError(404, 'One or more problems do not exist. Add them to the catalog first.');
-        let imported = 0;
-        for (const id of ids) imported += (await client.query('INSERT INTO historical_solves (problem_id) VALUES ($1) ON CONFLICT DO NOTHING', [id])).rowCount;
-        return { imported, alreadyImported: ids.length - imported };
-      });
-    },
-    async listHistory({ limit, offset }) {
-      return (await pool.query(`SELECT h.problem_id AS "problemId", p.title, p.url, p.platform, h.imported_at AS "importedAt"
-        FROM historical_solves h JOIN problems p ON p.id=h.problem_id ORDER BY h.imported_at DESC, h.problem_id DESC LIMIT $1 OFFSET $2`, [limit, offset])).rows;
     },
   };
 }

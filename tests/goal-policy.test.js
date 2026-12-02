@@ -14,8 +14,7 @@ test('every coverage credit grows progress while downward queue movement waits f
   const initial=applyGoalOrdering(categories,goal(0)),snapshot=goalQueueSnapshot(initial,goal(0));
   const partial=applyGoalOrdering(categories,goal(1),snapshot);
   assert.equal(partial[0].slug,'a');
-  assert.ok(partial[0].patternProgress>initial[0].patternProgress);
-  assert.ok(partial[0].dashboardPriority<initial[0].dashboardPriority);
+  assert.ok(partial[0].priorityDetails.score<initial[0].priorityDetails.score);
   assert.equal(partial[0].rankingPriority,initial[0].rankingPriority);
   const resumed=JSON.parse(JSON.stringify(goalQueueSnapshot(partial,goal(1))));
   const complete=applyGoalOrdering(categories,goal(4),resumed);
@@ -38,12 +37,10 @@ test('progress and emphasis are independent: one bit solve cannot look nearly co
   const goal={profile:'interview',profileName:'Interview Focused',target:500,categories:[{slug:'dynamic-programming',target:60,credited:31,deficit:29,coverage:100*31/60,units:[]},{slug:'bit-manipulation',target:12,credited:1,deficit:11,coverage:100/12,units:[]}]};
   const result=applyGoalOrdering([{slug:'dynamic-programming',queuePriority:58,summary:{displayStrength:44.5},children:[]},{slug:'bit-manipulation',queuePriority:95.7,summary:{displayStrength:4.3},children:[]}],goal);
   const dp=result.find(c=>c.slug==='dynamic-programming'),bit=result.find(c=>c.slug==='bit-manipulation');
-  assert.ok(dp.patternProgress>45&&dp.patternProgress<55);
-  assert.ok(bit.patternProgress<10);
   assert.equal(dp.emphasis.tier,'high');assert.equal(bit.emphasis.tier,'lower');
   assert.equal(dp.priorityDetails.actualGap,29);
   assert.equal(dp.priorityDetails.coverageContribution,0.65*29);
-  for(const c of result)assert.equal(c.dashboardPriority,c.priorityDetails.coverageContribution+c.priorityDetails.practiceContribution);
+  for(const c of result)assert.equal(c.priorityDetails.score,c.priorityDetails.coverageContribution+c.priorityDetails.practiceContribution);
 });
 test('category and same-named single subpattern retain separate queue anchors',()=>{
   const goal={profile:'interview',target:300,categories:[{slug:'two-pointers',target:20,deficit:10,units:[{slug:'two-pointers',target:20,deficit:10}]}]};
@@ -185,7 +182,7 @@ test('configured goals combine profile-specific deficits with practice weakness 
   assert.deepEqual(deep.slice(0, 2).map(category => category.slug), ['dynamic-programming', 'arrays-hashing']);
   assert.equal(interview.at(-1).slug, 'other');
   assert.equal(deep.at(-1).slug, 'other');
-  assert.notDeepEqual(interview.slice(0, 2).map(category => category.dashboardPriority), deep.slice(0, 2).map(category => category.dashboardPriority));
+  assert.notDeepEqual(interview.slice(0, 2).map(category => category.priorityDetails.score), deep.slice(0, 2).map(category => category.priorityDetails.score));
   assert.deepEqual(
     interview.flatMap(category => category.children).map(unit => [unit.slug, unit.priority]).sort(),
     deep.flatMap(category => category.children).map(unit => [unit.slug, unit.priority]).sort(),
@@ -229,9 +226,9 @@ test('own progress grows immediately and unrelated progress stays unchanged', ()
   const before=applyGoalOrdering(categories,makeGoal(40));
   const after=applyGoalOrdering(categories,makeGoal(5));
   assert.equal(before[0].slug,'graphs');assert.equal(after[0].slug,'dp');
-  assert.ok(after.find(item=>item.slug==='graphs').patternProgress>before[0].patternProgress);
-  assert.equal(after.find(item=>item.slug==='dp').patternProgress,before.find(item=>item.slug==='dp').patternProgress);
-  assert.ok(after.find(item=>item.slug==='graphs').children[0].patternProgress>before[0].children[0].patternProgress);
+  assert.ok(after.find(item=>item.slug==='graphs').priorityDetails.score<before[0].priorityDetails.score);
+  assert.equal(after.find(item=>item.slug==='dp').priorityDetails.score,before.find(item=>item.slug==='dp').priorityDetails.score);
+  assert.ok(after.find(item=>item.slug==='graphs').children[0].priorityDetails.score<before[0].children[0].priorityDetails.score);
 });
 
 test('recent practice cannot erase an important solve gap and complete patterns still need retention work', () => {
@@ -242,45 +239,23 @@ test('recent practice cannot erase an important solve gap and complete patterns 
   const fresh=applyGoalOrdering(categories,completedGoal);
   const neglected=applyGoalOrdering([{...categories[0],priority:80},categories[1]],completedGoal);
   assert.equal(neglected[0].slug,'dp');
-  assert.ok(neglected[0].patternProgress<fresh.find(item=>item.slug==='dp').patternProgress);
-  assert.ok(neglected[0].dashboardPriority>0);
+  assert.ok(neglected[0].priorityDetails.score>fresh.find(item=>item.slug==='dp').priorityDetails.score);
 });
 
-test('subpattern progress reflects own evidence while Other stays unscored', () => {
+test('subpattern priority reflects own evidence while Other stays unscored', () => {
   const goal={categories:[{slug:'graphs',target:100,deficit:50,units:[{slug:'dfs',target:70,deficit:45},{slug:'bfs',target:30,deficit:5}]}]};
   const result=applyGoalOrdering([{slug:'graphs',priority:10,children:[{slug:'dfs',priority:5},{slug:'bfs',priority:80}]},{slug:'other',priority:null,children:[]}],goal);
   const children=result[0].children;
-  assert.equal(children[0].slug,'dfs');assert.ok(children[0].patternProgress<children[1].patternProgress);
-  assert.equal(result.at(-1).patternProgress,null);
+  assert.equal(children[0].slug,'dfs');assert.ok(children[0].priorityDetails.score>children[1].priorityDetails.score);
+  assert.equal(result.at(-1).priorityDetails,null);
 });
 
-test('untouched patterns start empty regardless of importance and completed strong goals reach full', () => {
+test('untouched patterns start with full target score regardless of importance and completed strong goals reach zero', () => {
   const categories=[{slug:'large',priority:100,children:[]},{slug:'small',priority:100,children:[]}];
   const goal={categories:[{slug:'large',target:75,deficit:75,units:[]},{slug:'small',target:8,deficit:8,units:[]}]};
   const unfinished=applyGoalOrdering(categories,goal);
-  assert.equal(unfinished[0].patternProgress,0);
-  assert.equal(unfinished[1].patternProgress,0);
+  assert.equal(unfinished[0].priorityDetails.actualGap,75);
+  assert.equal(unfinished[1].priorityDetails.score,8);
   const completed=applyGoalOrdering(categories.map(item=>({...item,priority:0})),{categories:goal.categories.map(item=>({...item,deficit:0}))});
-  assert.ok(completed.every(item=>item.patternProgress===100));
-  assert.equal(unfinished[1].dashboardPriority,8);
-});
-
-
-test('split priority signals reconcile ranking contributors on one shared scale', () => {
-  const goal={profile:'interview',target:300,categories:[{slug:'graphs',target:40,credited:10,deficit:30,units:[{slug:'bfs',target:10,credited:2,deficit:8}]},{slug:'bit-manipulation',target:10,credited:1,deficit:9,units:[]}]};
-  const categories=[{slug:'graphs',priority:60,summary:{assessed:true},children:[{slug:'bfs',priority:40,assessed:true}]},{slug:'bit-manipulation',priority:null,summary:{assessed:false},children:[]}];
-  const ordered=applyGoalOrdering(categories,goal);
-  for(const item of [...ordered,...ordered[0].children]) {
-    const signals=item.prioritySignals;
-    assert.ok(Math.abs((0.65*signals.focusPush+0.35*signals.retentionPush)*signals.scale/100-item.dashboardPriority)<1e-9);
-    assert.ok(signals.focusPush>=0&&signals.focusPush<=100);
-    assert.ok(signals.retentionPush>=0&&signals.retentionPush<=100);
-  }
-  assert.equal(ordered.find(c=>c.slug==='bit-manipulation').prioritySignals.retentionAssessed,false);
-  const snapshot=goalQueueSnapshot(ordered,goal);
-  const changed={...goal,categories:goal.categories.map(c=>c.slug==='graphs'?{...c,credited:12,deficit:28}:c)};
-  const next=applyGoalOrdering(categories,changed,snapshot).find(c=>c.slug==='graphs');
-  assert.equal(next.prioritySignals.releaseCredits,2);
-  assert.equal(next.prioritySignals.releaseTarget,4);
-  assert.equal(next.rankingPriority,ordered[0].rankingPriority);
+  assert.ok(completed.every(item=>item.priorityDetails.score===0));
 });

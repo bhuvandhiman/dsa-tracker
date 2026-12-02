@@ -60,7 +60,7 @@ export function connectWebsiteExtension(client,target=window,onState=()=>{},onPr
   const stop=()=>{active=false;revision++;subscription?.unsubscribe();target.removeEventListener('message',receive);for(const entry of pending.values()){clearTimeout(entry.timer);entry.reject(new Error('Connection closed.'));}pending.clear();};
   stop.request=(action)=>new Promise((resolve,reject)=>{
     if(!active||!nonce)return reject(new Error('Extension not detected. Install or reload Recall, then refresh this website tab.'));
-    if(!['STATUS','OPEN_IMPORT','START_IMPORT','PAUSE_IMPORT','CHECK_LEETCODE'].includes(action))return reject(new Error('Unknown connection action.'));
+    if(!['STATUS','START_IMPORT','PAUSE_IMPORT','CHECK_LEETCODE'].includes(action))return reject(new Error('Unknown connection action.'));
     const requestId=crypto.randomUUID(),timer=setTimeout(()=>{pending.delete(requestId);reject(new Error('The extension did not respond. Reload it in Chrome Extensions, then refresh this website tab.'));},20000);
     pending.set(requestId,{resolve,reject,timer});
     target.postMessage({channel,type:'REQUEST',nonce,requestId,action,owner:lastOwner||(!client?'local':null)},target.location.origin);

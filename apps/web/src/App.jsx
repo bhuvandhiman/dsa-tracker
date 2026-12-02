@@ -12,7 +12,6 @@ import useExtension from './use-extension.js';
 import Connection from './Connection.jsx';
 import { accountDestination, rememberDestination, needsWorkspaceSetup,recoverAuthNavigation } from './auth-navigation.js';
 import AccountMenu from './AccountMenu.jsx';
-import History from './History.jsx';
 import LazyPage from './LazyPage.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import SupportLink from './SupportLink.jsx';
@@ -24,11 +23,8 @@ function Icon({ name, ...props }) {
   const paths = {
     home: <><path d="m3 10 9-7 9 7v10H3Z" /><path d="M9 20v-7h6v7" /></>,
     grid: <><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></>,
-    history: <><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /><path d="M12 7v5l3 2" /></>,
     arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
     book: <><path d="M12 5C8 2 3 3 3 3v16s5-1 9 2c4-3 9-2 9-2V3s-5-1-9 2Z" /><path d="M12 5v16" /></>,
-    workspace: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M9 9v11" /></>,
-    spark: <path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z" />,
     moon: <path d="M20.4 14.4A9 9 0 0 1 9.6 3.6a9 9 0 1 0 10.8 10.8Z" />,
     sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
   };
@@ -53,12 +49,12 @@ export default function App() {
   const callbackPending=auth.loading||Boolean(auth.user)&&!auth.error&&!route.error;
   const setupPage=route.page==='setup';
   const installationPage=route.page==='install-extension';
-  const privatePage=['dashboard','patterns','history','profile','settings','connect','owner'].includes(route.page);
+  const privatePage=['dashboard','patterns','profile','settings','connect','owner'].includes(route.page);
   const publicPage = ['home','about','privacy'].includes(route.page);
   const accountShell=authPage||setupPage||callbackPage;
   const accountsEnabled=auth.config?.mode==='supabase';
   const goalSetupPending=accountsEnabled&&Boolean(auth.user)&&needsWorkspaceSetup(auth.setup);
-  const goalPage=['dashboard','patterns','history','connect'].includes(route.page);
+  const goalPage=['dashboard','patterns','connect'].includes(route.page);
   const canReadWorkspace=!auth.loading&&auth.config&&(accountsEnabled?Boolean(auth.user):true)&&!(goalPage&&goalSetupPending);
   useEffect(()=>{
     if(auth.loading||auth.error)return;
@@ -72,7 +68,7 @@ export default function App() {
     else if(auth.user&&['signup','login'].includes(route.page))window.location.hash=accountDestination(auth.setup);
   },[auth.loading,auth.error,auth.user,auth.setup,accountsEnabled,privatePage,goalPage,goalSetupPending,callbackPage,route.page,route.error]);
   useEffect(() => {
-    const titles={home:'Recall — Know which DSA pattern to practice next',about:'About Recall',privacy:'Privacy · Recall',dashboard:'Dashboard · Recall',patterns:'Patterns · Recall',history:'History · Recall',profile:'Profile · Recall',connect:'Connect LeetCode · Recall',settings:'Settings · Recall',signup:'Create account · Recall',login:'Log in · Recall','forgot-password':'Reset password · Recall','reset-password':'New password · Recall',setup:'Your setup · Recall','install-extension':'Install the extension · Recall'};
+    const titles={home:'Recall — Know which DSA pattern to practice next',about:'About Recall',privacy:'Privacy · Recall',dashboard:'Dashboard · Recall',patterns:'Patterns · Recall',profile:'Profile · Recall',connect:'Connect LeetCode · Recall',settings:'Settings · Recall',signup:'Create account · Recall',login:'Log in · Recall','forgot-password':'Reset password · Recall','reset-password':'New password · Recall',setup:'Your setup · Recall','install-extension':'Install the extension · Recall'};
     document.title=callbackPage?'Confirming email · Recall':titles[route.page] || 'Recall';
     if(route.page==='owner')document.title='Owner dashboard · Recall';
     const frame=requestAnimationFrame(()=>{
@@ -112,7 +108,6 @@ export default function App() {
         </>:<>
         <a className={`nav-link ${route.page === 'dashboard' ? 'active' : ''}`} aria-current={route.page === 'dashboard' ? 'page' : undefined} href="#/dashboard"><Icon name="home" />Dashboard</a>
         <a className={`nav-link ${route.page === 'patterns' ? 'active' : ''}`} aria-current={route.page === 'patterns' ? 'page' : undefined} href="#/patterns"><Icon name="grid" />Patterns</a>
-        <a className={`nav-link ${route.page === 'history' ? 'active' : ''}`} aria-current={route.page === 'history' ? 'page' : undefined} href="#/history"><Icon name="history" />History</a>
         </>}
       </nav>
       <div className="topbar-actions">
@@ -141,7 +136,6 @@ export default function App() {
       {canReadWorkspace&&route.page==='connect'&&<Connection key={auth.user?.id||'local'} auth={auth} extension={extension} />}
       {privatePage&&!canReadWorkspace&&<div className="account-loading" role="status"><h2>{auth.error?'Could not open your workspace.':'Opening your workspace…'}</h2>{auth.error&&<><p>{auth.error}</p><button className="secondary-button" onClick={auth.retry}>Retry connection</button><a className="inline-link" href="#/login">Go to login</a></>}</div>}
       {canReadWorkspace&&['dashboard','patterns'].includes(route.page) && <LiveDashboard key={auth.user?.id||'local'} route={route} />}
-      {canReadWorkspace&&route.page==='history'&&<History key={`history-${auth.user?.id||'local'}`} visible />}
       {canReadWorkspace&&route.page==='profile'&&<LazyPage key={`profile-${auth.user?.id||'local'}`} load={loadProfile} name="your profile" auth={auth} />}
       {canReadWorkspace&&route.page==='owner'&&<LazyPage key={`owner-${auth.user?.id||'local'}`} load={loadOwner} name="owner dashboard" auth={auth} section={route.section} />}
       {canReadWorkspace&&route.page==='settings'&&<LazyPage key={`settings-${auth.user?.id||'local'}`} load={loadSettings} name="settings" auth={auth} />}

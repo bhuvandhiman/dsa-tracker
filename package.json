@@ -27,18 +27,13 @@
     "check": "npm run lint && npm test && npm run build",
     "db:check": "npm run db:check --workspace=@dsa/api",
     "db:migrate": "npm run db:migrate --workspace=@dsa/api",
-    "test:db": "node --env-file-if-exists=apps/api/.env --test tests/database.integration.js tests/journal.integration.js tests/legacy.integration.js tests/retention.integration.js tests/strength.integration.js tests/accounts.integration.js tests/deletion.integration.js tests/robustness.integration.js tests/import-bulk.integration.js tests/history.integration.js tests/owner.integration.js"
+    "test:db": "node --env-file-if-exists=apps/api/.env --test tests/database.integration.js tests/journal.integration.js tests/legacy.integration.js tests/retention.integration.js tests/strength.integration.js tests/accounts.integration.js tests/deletion.integration.js tests/robustness.integration.js tests/import-bulk.integration.js tests/owner.integration.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.11.0",
     "eslint-plugin-react-hooks": "^7.0.0",
     "eslint-plugin-react-refresh": "^0.4.24",
-    "globals": "^16.5.0",
-    "postcss-scss": "^4.0.9",
-    "stylelint": "^17.16.0",
-    "stylelint-config-recess-order": "^7.9.0",
-    "stylelint-config-standard": "^40.0.0",
-    "stylelint-no-unsupported-browser-features": "^8.1.2"
+    "globals": "^16.5.0"
   }
 }

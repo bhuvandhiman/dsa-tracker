@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {classifyProblem,candidateUnits,patternInventory} from '../apps/api/src/pattern-catalog.js';
+import {classifyProblem,candidateUnits} from '../apps/api/src/pattern-catalog.js';
 import {goalCoverage} from '../apps/api/src/goal-policy.js';
 import {overview} from '../apps/api/src/retention-policy.js';
 
@@ -47,12 +47,11 @@ test('ambiguous traversal keeps General first and retains alternatives; refineme
 });
 test('coverage conserves solved identities while practice evidence follows recorded approaches',()=>{
  const problems=examples.map(([slug,tags],index)=>{const p=input(slug,tags,index+1);return {...p,placement:classifyProblem(p)};});
- assert.equal(patternInventory(problems).reduce((sum,c)=>sum+c.count,0),problems.length);
  const coverage=goalCoverage(problems,{profile:'interview',target:300});
  assert.equal(coverage.actual,problems.length);
  assert.equal(coverage.categories.flatMap(c=>c.units).reduce((sum,u)=>sum+u.actual.easy+u.actual.medium+u.actual.hard+u.actual.unknown,0),problems.length);
  const recorded=[{problemId:1,practiceUnit:'hashing',assistance:'independent',at:'2026-10-01T10:00:00Z'}];
- const result=overview(problems,recorded,{},Date.parse('2026-10-02T10:00:00Z'));
+ const result=overview(problems,recorded,Date.parse('2026-10-02T10:00:00Z'));
  assert.equal(result.categories.reduce((sum,c)=>sum+c.summary.coverageSolved,0),problems.length);
  const bfs=result.categories.find(c=>c.slug==='graphs').children.find(c=>c.slug==='graph-bfs');
  assert.equal(bfs.coverageSolved,5);

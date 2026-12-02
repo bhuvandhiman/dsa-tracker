@@ -4,6 +4,7 @@ const worker = document.querySelector('#worker');
 const problem = document.querySelector('#problem');
 const refresh = document.querySelector('#refresh');
 const record = document.querySelector('#record');
+const settings = document.querySelector('#settings');
 const launchStatus = document.querySelector('#launch-status');
 let checking = false;
 let opening = false;
@@ -98,4 +99,17 @@ async function openRecorder() {
 }
 refresh.addEventListener('click', checkExtension);
 record.addEventListener('click', openRecorder);
+settings.addEventListener('click', async () => {
+  settings.disabled = true;
+  try {
+    const url = chrome.runtime.getURL('setup.html'), tabs = await chrome.tabs.query({});
+    const existing = tabs.find(tab => tab.url?.split('#')[0] === url);
+    if (existing) await chrome.tabs.update(existing.id, { active: true });
+    else await chrome.tabs.create({ url });
+    window.close();
+  } catch {
+    settings.disabled = false;
+    launchStatus.textContent = 'Could not open import controls. Reload Recall and try again.';
+  }
+});
 checkExtension();

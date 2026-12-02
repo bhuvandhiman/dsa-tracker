@@ -52,7 +52,7 @@ test('owner filters and reports accept bounded enums; raw messages, notes, metad
   for(const body of [{reason:'tiny'},{reason:'support request\nsecret'},{reason:'Valid support request',token:'secret'}])assert.throws(()=>contactReason(body),{status:400});
   const report={eventId:randomUUID(),operation:'import',code:'TIMEOUT',version:'0.15.0'};assert.equal(diagnosticInput(report).code,'TIMEOUT');
   for(const body of [{...report,message:'private note'},{...report,code:'anything'},{...report,version:'../secret'},{...report,eventId:'not-uuid'}])assert.throws(()=>diagnosticInput(body),{status:400});
-  assert.equal(metricRoute('/api/problems/123/history'),'/problems/:id/history');assert.equal(metricRoute('/api/owner/users/'+id),'/owner/users/:id');assert.equal(metricRoute('/api/unknown?token=secret'),null);
+  assert.equal(metricRoute('/api/problems/123/placement'),'/problems/:id/placement');assert.equal(metricRoute('/api/owner/users/'+id),'/owner/users/:id');assert.equal(metricRoute('/api/unknown?token=secret'),null);
 });
 test('operational collection coalesces summaries, excludes retries, batches metrics and isolates failures',async()=>{
   const events=[],metrics=[];let observes=0,summaries=0,activity=0;

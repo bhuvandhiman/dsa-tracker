@@ -14,8 +14,8 @@ test('account workspaces isolate solves, goals, captures, backups and pooled err
   assert.equal((await first.setup()).completed,false);
   const payload=captureInput({requestId:randomUUID(),url:'https://leetcode.com/problems/two-sum/',title:'Two Sum',difficulty:'easy',topics:['Array','Hash Table'],selectedTopics:['Hash Table'],classification:{mode:'topics'},assistance:'independent',attemptedAt:'2026-10-02T10:00:00.000Z',username:'account-a'});
   const saved=await first.capture(payload);
-  assert.equal((await first.listProblems({limit:100,offset:0})).length,1);
-  assert.equal((await second.listProblems({limit:100,offset:0})).length,0);
+  assert.equal((await first.library({limit:100,offset:0})).total,1);
+  assert.equal((await second.library({limit:100,offset:0})).total,0);
   await assert.rejects(second.setPlacement(saved.attempt.problem.id,'graph-dfs',true),{status:404});
   assert.equal((await second.captureStatus(payload)).status,'missing');
   await first.saveSetup({profile:'interview',target:300,completed:false});
@@ -36,7 +36,7 @@ test('account workspaces isolate solves, goals, captures, backups and pooled err
   assert.equal(JSON.stringify(backupB).includes('two-sum'),false);
   // Reused pools and concurrent calls after a rollback cannot leak a schema.
   const again=await repositoryForUser(b);
-  assert.equal((await again.listProblems({limit:100,offset:0})).length,0);
+  assert.equal((await again.library({limit:100,offset:0})).total,0);
   assert.equal((await first.captureStatus(payload)).status,'saved');
   assert.equal((await again.setup()).completed,false);
   assert.notEqual((await pool.query('SHOW search_path')).rows[0].search_path,schemas[0]);

@@ -17,24 +17,14 @@ globalThis.chrome={storage:{local:fixtureStorage,onChanged:{addListener:listener
       sessionStorage.setItem('fixture-account',JSON.stringify(next));
       setTimeout(()=>{for(const listener of fixtureChanges)listener({'recall-account-session':{newValue:{user:next}}},'session');},0);return {opened:true};
     }
-    if(message.type==='RECALL_SIGN_IN'){
-      if(message.password!=='fixture-password')return {error:'Check your email and password, and confirm your email before signing in.'};
-      sessionStorage.setItem('fixture-account',JSON.stringify({id:message.email.startsWith('other')?'ea631c58-72ad-4a67-89d8-f6a4ae5d1642':'fa631c58-72ad-4a67-89d8-f6a4ae5d1641',email:message.email}));return {connected:true};
-    }
-    if(message.type==='RECALL_SIGN_OUT'){sessionStorage.removeItem('fixture-account');return {signedOut:true};}
     if(!account)return {error:'Sign into your Recall account in extension Settings, then retry.'};
     if(message.workspaceScope!==undefined&&message.workspaceScope!==account.id)return {error:'Recall account changed. Refresh this page.'};
-    const key=name=>'fixture-user:'+account.id+':'+name;
     if(message.type==='RECALL_IMPORT_ACTION'){
       const [{createImportController},{connectionAction}]=await Promise.all([import('/src/import-controller.js'),import('/src/connection-flow.js')]);
       const fixtureAccount={key:(scope,name)=>'fixture-user:'+scope+':'+name,async assertScope(owner){if(JSON.parse(sessionStorage.getItem('fixture-account')||'null')?.id!==owner)throw new Error('Recall account changed. Refresh this page.');return owner;},async localScope(owner){return this.assertScope(owner);},async request(path,options,owner){await this.assertScope(owner);const body=options.body?JSON.parse(options.body):null;return Response.json({completed:body?path==='/imports/recent'||body.complete===true:false,added:body?.problems?.length||0});}};
       fixtureImporter??=createImportController({account:fixtureAccount,chromeApi:globalThis.chrome});
       try{return {data:await connectionAction({action:message.action,owner:message.workspaceScope,account:fixtureAccount,chromeApi:globalThis.chrome,importer:fixtureImporter})};}catch(error){return {error:error.message};}
     }
-    if(message.type==='LEGACY_SETUP_STATE'){const stored=(await fixtureStorage.get(key('legacySetup')))[key('legacySetup')];if(!stored)await fixtureStorage.set({[key('legacySetup')]:initialSetup});return {...stored||initialSetup,workspaceScope:account.id};}
-    if(message.type==='RECALL_STATE_GET'){const names=message.names,values=await fixtureStorage.get(names.map(key));return {data:Object.fromEntries(names.map(name=>[name,values[key(name)]]))};}
-    if(message.type==='RECALL_STATE_SET'){await fixtureStorage.set(Object.fromEntries(Object.entries(message.values).map(([name,value])=>[key(name),value])));return {kept:true};}
-    if(message.type==='RECALL_STATE_REMOVE'){for(const name of message.names)await fixtureStorage.remove(key(name));return {kept:true};}
     if(message.type==='RECALL_API')return {data:message.path==='/ready'?{status:'ready',account:'fixture-account'}:message.method==='POST'?{completed:message.path==='/imports/recent'||message.body.complete===true,added:1,alreadyPresent:0,excluded:0}:{completed:false}};
     if(message.type==='LIST_RECORDINGS')return {records:[]};
     return {};

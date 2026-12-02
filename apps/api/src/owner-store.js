@@ -155,8 +155,7 @@ export function createOwnerStore(pool,{schema='recall_operations',workspacePrefi
     async health(){
       const started=performance.now();await query('SELECT 1');const databaseMs=Math.round(performance.now()-started);
       const routes=(await query(`SELECT route,method,sum(count)::int AS requests,sum(count) FILTER(WHERE status>=500)::int AS errors,sum(count) FILTER(WHERE status=499)::int AS aborted,sum(slow)::int AS slow,round((sum(total_ms)/sum(count))::numeric)::int AS "averageMs",round((sum(auth_ms)/sum(count))::numeric)::int AS "authMs",round((sum(database_ms)/sum(count))::numeric)::int AS "databaseMs",round(max(max_ms)::numeric)::int AS "maxMs" FROM ${table('request_buckets')} WHERE hour>=now()-interval '24 hours' GROUP BY route,method ORDER BY requests DESC`)).rows;
-      const hourly=(await query(`SELECT hour,sum(count)::int AS requests,COALESCE(sum(count) FILTER(WHERE status>=500),0)::int AS errors,round((sum(total_ms)/sum(count))::numeric)::int AS "averageMs" FROM ${table('request_buckets')} WHERE hour>=now()-interval '24 hours' GROUP BY hour ORDER BY hour`)).rows;
-      return {database:{status:'connected',latencyMs:databaseMs,pool:{total:pool.totalCount??null,idle:pool.idleCount??null,waiting:pool.waitingCount??null}},routes,hourly,uptimeSeconds:Math.floor(process.uptime())};
+      return {database:{status:'connected',latencyMs:databaseMs,pool:{total:pool.totalCount??null,idle:pool.idleCount??null,waiting:pool.waitingCount??null}},routes,uptimeSeconds:Math.floor(process.uptime())};
     },
     async activity({limit,offset}){
       const events=(await query(`SELECT id,actor_id AS "actorId",action,target_id AS "targetId",reason,created_at AS "createdAt" FROM ${table('audit')} ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2`,[limit,offset])).rows;

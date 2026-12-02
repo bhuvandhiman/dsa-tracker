@@ -68,13 +68,6 @@ export function createAccountClient(chromeApi,fetchImpl=fetch,now=Date.now){
     if(expected!==undefined&&expected!==current)throw new Error('Recall account changed. Refresh this page before continuing.');
     return current;
   }
-  async function signIn(email,password){
-    const current=++revision,options=await settings();if(options.mode!=='supabase')throw new Error('Recall is using its local workspace.');
-    const saved=await json('/auth/extension/login',{email,password});
-    if(!valid(saved,options.url))throw new Error('Recall returned an invalid account session.');
-    if(current!==revision)throw new Error('Sign-in was cancelled. Try again.');
-    await store(async()=>{if(current!==revision)throw new Error('Sign-in was cancelled. Try again.');await chromeApi.storage.local.set({[sessionKey]:saved});});return status();
-  }
   async function signOut(){revision++;pendingWebsite=null;await store(()=>chromeApi.storage.local.remove(sessionKey));}
   async function announceRotation(next){
     // A rotated website session must reach any open dashboard tab so its SDK
@@ -141,5 +134,5 @@ export function createAccountClient(chromeApi,fetchImpl=fetch,now=Date.now){
     try{return await new Promise((resolve,reject)=>{const abort=()=>reject(signal.reason);signal.addEventListener('abort',abort,{once:true});operation.then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));});}
     catch(error){if(signal.aborted&&(!options.signal?.aborted||options.signal.reason?.name==='TimeoutError')){if(reportOperation)void reportDiagnostic(reportOperation,'TIMEOUT',expected);throw requestError('Recall took too long to respond. Your checkpoint is kept; retry to resume.',{code:'TIMEOUT',retryable:true});}if(reportOperation&&error.code==='NETWORK')void reportDiagnostic(reportOperation,'NETWORK',expected);throw error;}
   }
-  return {status,scope,assertScope,localScope,signIn,signOut,connectWebsite,disconnectWebsite,request,reportDiagnostic,key:workspaceKey};
+  return {status,scope,assertScope,localScope,signOut,connectWebsite,disconnectWebsite,request,reportDiagnostic,key:workspaceKey};
 }

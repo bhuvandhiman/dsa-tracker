@@ -1,5 +1,5 @@
 import { recallAccount, trustedPage } from './account-worker.js';
-import './legacy-setup.js';
+import { openRecallWebsite } from './connection-flow.js';
 import './adapters/leetcode.js';
 import { recallRuntime } from './runtime-config.js';
 import { readRecallResponse } from './import-request.js';
@@ -97,7 +97,7 @@ async function flushPending(){
   return flushing;
 }
 chrome.runtime.onStartup?.addListener(()=>{void flushPending();});
-chrome.runtime.onInstalled?.addListener(()=>{void flushPending();void chrome.alarms?.create(FLUSH_ALARM,{periodInMinutes:30});});
+chrome.runtime.onInstalled?.addListener(details=>{if(details?.reason==='install')void openRecallWebsite(chrome,recallRuntime.websiteOrigin);void flushPending();void chrome.alarms?.create(FLUSH_ALARM,{periodInMinutes:30});});
 chrome.alarms?.onAlarm?.addListener(alarm=>{if(alarm?.name===FLUSH_ALARM||alarm?.name===RETRY_ALARM)void flushPending();});
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'PING') { sendResponse({ status: 'worker-ready', version: chrome.runtime.getManifest().version }); return; }

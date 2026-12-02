@@ -1,1 +1,1 @@
-export { Card, CardHeader, CardContent, CardFooter } from './Card.jsx';
+export { Card, CardHeader, CardContent } from './Card.jsx';

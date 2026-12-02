@@ -29,7 +29,7 @@ test('retries preserve newer provider metadata and concurrent same-owner retries
   assert.deepEqual(before.provider_topics,['Hash Table']);
   assert.equal((await repo.capture(input)).created,false);
   assert.deepEqual((await pool.query('SELECT provider_topics,difficulty FROM problems')).rows[0],before);
-  assert.equal((await repo.listAttempts({limit:10,offset:0})).length,1);
+  assert.equal((await pool.query('SELECT count(*)::int AS count FROM attempts WHERE deleted_at IS NULL')).rows[0].count,1);
 });
 
 test('problem lists use one snapshot while an import commits between classification and pagination',async t=>{
@@ -107,8 +107,9 @@ test('a large workspace keeps distinct counts, capped goals and finite strength 
     await repo.setGoal({profile,target:1000});const result=await repo.retention(),arrays=result.categories.find(row=>row.slug==='arrays-hashing');
     assert.equal(arrays.summary.coverageSolved,1000);assert.equal(arrays.goal.actual,1000);
     assert.ok(arrays.goal.credited<=arrays.goal.target);
-    for(const item of result.categories.flatMap(row=>[row,...row.children])){assert.ok(Number.isFinite(item.rankingPriority));assert.ok(item.patternProgress===null||item.patternProgress>=0&&item.patternProgress<=100);}
+    for(const item of result.categories.flatMap(row=>[row,...row.children])){assert.ok(Number.isFinite(item.rankingPriority));}
   }
   const page=await repo.library({limit:25,offset:975,category:'hashing'});assert.equal(page.total,1000);assert.equal(page.problems.length,25);
-  const summary=await repo.summary();assert.equal(summary.uniqueProblems,1000);assert.equal(summary.attempts,2000);
+  assert.equal((await pool.query('SELECT count(*)::int AS count FROM problems')).rows[0].count,1000);
+  assert.equal((await pool.query('SELECT count(*)::int AS count FROM attempts WHERE deleted_at IS NULL')).rows[0].count,2000);
 });

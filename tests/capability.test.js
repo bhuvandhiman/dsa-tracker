@@ -69,19 +69,19 @@ test('full strength fills the bar without blending goal coverage or interview fo
   assert.equal(strengthBarModel({slug:'graphs',experienceScore:20,strength:undefined}).assessed,false);
 });
 
-test('practice dots show weighted partial work, reject one-problem repetition, and reset after a block',()=>{
+test('practice progress tracks weighted partial work, rejects one-problem repetition, and resets after a block',()=>{
   const hints=events(4).map(e=>({...e,assistance:'hint'}));
   let evidence=retentionFor(hints,now,4);
-  assert.deepEqual(strengthBarModel({slug:'hashing',...evidence}).steps,[1,1,0,0]);
+  assert.equal(strengthBarModel({slug:'hashing',...evidence}).practice.earned,2);
   evidence=retentionFor(events(1).map(e=>({...e,assistance:'hint'})),now,1);
-  assert.deepEqual(strengthBarModel({slug:'hashing',...evidence}).steps,[0.5,0,0,0]);
+  assert.equal(strengthBarModel({slug:'hashing',...evidence}).practice.earned,0.5);
   const repeats=Array.from({length:8},(_,i)=>({...events(1)[0],at:new Date(now-(7-i)*day).toISOString()}));
   evidence=retentionFor(repeats,now,1);
   assert.equal(evidence.completedPracticeBlocks,0);
-  assert.deepEqual(strengthBarModel({slug:'hashing',...evidence}).steps,[1,0,0,0]);
+  assert.equal(strengthBarModel({slug:'hashing',...evidence}).practice.earned,1);
   evidence=retentionFor(events(4),now,4);
   const completed=strengthBarModel({slug:'hashing',...evidence});
-  assert.deepEqual(completed.steps,[0,0,0,0]);assert.equal(completed.blocks,1);
+  assert.equal(completed.practice.earned,0);assert.equal(evidence.completedPracticeBlocks,1);
 });
 
 test('imported experience remains visibly separate from the small dated-practice contribution',()=>{

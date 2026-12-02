@@ -40,11 +40,11 @@ test('extension login and refresh reject invalid inputs, expired credentials and
 });
 test('extension keeps credentials only in durable extension storage and sends scoped Bearer requests',async()=>{
   const {client,session,local}=clientFixture(async(url,options)=>{
-    if(url.endsWith('/login')){assert.deepEqual(JSON.parse(options.body),{email:user.email,password:'fixture-password'});return Response.json(saved());}
+    if(url.endsWith('/connect')){assert.deepEqual(JSON.parse(options.body),{accessToken:'access-'+owner});return Response.json({...saved(),source:'website',refreshToken:undefined});}
     assert.equal(url,'http://127.0.0.1:3001/api/imports/legacy');assert.equal(options.headers.Authorization,'Bearer access-'+owner);assert.equal(options.headers['X-Recall-Workspace'],owner);assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');return Response.json({added:1});
   });
   assert.equal((await client.status()).connected,false);
-  const state=await client.signIn(user.email,'fixture-password');assert.equal(state.scope,owner);assert.ok(!('accessToken' in state));assert.deepEqual(session,{});assert.ok(!JSON.stringify(local).includes('fixture-password'));
+  const state=await client.connectWebsite('access-'+owner,owner,'refresh-'+owner);assert.equal(state.scope,owner);assert.ok(!('accessToken' in state));assert.deepEqual(session,{});
   await client.request('/imports/legacy',{method:'POST'},owner);await client.signOut();assert.deepEqual(local,{});
   await assert.rejects(client.request('/imports/legacy',{},owner),/Sign into/);
 });
@@ -103,8 +103,8 @@ test('invalid refresh clears credentials; network failures keep them; foreign re
   await assert.rejects(client.request('/ready',{},owner),/session changed/i);assert.deepEqual(local,{});
 });
 test('account switches reject stale pages and preserve separate namespaces including old local data',async()=>{
-  const {client}=clientFixture(async()=>Response.json(saved(other)),{initial:saved()});
-  await client.signIn(user.email,'fixture-password');await assert.rejects(client.request('/imports/legacy',{},owner),/account changed/i);
+  const {client}=clientFixture(async url=>url.endsWith('/connect')?Response.json({...saved(other),source:'website',refreshToken:undefined}):Response.json(saved(other)),{initial:saved()});
+  await client.connectWebsite('access-'+other,other,'refresh-'+other);await assert.rejects(client.request('/imports/legacy',{},owner),/account changed/i);
   assert.notEqual(workspaceKey(owner,'legacySetup'),workspaceKey(other,'legacySetup'));assert.equal(workspaceKey('local','legacySetup'),'legacySetup');assert.throws(()=>workspaceKey('bad-owner','legacySetup'));
   const changed=clientFixture(()=>assert.fail('No request'),{initial:{...saved(),project:'https://other.supabase.co'}});assert.equal((await changed.client.status()).connected,false);
   const local=clientFixture(async(_url,options)=>{assert.equal(options.headers.Authorization,undefined);assert.equal(options.headers['X-Recall-Workspace'],'local');return Response.json({ok:true});},{mode:'local'});await local.client.request('/ready',{},'local');
@@ -114,15 +114,15 @@ test('trusted extension messages expose no tokens and refuse content-script auth
   const context=vm.createContext({URL,readRecallResponse,createImportController,recallRuntime:{websiteOrigin:'http://127.0.0.1:5173'},chrome:{runtime:{id:'test',getURL:path=>'chrome-extension://test/'+path,onMessage:{addListener(fn){listener=fn;}}}},createAccountClient:()=>account});
   const source=readFileSync(new URL('../apps/extension/src/account-worker.js',import.meta.url),'utf8').replace(/^import .*;\r?$/gm,'').replace(/^export /gm,'');vm.runInContext(source,context);
   const send=(message,sender)=>new Promise(resolve=>listener(message,sender,resolve)),page={id:'test',url:'chrome-extension://test/setup.html'};
-  for(const type of ['RECALL_ACCOUNT_STATUS','RECALL_SIGN_IN','RECALL_API','RECALL_STATE_GET'])assert.match((await send({type},{id:'test',url:'https://leetcode.com/problems/two-sum/'})).error,/Settings/);
+  for(const type of ['RECALL_ACCOUNT_STATUS','RECALL_OPEN_WEBSITE','RECALL_API'])assert.match((await send({type},{id:'test',url:'https://leetcode.com/problems/two-sum/'})).error,/Settings/);
   assert.equal((await send({type:'RECALL_ACCOUNT_STATUS'},page)).scope,owner);
-  for(const path of ['https://evil.test/','/workspace/restore','/auth/extension/login','/imports/legacy/../capture'])assert.match((await send({type:'RECALL_API',path,method:'POST',workspaceScope:owner},page)).error,/Invalid/);
+  for(const path of ['https://evil.test/','/workspace/restore','/auth/extension/refresh','/imports/legacy/../capture'])assert.match((await send({type:'RECALL_API',path,method:'POST',workspaceScope:owner},page)).error,/Invalid/);
   assert.equal(calls,0);assert.ok((await send({type:'RECALL_API',path:'/ready',method:'GET',workspaceScope:owner},page)).data.ok);assert.equal(calls,1);
 });
 test('API auth routes do not cache credentials and stale account scopes cannot write to local or foreign workspaces',async t=>{
-  let writes=0;const server=createApp({auth:config,authenticate:async()=>({id:owner}),extensionAuth:async(kind,body)=>{assert.equal(kind,'login');assert.equal(body.password,'fixture-password');return saved();},repositoryForUser:async()=>{writes++;return {setup:async()=>({completed:false})};}}).listen(0,'127.0.0.1');
+  let writes=0;const server=createApp({auth:config,authenticate:async()=>({id:owner}),extensionAuth:async(kind,body)=>{assert.equal(kind,'refresh');assert.equal(body.refreshToken,'fixture-refresh');return saved();},repositoryForUser:async()=>{writes++;return {setup:async()=>({completed:false})};}}).listen(0,'127.0.0.1');
   await new Promise(resolve=>server.once('listening',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));const origin=`http://127.0.0.1:${server.address().port}`;
-  const login=await fetch(origin+'/api/auth/extension/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user.email,password:'fixture-password'})});assert.equal(login.status,200);assert.equal(login.headers.get('Cache-Control'),'no-store');
+  const refresh=await fetch(origin+'/api/auth/extension/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:'fixture-refresh'})});assert.equal(refresh.status,200);assert.equal(refresh.headers.get('Cache-Control'),'no-store');
   const mismatch=await fetch(origin+'/api/session',{headers:{'X-Recall-Workspace':other}});assert.equal(mismatch.status,409);assert.equal(writes,0);
   const local=createApp().listen(0,'127.0.0.1');await new Promise(resolve=>local.once('listening',resolve));t.after(()=>new Promise(resolve=>local.close(resolve)));
   assert.equal((await fetch(`http://127.0.0.1:${local.address().port}/api/ready`,{headers:{'X-Recall-Workspace':owner}})).status,409);
@@ -137,17 +137,17 @@ test('extension preserves caller cancellation and rejects corrupt stored session
 test('new-account requests do not share the old account refresh promise',async()=>{
   let release,began;const blocked=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{began=resolve;});
   const {client}=clientFixture(async(url,options)=>{
-    if(url.endsWith('/login'))return Response.json(saved(other,2000));
+    if(url.endsWith('/connect'))return Response.json({...saved(other,10000),source:'website',refreshToken:undefined});
     if(url.endsWith('/refresh')){const data=JSON.parse(options.body);if(data.refreshToken==='refresh-'+owner){began();await blocked;return Response.json(saved());}return Response.json({...saved(other),accessToken:'new-owner-token'});}
     assert.equal(options.headers.Authorization,'Bearer new-owner-token');return Response.json({ok:true});
   },{initial:saved(owner,2000)});
   const old=client.request('/ready',{},owner);const rejected=assert.rejects(old,/account changed/i);await started;
-  await client.signIn(user.email,'fixture-password');await client.request('/ready',{},other);release();await rejected;
+  await client.connectWebsite('access-'+other,other,'refresh-'+other);await client.request('/ready',{},other);release();await rejected;
 });
 test('logout waits for an in-flight session write and removes its late result',async()=>{
   let release,began;const blocked=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{began=resolve;}),local={};
-  const client=createAccountClient({storage:{local:{async get(key){return {[key]:local[key]};},async set(values){began();await blocked;Object.assign(local,values);},async remove(key){delete local[key];}},session:{}}},async url=>Response.json(url.endsWith('/auth/config')?config:saved()),()=>1000);
-  const login=client.signIn(user.email,'fixture-password');await started;const logout=client.signOut();release();await Promise.all([login,logout]);assert.deepEqual(local,{});
+  const client=createAccountClient({storage:{local:{async get(key){return {[key]:local[key]};},async set(values){began();await blocked;Object.assign(local,values);},async remove(key){delete local[key];}},session:{}}},async url=>Response.json(url.endsWith('/auth/config')?config:{...saved(),source:'website',refreshToken:undefined}),()=>1000);
+  const connecting=client.connectWebsite('access-'+owner,owner,'refresh-'+owner);await started;const logout=client.signOut();release();await Promise.all([connecting,logout]);assert.deepEqual(local,{});
 });
 test('cancelling during token refresh ends the request without a later API write',async()=>{
   let release,began;const blocked=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{began=resolve;});const controller=new AbortController();

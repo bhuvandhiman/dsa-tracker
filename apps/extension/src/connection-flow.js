@@ -3,15 +3,6 @@ export async function connectionAction({action,owner,account,chromeApi,importer}
   const scope=await account.assertScope(owner);
   if(action==='START_IMPORT')return importer.start(scope);
   if(action==='PAUSE_IMPORT')return importer.pause(scope);
-  if(action==='OPEN_IMPORT'){
-    const base=chromeApi.runtime.getURL('setup.html');
-    const tabs=await chromeApi.tabs.query({});
-    const tab=tabs.find(item=>item.url?.split('#')[0]===base);
-    await account.assertScope(scope);
-    const url=base+'#start-import-'+Date.now();
-    if(tab)await chromeApi.tabs.update(tab.id,{active:true,url});else await chromeApi.tabs.create({url});
-    return {opened:true};
-  }
   if(action==='CHECK_LEETCODE'){
     const tabs=await chromeApi.tabs.query({url:'https://leetcode.com/*'});
     const tab=tabs.find(item=>item.active)||tabs[0];

@@ -29,8 +29,6 @@ async function poll(){
 }
 start.addEventListener('click',()=>act('START_IMPORT'));
 pause.addEventListener('click',()=>act('PAUSE_IMPORT'));
-function requested(){if(location.hash.startsWith('#start-import-')&&scope&&!snapshot?.import.running&&!importView(snapshot?.import).ready)void act('START_IMPORT');}
-window.addEventListener('hashchange',requested);
 window.addEventListener('pagehide',()=>{active=false;clearTimeout(timer);});
-try{await refresh();requested();}catch(error){failure=error.message;render();}
+try{await refresh();}catch(error){failure=error.message;render();}
 timer=setTimeout(poll,1000);
