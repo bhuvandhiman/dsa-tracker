@@ -50,7 +50,7 @@ export default function App() {
   const setupPage=route.page==='setup';
   const installationPage=route.page==='install-extension';
   const privatePage=['dashboard','patterns','profile','settings','connect','owner'].includes(route.page);
-  const publicPage = ['home','about','privacy'].includes(route.page);
+  const publicPage = ['home','privacy'].includes(route.page);
   const accountShell=authPage||setupPage||callbackPage;
   const accountsEnabled=auth.config?.mode==='supabase';
   const goalSetupPending=accountsEnabled&&Boolean(auth.user)&&needsWorkspaceSetup(auth.setup);
@@ -68,7 +68,7 @@ export default function App() {
     else if(auth.user&&['signup','login'].includes(route.page))window.location.hash=accountDestination(auth.setup);
   },[auth.loading,auth.error,auth.user,auth.setup,accountsEnabled,privatePage,goalPage,goalSetupPending,callbackPage,route.page,route.error]);
   useEffect(() => {
-    const titles={home:'Recall — Know which DSA pattern to practice next',about:'About Recall',privacy:'Privacy · Recall',dashboard:'Dashboard · Recall',patterns:'Patterns · Recall',profile:'Profile · Recall',connect:'Connect LeetCode · Recall',settings:'Settings · Recall',signup:'Create account · Recall',login:'Log in · Recall','forgot-password':'Reset password · Recall','reset-password':'New password · Recall',setup:'Your setup · Recall','install-extension':'Install the extension · Recall'};
+    const titles={home:'Recall — Know which DSA pattern to practice next',privacy:'Privacy · Recall',dashboard:'Dashboard · Recall',patterns:'Patterns · Recall',profile:'Profile · Recall',connect:'Connect LeetCode · Recall',settings:'Settings · Recall',signup:'Create account · Recall',login:'Log in · Recall','forgot-password':'Reset password · Recall','reset-password':'New password · Recall',setup:'Your setup · Recall','install-extension':'Install the extension · Recall'};
     document.title=callbackPage?'Confirming email · Recall':titles[route.page] || 'Recall';
     if(route.page==='owner')document.title='Owner dashboard · Recall';
     const frame=requestAnimationFrame(()=>{
@@ -100,16 +100,10 @@ export default function App() {
     <a className="skip-link" href="#main" onClick={event => {event.preventDefault(); document.getElementById('main')?.focus();}}>Skip to content</a>
     <header className="topbar">
       <a className="brand" href="#/home" aria-label="Recall home"><span className="brand-mark"><Icon name="book" /></span><span>recall<span className="brand-dot">.</span></span></a>
-      <nav className="navigation" aria-label="Main navigation">
-        {publicPage||installationPage||accountShell?<>
-        <a className={`nav-link ${route.page==='home'&&!route.section?'active':''}`} aria-current={route.page==='home'&&!route.section?'page':undefined} href="#/home">Home</a>
-        <a className={`nav-link ${route.section==='how-it-works'?'active':''}`} aria-current={route.section==='how-it-works'?'location':undefined} href="#/home?section=how-it-works">How it works</a>
-        <a className={`nav-link ${route.page==='about'?'active':''}`} aria-current={route.page==='about'?'page':undefined} href="#/about">About</a>
-        </>:<>
+      {!(publicPage||installationPage||accountShell)&&<nav className="navigation" aria-label="Main navigation">
         <a className={`nav-link ${route.page === 'dashboard' ? 'active' : ''}`} aria-current={route.page === 'dashboard' ? 'page' : undefined} href="#/dashboard"><Icon name="home" />Dashboard</a>
         <a className={`nav-link ${route.page === 'patterns' ? 'active' : ''}`} aria-current={route.page === 'patterns' ? 'page' : undefined} href="#/patterns"><Icon name="grid" />Patterns</a>
-        </>}
-      </nav>
+      </nav>}
       <div className="topbar-actions">
         {privatePage&&<span className="workspace-label"><span className="status-dot" />{route.page==='owner'?'Owner workspace':'Your learning space'}</span>}
         <button className="theme-toggle" type="button" aria-label={themeAction} title={themeAction} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><Icon name={theme === 'dark' ? 'sun' : 'moon'} /></button>
@@ -123,7 +117,7 @@ export default function App() {
       <WorkspaceContext.Provider value={accountsEnabled?auth.user?.id||null:'local'}>
       <ErrorBoundary resetKey={`${route.page}:${route.slug||''}:${route.section||''}:${auth.user?.id||'local'}`}>
       {accountError&&<p className="account-error" role="alert">{accountError}</p>}
-      {publicPage&&route.page!=='privacy'&&<PublicPages page={route.page} signedIn={Boolean(auth.user)} localMode={auth.config?.mode==='local'} hosted={auth.config?.deployment?.mode==='hosted'} />}
+      {publicPage&&route.page!=='privacy'&&<PublicPages signedIn={Boolean(auth.user)} localMode={auth.config?.mode==='local'} hosted={auth.config?.deployment?.mode==='hosted'} />}
       {route.page==='privacy'&&<Privacy />}
       {route.page==='login'&&route.account&&<p role="status" className="account-notice">{route.account==='deleted'?'Your Recall account and workspace were deleted.':route.account==='deletion-pending'?'Your deletion request is queued. Workspace access is blocked while cleanup retries.':''}</p>}
       {callbackPage&&<div className="account-loading" role={callbackPending?'status':'alert'}>
@@ -141,7 +135,7 @@ export default function App() {
       {canReadWorkspace&&route.page==='settings'&&<LazyPage key={`settings-${auth.user?.id||'local'}`} load={loadSettings} name="settings" auth={auth} />}
       </ErrorBoundary>
       </WorkspaceContext.Provider>
-      <footer className="footer"><span className="footer-brand">recall.</span><span>Built around your practice, at your pace.</span><nav className="footer-links" aria-label="Footer"><a href="#/home">Home</a><a href="#/about">About</a><a href="#/privacy">Privacy</a><a href="#/install-extension">Extension</a><a href="#/home?section=questions">FAQ</a><SupportLink className="">Support</SupportLink></nav><span className="footer-flower" aria-hidden="true">✳</span></footer>
+      <footer className="footer"><span className="footer-brand">recall.</span><span>Built around your practice, at your pace.</span><nav className="footer-links" aria-label="Footer"><a href="#/home">Home</a><a href="#/privacy">Privacy</a><a href="#/install-extension">Extension</a><a href="#/home?section=questions">FAQ</a><SupportLink className="">Support</SupportLink></nav><span className="footer-flower" aria-hidden="true">✳</span></footer>
     </main>
   </div>;
 }

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { patternLink, readRoute, readLocation } from '../apps/web/src/navigation.js';
 import {safeDestination,rememberDestination,accountDestination,needsWorkspaceSetup,onboardingStep} from '../apps/web/src/auth-navigation.js';
 
-test('public entry and About stay separate from workspace and legacy links',()=>{
+test('public entry and sections stay separate from workspace and legacy links',()=>{
   for(const hash of ['', '#', '#/', '#/home'])assert.equal(readRoute(hash).page,'home');
-  assert.equal(readRoute('#/about').page,'about');
+  assert.equal(readRoute('#/privacy').page,'privacy');
   assert.deepEqual(readRoute('#/home?section=how-it-works'),{page:'home',section:'how-it-works'});
-  assert.equal(readRoute('#/about/unknown').page,'dashboard');
+  assert.equal(readRoute('#/home/unknown').page,'dashboard');
   assert.equal(readRoute('#/patterns/graphs').page,'patterns');
   assert.equal(readRoute('#/settings').page,'settings');
   assert.equal(readRoute('#main').page,'dashboard');

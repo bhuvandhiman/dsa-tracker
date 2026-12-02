@@ -38,8 +38,6 @@ const questions=[
   ['What do I need to get started?','Install the Recall Chrome extension and connect your account. Recall never asks for your LeetCode password.'],
 ];
 
-function Arrow(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;}
-
 function PixelMascot(){
   return <svg className="lp-mascot" viewBox="0 0 16 14" shapeRendering="crispEdges" aria-hidden="true">
     <rect x="3" y="0" width="2" height="2" fill="currentColor" />
@@ -59,7 +57,7 @@ function HeroPatternQueue(){
   const [mode,setMode]=useState('interview');
   const [selectedSlug,setSelectedSlug]=useState('dynamic-programming');
   const items=buildQueueExamples(mode);
-  const selected=items.find(item=>item.slug===selectedSlug)||items[0];
+  const rankTones=['tier-1','tier-2','tier-3'];
   return <figure className="lp-console" aria-labelledby="preview-title">
     <figcaption className="lp-console-bar">
       <div className="lp-console-title-group">
@@ -73,30 +71,34 @@ function HeroPatternQueue(){
     </figcaption>
     <ol className="lp-queue-list">
       {items.map((item,index)=>{
-        const isActive=item.slug===selected.slug;
+        const isOpen=item.slug===selectedSlug;
         const isUpNext=index===0;
-        return <li key={item.slug} className={`lp-queue-row ${isUpNext?'is-next':''} ${isActive?'is-selected':''}`}>
-          <button type="button" className="lp-queue-trigger" aria-pressed={isActive} onClick={()=>setSelectedSlug(item.slug)}>
+        const tone=rankTones[index]||'tier-3';
+        return <li key={item.slug} className={`lp-queue-row ${tone} ${isUpNext?'is-next':''} ${isOpen?'is-open':''}`}>
+          <button type="button" className="lp-queue-trigger" aria-expanded={isOpen} onClick={()=>setSelectedSlug(item.slug)}>
             <span className="lp-rank">{String(index+1).padStart(2,'0')}</span>
             <span className="lp-row-copy">
-              <strong>{item.name}</strong>
+              <span className="lp-row-title-line">
+                <strong>{item.name}</strong>
+                {isUpNext&&<span className="lp-up-next-tag">Up next</span>}
+              </span>
               <span>{item.reason}</span>
             </span>
-            <span className="lp-row-score">{Math.round(item.strength)}%</span>
+            <span className="lp-row-right">
+              <span className="lp-row-score">{Math.round(item.strength)}%</span>
+              <span className="lp-row-chevron" aria-hidden="true">{isOpen?'−':'+'}</span>
+            </span>
           </button>
+          {isOpen&&<div className="lp-console-detail">
+            <div className="lp-console-detail-head">
+              <p>{item.distinctSolved} distinct solves recorded</p>
+              <FocusBadge item={item} />
+            </div>
+            <StrengthBar item={item} name={item.name} />
+          </div>}
         </li>;
       })}
     </ol>
-    <div className="lp-console-detail" aria-live="polite">
-      <div className="lp-console-detail-head">
-        <div>
-          <h3>{selected.name}</h3>
-          <p>{selected.distinctSolved} distinct solves recorded</p>
-        </div>
-        <FocusBadge item={selected} />
-      </div>
-      <StrengthBar item={selected} name={selected.name} />
-    </div>
     <p className="lp-console-note">Sample queue preview (not your personal workspace)</p>
   </figure>;
 }
@@ -232,7 +234,7 @@ function Home({signedIn,localMode,hosted}){
         <div className="lp-faq-head">
           <h2 id="faq-title">Questions</h2>
           <p className="lp-prose">Quick answers about syncing, tracking, and privacy.</p>
-          <a className="lp-link-bracket" href="#/about">Read why we built Recall</a>
+          <a className="lp-link-bracket" href="#/privacy">Read how Recall handles your data</a>
         </div>
         <div className="lp-faq-list">
           {questions.map(([question,answer],index)=><details key={question}>
@@ -256,18 +258,5 @@ function Home({signedIn,localMode,hosted}){
   </div>;
 }
 
-function About({signedIn,localMode,hosted}){
-  return <div className="public-about">
-    <section className="public-about-hero" aria-labelledby="about-title"><p className="eyebrow public-eyebrow"><span />The idea behind Recall</p><h1 id="about-title">A solved count<br />is only <span>the start.</span></h1><p className="public-lead">You can solve hundreds of problems and still be unsure what to practice tomorrow. Recall brings the patterns behind those problems into view.</p><div className="about-wordmark" aria-hidden="true">recall<span>.</span><span className="about-spark">✳</span></div></section>
-    <section className="about-story public-section" aria-labelledby="story-title"><p className="eyebrow">Why it exists</p><div><h2 id="story-title">Progress should give<br />you direction.</h2><p>Recognizing a familiar problem is different from being able to use its pattern again. Solving more in a comfortable area can also hide gaps elsewhere.</p><p>Recall puts coverage and practice evidence beside each other. Patterns are the foundation: what you have explored, where your experience is uneven, and what deserves another session.</p></div></section>
-    <section className="about-principles public-section" aria-labelledby="principles-title"><div className="public-section-heading"><p className="eyebrow">What we believe</p><h2 id="principles-title">Useful signals.<br />Honest limits.</h2></div><div className="about-principle-list">
-      <article><span>01</span><div><h3>Patterns before totals.</h3><p>Each problem has one primary placement for coverage. Your recorded approach supplies practice evidence, so a raw count never has to pretend it tells the whole story.</p></div></article>
-      <article><span>02</span><div><h3>Evidence before confidence.</h3><p>Previous solves matter. Unknown dates stay unknown. Practice strength is an estimate built from the evidence available—not a promise that you will recall a solution.</p></div></article>
-      <article><span>03</span><div><h3>Consistency before constant switching.</h3><p>One problem can improve your bar. A meaningful block of work lets the queue reassess, encouraging you to spend enough time with an approach before moving on.</p></div></article>
-    </div></section>
-    <section className="about-connection public-section" aria-labelledby="connection-title"><div><p className="eyebrow">A companion, not another problem bank</p><h2 id="connection-title">Solve on LeetCode.<br />Reflect with Recall.</h2><p>The Chrome extension connects practice to your workspace. After an accepted submission, choose the topics you used and whether you solved independently, used hints, or read the solution.</p><p>Recall is an independent project and is not affiliated with LeetCode. It never asks for your LeetCode password.</p></div><aside><span aria-hidden="true">↗</span><h3>Where we are today.</h3><p>{hosted?"Create your account and install the Chrome extension. Your website login connects it automatically. Open Connect LeetCode to check connection and import your solves.":"Local practice works with the Chrome extension. Account setup is ready once sign-in is configured; sign in on this website to connect the extension."}</p><a className="primary-button" href={signedIn||localMode?'#/dashboard':'#/signup'}>{signedIn||localMode?'Explore your workspace':'Get started'} <Arrow /></a></aside></section>
-  </div>;
-}
-
-export default function PublicPages({page,signedIn,localMode,hosted}){return page==='about'?<About signedIn={signedIn} localMode={localMode} hosted={hosted} />:<Home signedIn={signedIn} localMode={localMode} hosted={hosted} />;}
+export default function PublicPages({signedIn,localMode,hosted}){return <Home signedIn={signedIn} localMode={localMode} hosted={hosted} />;}
 
