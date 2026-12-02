@@ -11,32 +11,32 @@ import './accounts.css';
 
 const content = {
   signup: {
-    eyebrow: 'Your next chapter',
-    title: 'Build it.\nKeep it.',
-    description: 'Turn your solved problems into a clearer picture of what you know—and what to practice next.',
-    form: 'Create your account.',
-    intro: 'A little setup. A clearer direction.'
+    tag: 'New workspace',
+    title: 'Build your pattern habit.',
+    description: 'Turn accepted LeetCode solves into pattern coverage and dated recall strength.',
+    form: 'Create account',
+    intro: 'Start tracking patterns in your own workspace.'
   },
   login: {
-    eyebrow: 'Welcome back',
-    title: 'Pick up\nwhere you left off.',
-    description: 'Your patterns, your progress, your next step. Bring your practice back into focus.',
-    form: 'Good to see you.',
+    tag: 'Workspace sign in',
+    title: 'Pick up where you left off.',
+    description: 'See which patterns are fading and what deserves your next session.',
+    form: 'Welcome back',
     intro: 'Sign in to your Recall workspace.'
   },
   'forgot-password': {
-    eyebrow: 'Back on track',
-    title: 'A fresh start.\nSame progress.',
-    description: 'Reset your password and return to the patterns you have been building.',
-    form: 'Forgot your password?',
-    intro: 'We\'ll send you a link to choose a new one.'
+    tag: 'Password recovery',
+    title: 'Reset and keep your progress.',
+    description: 'Request a recovery link to choose a new password and return to your patterns.',
+    form: 'Forgot password?',
+    intro: 'Enter your account email to receive a reset link.'
   },
   'reset-password': {
-    eyebrow: 'One last step',
-    title: 'Make room\nfor what\'s next.',
-    description: 'Choose a new password, then get back to your learning space.',
-    form: 'Choose a new password.',
-    intro: 'Use a password you don\'t use elsewhere.'
+    tag: 'Update password',
+    title: 'Choose a new password.',
+    description: 'Set a fresh password, then return straight to your learning queue.',
+    form: 'Set new password',
+    intro: 'Use at least 8 characters you do not use elsewhere.'
   }
 };
 
@@ -127,21 +127,27 @@ export default function AuthPages({ page, auth }) {
   return (
     <div className="account-split">
       <section className="account-story" aria-label="Your learning with Recall">
-        <p className="eyebrow public-eyebrow"><span />{copy.eyebrow}</p>
-        <h1>{copy.title.split('\n').map((line, index) => <span key={line} className={index === 1 ? 'account-title-accent' : ''}>{line}</span>)}</h1>
-        <p>{copy.description}</p>
+        <span className="auth-stage-tag">{copy.tag}</span>
+        <h1>{copy.title}</h1>
+        <p className="auth-story-lead">{copy.description}</p>
         <div className="account-illustration" aria-hidden="true">
-          <div className="account-pattern"><span>01</span><strong>Your next pattern</strong><span>↗</span></div>
+          <div className="account-pattern">
+            <span className="auth-ex-rank">01</span>
+            <div>
+              <strong>Graphs</strong>
+              <span>Refresh recent practice</span>
+            </div>
+            <span className="auth-ex-score">64%</span>
+          </div>
           <div className="account-example-bar"><i /><i /></div>
           <div className="account-example-tags"><span>Experience</span><span>Recent practice</span></div>
-          <p>Small sessions. Lasting foundations.</p>
         </div>
       </section>
 
       <section className="account-form-panel" aria-labelledby="account-form-title">
         <Card className="auth-card" padded bordered>
           <CardHeader>
-            <a className="account-back" href={reset ? confirmedLocation(window.location, '/home') : '#/home'} onClick={reset ? event => leaveRecovery(event, '/home') : undefined}>← Back to Recall</a>
+            <a className="account-back" href={reset ? confirmedLocation(window.location, '/home') : '#/home'} onClick={reset ? event => leaveRecovery(event, '/home') : undefined}>Back to Recall</a>
             <h2 id="account-form-title" ref={resultHeading} tabIndex={-1}>
               {existing ? 'You already have an account.' : verification ? 'Confirm your email.' : copy.form}
             </h2>
@@ -235,7 +241,7 @@ export default function AuthPages({ page, auth }) {
               <>
                 <p className="account-email-sent">{email.trim()}</p>
                 <div className="row-actions">
-                  <Button variant="primary" as="a" href="#/login" onClick={rememberEmail}>Log in →</Button>
+                  <Button variant="primary" as="a" href="#/login" onClick={rememberEmail}>Log in</Button>
                   <Button variant="text" as="a" href="#/forgot-password" onClick={rememberEmail}>Reset password</Button>
                 </div>
               </>
