@@ -18,38 +18,98 @@
         </span>
         <h1>recall<span class="brand-dot">.</span></h1>
       </div>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+      <div class="topbar-controls">
+        <button id="refresh" class="icon-btn" type="button" aria-label="Refresh active tab and tracker" title="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+        </button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+      </div>
     </header>
 
     <main class="popup-body">
-      <section class="problem-card" aria-label="Current LeetCode problem">
-        <h2>Current problem</h2>
-        <p id="problem" aria-live="polite">Checking this tab…</p>
-        <button id="record" class="btn-primary" type="button" disabled>Open recording panel</button>
-        <p id="launch-status" role="status"></p>
-      </section>
-
-      <section id="recall-account" class="account-card">
-        <h2>Account</h2>
+      <section id="recall-account" class="account-banner" hidden>
+        <h2>Connect Recall</h2>
         <p id="recall-account-status" role="status" aria-live="polite">Checking Recall connection…</p>
         <button id="recall-connect" class="btn-connect" hidden>Connect through Recall</button>
-        <p id="account" role="status">Checking LeetCode sign-in…</p>
-        <details class="connection-details">
-          <summary>Connection details</summary>
+      </section>
+
+      <section id="tracker-summary" class="tracker-strip" aria-label="Tracker overview" hidden>
+        <div class="tracker-top">
+          <span id="tracker-profile" class="tracker-chip"></span>
+          <span id="tracker-goal-text" class="tracker-stat"></span>
+        </div>
+        <div class="tracker-track" aria-hidden="true">
+          <span id="tracker-fill" class="tracker-fill"></span>
+        </div>
+        <div class="tracker-metrics">
+          <span id="tracker-active"></span>
+          <span id="tracker-focus-count"></span>
+        </div>
+      </section>
+
+      <nav class="panel-tabs" aria-label="Side panel sections" role="tablist">
+        <button id="tab-focus" class="tab-btn" type="button" role="tab" aria-selected="true" data-tab="focus">Focus</button>
+        <button id="tab-patterns" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="patterns">Patterns <span id="patterns-count" class="tab-count"></span></button>
+      </nav>
+
+      <div id="view-focus" class="tab-view">
+        <section class="problem-card" aria-label="Current LeetCode question">
+          <div class="card-head">
+            <h2>This question</h2>
+            <div class="head-badges">
+              <span id="problem-history" class="history-pill" hidden></span>
+              <span id="problem-difficulty" class="diff-pill" hidden></span>
+            </div>
+          </div>
+          <h3 id="problem-title" class="problem-title" hidden></h3>
+          <p id="problem" class="problem-slug" aria-live="polite">Checking this tab…</p>
+          <div id="problem-meta" class="problem-meta" hidden>
+            <p id="problem-pattern" class="pattern-fit" hidden></p>
+            <div id="problem-tags" class="tag-row" hidden></div>
+          </div>
+          <div class="problem-actions">
+            <button id="record" class="btn-primary" type="button" disabled>Open recording panel</button>
+            <a id="open-leetcode" class="secondary-link" href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer" hidden>Open LeetCode ↗</a>
+          </div>
+          <p id="launch-status" role="status"></p>
+        </section>
+
+        <section class="queue-card" aria-label="Pattern priority queue">
+          <div class="card-head">
+            <h2>Next in queue</h2>
+            <span id="queue-profile" class="queue-badge" hidden></span>
+          </div>
+          <div id="queue-list" class="queue-list">
+            <p class="queue-empty">Loading pattern queue…</p>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-patterns" class="tab-view" hidden>
+        <section class="patterns-card" aria-label="All patterns">
+          <input id="pattern-search" class="pattern-search" type="search" placeholder="Search patterns or subpatterns…" aria-label="Search patterns or subpatterns" />
+          <div id="all-patterns-list" class="queue-list">
+            <p class="queue-empty">Loading patterns…</p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="popup-footer">
+        <div class="footer-actions">
+          <button id="settings" class="secondary" type="button">Import &amp; recordings</button>
+          <a class="dashboard-link" href="http://127.0.0.1:5173/#/dashboard" target="_blank" rel="noopener noreferrer">Dashboard <span aria-hidden="true">↗</span></a>
+        </div>
+        <details class="diag-details">
+          <summary><span id="diag-summary">Status</span></summary>
           <div class="details-stack">
+            <p id="account" role="status">Checking LeetCode sign-in…</p>
             <p id="worker" role="status">Checking extension…</p>
             <p id="api" role="status">Checking Recall…</p>
           </div>
         </details>
-      </section>
-
-      <div class="popup-actions">
-        <button id="refresh" class="secondary" type="button">Check again</button>
-        <button id="settings" class="secondary" type="button">Import &amp; recordings</button>
-      </div>
-
-      <footer class="popup-footer">
-        <a class="dashboard-link" href="http://127.0.0.1:5173/#/dashboard" target="_blank" rel="noopener noreferrer">Open dashboard <span aria-hidden="true">↗</span></a>
       </footer>
     </main>
 

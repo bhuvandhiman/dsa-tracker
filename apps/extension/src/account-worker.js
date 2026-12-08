@@ -32,7 +32,10 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
     if(message.type==='RECALL_ACCOUNT_STATUS')return recallAccount.status();
     if(message.type==='RECALL_OPEN_WEBSITE')return openRecallWebsite(chrome,recallRuntime.websiteOrigin);
     const scope=await recallAccount.assertScope(message.workspaceScope);
-    if(!/^\/(ready|imports\/(legacy|recent)(\/[a-f0-9-]{36})?)$/.test(message.path||'')||!['GET','POST'].includes(message.method))throw new Error('Invalid extension request.');
+    const allowedRead=(/^\/(ready|retention)$/.test(message.path||'')||/^\/pattern-problems\?q=[a-z0-9-]+&limit=5$/.test(message.path||''))&&message.method==='GET';
+    const allowedContext=message.path==='/practice-context'&&message.method==='POST';
+    const allowedImport=/^\/imports\/(legacy|recent)(\/[a-f0-9-]{36})?$/.test(message.path||'')&&['GET','POST'].includes(message.method);
+    if(!allowedRead&&!allowedContext&&!allowedImport)throw new Error('Invalid extension request.');
     const response=await recallAccount.request(message.path,{method:message.method,headers:{'Content-Type':'application/json'},...(message.body!==undefined?{body:JSON.stringify(message.body)}:{})},scope),data=await readRecallResponse(response);
     await recallAccount.localScope(scope);return {data};
   };

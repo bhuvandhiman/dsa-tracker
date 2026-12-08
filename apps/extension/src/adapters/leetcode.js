@@ -13,6 +13,7 @@ globalThis.DsaAdapters.push({
   getDetails(doc, href) {
     const problem = this.getProblem(href);
     if (!problem) return null;
+    const topics = this.getTopics(doc);
     // Match the title link to this exact problem, never a related-problem title.
     for (const link of doc.querySelectorAll('.text-title-large a[href]')) {
       if (this.getProblem(link.href)?.url !== problem.url) continue;
@@ -24,9 +25,9 @@ globalThis.DsaAdapters.push({
           if (['easy','medium','hard'].includes(value)) { difficulty = value; break; }
         }
       }
-      if (title && title.length <= 200) return { ...problem, title, difficulty };
+      if (title && title.length <= 200) return { ...problem, title, difficulty, ...(topics.length ? { topics } : {}) };
     }
-    return problem;
+    return topics.length ? { ...problem, topics } : problem;
   },
   getTopics(doc) {
     // Topic links use /tag/ paths; never infer topics from the description text.
