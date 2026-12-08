@@ -35,7 +35,7 @@ function GoalForm({ goal, onSaved, reveal }) {
 }
 
 function PracticeExplanation() {
-  return <details className="priority-explanation"><summary>How progress works</summary><p>Pink shows experience; yellow adds dated recent practice and fades over time. Together they estimate practice strength. Unknown dates contribute experience, not assessed retention.</p><p>Solves count once in their primary pattern. Practice follows your recorded approach. Difficulty counts show actual solves against targets; extra solves do not fill gaps elsewhere.</p><p>Your focus and coverage gaps set the queue. Its next review needs 4 practice credits from at least 4 different problems in one subpattern: independent work earns 1, hints 0.5, reading a solution 0.2, unknown assistance 0. Revisits count; repeating one problem cannot meet the different-problem requirement. Completing this work or adding enough goal coverage lets the queue reassess, without guaranteeing a new rank.</p></details>;
+  return <details className="priority-explanation"><summary>How progress works</summary><div className="priority-explanation-panel"><p>Pink shows experience; yellow adds dated recent practice and fades over time. Together they estimate practice strength. Unknown dates contribute experience, not assessed retention.</p><p>Solves count once in their primary pattern. Practice follows your recorded approach. Difficulty counts show actual solves against targets; extra solves do not fill gaps elsewhere.</p><p>Your focus and coverage gaps set the queue. Its next review needs 4 practice credits from at least 4 different problems in one subpattern: independent work earns 1, hints 0.5, reading a solution 0.2, unknown assistance 0. Revisits count; repeating one problem cannot meet the different-problem requirement. Completing this work or adding enough goal coverage lets the queue reassess, without guaranteeing a new rank.</p></div></details>;
 }
 
 function PatternRow({ category, goalConfigured, query, rank }) {
@@ -53,10 +53,10 @@ function PatternDetail({ category, goalConfigured, query, onChanged, refreshToke
     difficulty:Object.fromEntries(['easy','medium','hard'].map(bucket => [bucket,difficultyProgress(child.goal,bucket)])),
   }))};
   return <div className="pattern-detail">
-    <a className="secondary-button back-link" href={patternLink(null,query)}>← All patterns</a>
+    <a className="secondary-button back-link" href={patternLink(null,query)}>All patterns</a>
     <div className="detail-summary-grid">
-      <section className="retention-tracker detail-retention" aria-label={`${category.name} retention`}><p className="eyebrow">Keep what you learn</p><h2>Pattern retention.</h2><RetentionMetric item={category.summary} name={category.name} prominent /><p className="detail-retention-reason">{category.summary.reason}</p></section>
-      <section className="detail-coverage" aria-label={`${category.name} difficulty coverage`}><p className="eyebrow">Build balanced coverage</p><h2>Coverage by difficulty.</h2>{category.goal ? <><div className="difficulty-coverage-list">{['easy','medium','hard'].map(bucket => <DifficultyBar key={bucket} goal={coverageGoal} bucket={bucket} />)}</div><p className="coverage-help">Each segment is a subpattern. Hover, tap, or focus to see its progress.</p></> : <p className="data-note">{goalConfigured ? 'Outside the coverage goal.' : 'Choose a coverage goal on the dashboard.'}</p>}</section>
+      <section className="retention-tracker detail-retention" aria-label={`${category.name} retention`}><h2>Pattern retention.</h2><RetentionMetric item={category.summary} name={category.name} prominent /><p className="detail-retention-reason">{category.summary.reason}</p></section>
+      <section className="detail-coverage" aria-label={`${category.name} difficulty coverage`}><h2>Coverage by difficulty.</h2>{category.goal ? <><div className="difficulty-coverage-list">{['easy','medium','hard'].map(bucket => <DifficultyBar key={bucket} goal={coverageGoal} bucket={bucket} />)}</div><p className="coverage-help">Hover, focus, or use arrow keys on segments to inspect subpatterns.</p></> : <p className="data-note">{goalConfigured ? 'Outside the coverage goal.' : 'Choose a coverage goal on the dashboard.'}</p>}</section>
     </div>
     <div className="section-heading"><h2>Subpatterns</h2><span className="data-note">{children.length} approaches</span></div>
     <div className="subpattern-list">{children.map((child,index) => <SubpatternProblems key={child.slug} slug={child.slug} name={child.name} onChanged={onChanged} refreshToken={refreshToken} next={index === 0 && category.slug !== 'other'}><div className="subpattern-row-heading"><span className="pattern-icon" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><div><h3>{child.name} <FocusBadge item={child} /></h3><p>{classifiedSolves(child) ?? '—'} primary {classifiedSolves(child) === 1 ? 'solve' : 'solves'}</p><p className="recommendation-reason">{recommendationReason(child)}</p></div></div><PatternMetrics item={child} goal={child.goal} name={`${category.name}, ${child.name}`} goalConfigured={goalConfigured} /></SubpatternProblems>)}</div>
@@ -98,12 +98,11 @@ export default function LiveDashboard({ route }) {
   const hasSolved = Boolean(data?.categories.some(category=>category.summary.distinctSolved>0));
   const selected = data?.categories.find(category => category.slug === route.slug);
   return <section className={`patterns-section live-dashboard ${isDashboard ? 'dashboard-overview' : 'pattern-browser'}`} aria-labelledby="live-title" aria-busy={loading}>
-    <div className="section-heading live-heading"><div>{isDashboard ? <><h1 id="live-title">Practice dashboard.</h1><p className="page-description">Track retention across patterns and focus where coverage is thin.</p></> : <h1 id="live-title">{route.slug ? selected?.name || 'Pattern details' : 'Patterns.'}</h1>}</div><div className="row-actions">{isDashboard&&hasSolved&&<a className="secondary-button" href="#/connect">Connection &amp; import</a>}<button className="secondary-button" type="button" disabled={loading} onClick={refresh}>{loading ? 'Updating…' : 'Refresh practice'}</button></div></div>
+    <div className="section-heading live-heading"><div>{isDashboard ? <><h1 id="live-title">Practice dashboard.</h1><p className="page-description">Track retention across patterns and focus where coverage is thin.</p></> : <><h1 id="live-title">{route.slug ? selected?.name || 'Pattern details' : 'Patterns.'}</h1><p className="page-description">{route.slug ? 'Subpatterns ranked by priority and recorded problem list.' : 'Ranked by focus priority and difficulty coverage.'}</p></>}</div><div className="row-actions">{((isDashboard&&hasSolved)||(!isDashboard&&!hasSolved))&&<a className={isDashboard?'secondary-button':'primary-button'} href="#/connect">Connect LeetCode</a>}<button className="secondary-button" type="button" disabled={loading} onClick={refresh}>{loading ? 'Updating…' : 'Refresh practice'}</button></div></div>
     {loading&&data&&<p className="update-status" role="status">Updating practice…</p>}
     {error && <div className="dashboard-message error-message" role="alert"><h3>Practice could not be updated.</h3><p>{error}</p>{data && <p>Showing the last successful snapshot.</p>}<button className="secondary-button" onClick={refresh} disabled={loading}>Try again</button></div>}
     {!data && !error && <p className="dashboard-message" role="status">Loading your patterns and practice…</p>}
     {data && <>
-      {!isDashboard && <div className="pattern-tools"><FocusLegend goal={data.goal} /><PracticeExplanation /></div>}
       {isDashboard ? <>
         {!hasSolved&&<section className="connection-banner dash-connect-banner"><div><h2>Turn your solves into a plan.</h2><p>Connect LeetCode to import your solves and see which pattern to practice next.</p></div><div className="row-actions"><a className="primary-button" href="#/connect">Connect LeetCode</a><a className="secondary-button" href="#/patterns">Explore patterns</a></div></section>}
         <PatternOverview data={data} />
@@ -112,9 +111,14 @@ export default function LiveDashboard({ route }) {
         {data.goal.unknownDifficulty > 0 && <p className="data-note">{data.goal.unknownDifficulty} solved problems have unknown difficulty and cannot receive goal credit yet.</p>}
       </> : <>
         {!data.goal.configured && <p className="data-note"><a className="inline-link" href="#/dashboard">Choose a coverage goal on your dashboard.</a></p>}
-        {route.slug ? selected ? <PatternDetail category={selected} goalConfigured={data.goal.configured} query={query} onChanged={()=>refresh({changed:true})} refreshToken={data} /> : <div className="dashboard-message"><h3>Pattern not found.</h3><a className="secondary-button" href="#/patterns">Return to patterns</a></div> : <>
-          {!hasSolved && <div className="dashboard-message"><h3>Your journey starts here.</h3><p>Import accepted problems or record practice through the extension. Your patterns will update here.</p></div>}
-          <div className="pattern-toolbar"><label className="pattern-search"><span className="visually-hidden">Search patterns</span><input type="search" placeholder="Search patterns…" value={query} onChange={event => search(event.target.value)} /></label><p>{query?`${categories.length} / ${data.categories.length}`:categories.length} patterns</p></div>
+        {route.slug ? <>
+          <div className="pattern-tools"><FocusLegend goal={data.goal} /><PracticeExplanation /></div>
+          {selected ? <PatternDetail category={selected} goalConfigured={data.goal.configured} query={query} onChanged={()=>refresh({changed:true})} refreshToken={data} /> : <div className="dashboard-message"><h3>Pattern not found.</h3><a className="secondary-button" href="#/patterns">Return to patterns</a></div>}
+        </> : <>
+          <div className="pattern-controls-bar">
+            <div className="pattern-toolbar"><label className="pattern-search"><span className="visually-hidden">Search patterns</span><input type="search" placeholder="Search patterns…" value={query} onChange={event => search(event.target.value)} /></label><p>{query?`${categories.length} / ${data.categories.length}`:categories.length} patterns</p></div>
+            <div className="pattern-tools"><FocusLegend goal={data.goal} /><PracticeExplanation /></div>
+          </div>
           {categories.length ? <div className="pattern-list">{categories.map(category => <PatternRow category={category} goalConfigured={data.goal.configured} query={query} rank={data.categories.findIndex(item => item.slug === category.slug)+1} key={category.slug} />)}</div> : <div className="dashboard-message" role="status"><h3>No matching patterns.</h3><p>Try a category or subpattern name.</p><button className="secondary-button" onClick={() => search('')}>Clear search</button></div>}
         </>}
       </>}
