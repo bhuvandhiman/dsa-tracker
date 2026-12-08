@@ -1,4 +1,19 @@
-#recall-account { margin:24px 0; }
-#recall-connect { width:100%; }
-#recall-account-status { font-weight:700; }
-#recall-account .note { font-size:11px; line-height:1.7; color:var(--muted); }
+#recall-account {
+  margin: 0;
+}
+
+#recall-account-status {
+  font-weight: 700;
+  color: var(--lp-ink-strong);
+}
+
+#recall-account .secondary {
+  width: 100%;
+  margin-top: 8px;
+}
+
+#recall-account .note {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--lp-ink-muted);
+}

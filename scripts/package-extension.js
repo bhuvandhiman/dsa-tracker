@@ -5,14 +5,14 @@ import { deflateRawSync } from 'node:zlib';
 
 const root=fileURLToPath(new URL('../apps/extension/',import.meta.url));
 const output=fileURLToPath(new URL('../apps/web/public/downloads/recall-extension.zip',import.meta.url));
-const allowed=['manifest.json','icons','src','popup.html','popup.css','setup.html','setup.css','account.css'];
+const allowed=['manifest.json','icons','fonts','src','popup.html','popup.css','setup.html','setup.css','account.css'];
 const entries=[];
 const siteValue=process.env.EXTENSION_SITE_URL||(process.env.DEPLOYMENT_MODE==='hosted'?(process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL):'');
 if(process.env.DEPLOYMENT_MODE==='hosted'&&!siteValue)throw new Error('Hosted extension packaging requires APP_ORIGIN or RENDER_EXTERNAL_URL.');
 let site=null;if(siteValue){site=new URL(siteValue);if(site.protocol!=='https:'||site.username||site.password||site.pathname!=='/'||site.search||site.hash)throw new Error('EXTENSION_SITE_URL must be an HTTPS origin.');}
 async function collect(relative){
   const location=path.join(root,relative);
-  if(['icons','src'].includes(relative)||relative.endsWith('/')){
+  if(['icons','fonts','src'].includes(relative)||relative.endsWith('/')){
     for(const item of (await readdir(location,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){
       if(item.isSymbolicLink())throw new Error('Extension packages cannot include symbolic links.');
       await collect(`${relative.replace(/\/$/,'')}/${item.name}${item.isDirectory()?'/':''}`);

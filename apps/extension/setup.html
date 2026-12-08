@@ -1,12 +1,85 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recall Settings</title><link rel="stylesheet" href="setup.css"><link rel="stylesheet" href="account.css"></head><body><main>
-<header><p class="brand">recall<span>.</span></p><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode"></button></header><p class="eyebrow">Your practice, together</p><h1>Bring your solves.</h1><p>Import accepted LeetCode problems. Existing practice and notes stay intact, and each problem counts once.</p>
-<section id="recall-account" class="compact-account"><div><h2>Recall account</h2><p id="recall-account-status" role="status" aria-live="polite">Checking Recall connection…</p></div><button id="recall-connect" hidden>Connect through Recall</button></section>
-<section class="import-panel" aria-label="Import progress"><ol class="import-steps"><li data-import-step="prepare">1 · Verify account</li><li data-import-step="problems">2 · Save problems</li><li data-import-step="dates">3 · Include recent dates</li></ol>
-<p id="status" role="status" aria-live="polite">Checking setup…</p>
-<progress id="import-progress" aria-label="Accepted problems saved" hidden></progress><p id="import-count"></p>
-<div><button id="import" disabled>Import my solves</button><button id="pause" hidden>Pause import</button><a id="view-patterns" href="http://127.0.0.1:5173/#/dashboard" target="_blank" rel="noopener noreferrer" hidden>View my patterns ↗</a></div>
-<p id="help">Keep a signed-in LeetCode tab open while importing. You can also start, pause, and resume the import on the Recall website.</p>
-<details><summary>What gets imported?</summary><p>Accepted problems build your coverage and experience. Up to 20 available recent submissions can supply practice dates. Missing dates and unknown assistance stay unknown.</p></details></section>
-<details class="recordings-panel"><summary>Unfinished recordings</summary><p>Drafts and queued submissions stay in this Chrome profile. Open a problem below to continue. Uninstalling Recall clears these local copies.</p><button id="refresh-recordings">Refresh recordings</button><div id="recordings" role="status"></div></details>
-<a href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer">Open LeetCode</a> · <a href="http://127.0.0.1:5173/#/dashboard" target="_blank" rel="noopener noreferrer">Open dashboard</a>
-</main><script src="src/theme.js"></script><script src="src/theme-page.js"></script><script type="module" src="src/setup.js"></script><script type="module" src="src/setup-recordings.js"></script><script type="module" src="src/account-ui.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Recall Settings</title>
+    <link rel="stylesheet" href="setup.css" />
+    <link rel="stylesheet" href="account.css" />
+  </head>
+  <body>
+    <header class="setup-topbar">
+      <div class="setup-topbar-inner">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5C8 2 3 3 3 3v16s5-1 9 2c4-3 9-2 9-2V3s-5-1-9 2Z" />
+              <path d="M12 5v16" />
+            </svg>
+          </span>
+          <p class="brand">recall<span class="brand-dot">.</span></p>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+      </div>
+    </header>
+
+    <main>
+      <div class="hero-intro">
+        <h1>Import &amp; recordings</h1>
+        <p class="hero-sub">Import accepted LeetCode problems. Existing notes stay intact.</p>
+      </div>
+
+      <section id="recall-account" class="compact-account">
+        <div class="account-copy">
+          <h2>Recall account</h2>
+          <p id="recall-account-status" role="status" aria-live="polite">Checking Recall connection…</p>
+        </div>
+        <div class="account-cta">
+          <button id="recall-connect" class="btn-secondary" hidden>Connect through Recall</button>
+        </div>
+      </section>
+
+      <section class="import-panel" aria-label="Import progress">
+        <h2>LeetCode Import</h2>
+        <ol class="import-steps">
+          <li data-import-step="prepare">1 · Verify account</li>
+          <li data-import-step="problems">2 · Save problems</li>
+          <li data-import-step="dates">3 · Recent dates</li>
+        </ol>
+        <p id="status" role="status" aria-live="polite">Checking setup…</p>
+        <progress id="import-progress" aria-label="Accepted problems saved" hidden></progress>
+        <p id="import-count"></p>
+        <div class="import-controls">
+          <button id="import" class="btn-primary" disabled>Import my solves</button>
+          <button id="pause" class="btn-secondary" hidden>Pause import</button>
+          <a id="view-patterns" class="btn-link" href="http://127.0.0.1:5173/#/dashboard" target="_blank" rel="noopener noreferrer" hidden>View my patterns ↗</a>
+        </div>
+        <p id="help">Keep a signed-in LeetCode tab open while importing.</p>
+        <details class="info-disclosure">
+          <summary>What gets imported?</summary>
+          <p>Accepted problems add coverage. Up to 20 recent submissions supply dates.</p>
+        </details>
+      </section>
+
+      <section class="recordings-card">
+        <details class="recordings-panel">
+          <summary>Unfinished recordings</summary>
+          <p class="recordings-copy">Saved locally in this Chrome profile.</p>
+          <button id="refresh-recordings" class="btn-secondary" type="button">Refresh recordings</button>
+          <div id="recordings" role="status"></div>
+        </details>
+      </section>
+
+      <footer class="setup-footer">
+        <a href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer">Open LeetCode ↗</a>
+        <a href="http://127.0.0.1:5173/#/dashboard" target="_blank" rel="noopener noreferrer">Open dashboard ↗</a>
+      </footer>
+    </main>
+
+    <script src="src/theme.js"></script>
+    <script src="src/theme-page.js"></script>
+    <script type="module" src="src/setup.js"></script>
+    <script type="module" src="src/setup-recordings.js"></script>
+    <script type="module" src="src/account-ui.js"></script>
+  </body>
+</html>

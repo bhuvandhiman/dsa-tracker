@@ -13,6 +13,9 @@
     "default_popup": "popup.html",
     "default_title": "Recall DSA Tracker"
   },
+  "side_panel": {
+    "default_path": "popup.html"
+  },
   "content_scripts": [
     {
       "matches": [
@@ -35,6 +38,7 @@
   ],
   "permissions": [
     "alarms",
+    "sidePanel",
     "storage"
   ],
   "host_permissions": [

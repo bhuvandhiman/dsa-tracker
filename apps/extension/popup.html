@@ -1,21 +1,62 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Recall</title><link rel="stylesheet" href="popup.css" /><link rel="stylesheet" href="account.css"></head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recall</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="account.css" />
+  </head>
   <body>
-    <header><span class="mark" aria-hidden="true">R</span><h1>recall<span class="brand-dot">.</span></h1><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode"></button></header>
-    <p class="eyebrow">LEETCODE CONNECTION</p>
-    <details><summary>Connection details</summary><p id="worker" role="status">Checking extension…</p><p id="api" role="status">Checking Recall…</p></details>
-    <p id="account" role="status">Checking LeetCode sign-in…</p>
-<section id="recall-account"><h2>Your Recall account</h2><p id="recall-account-status" role="status" aria-live="polite">Checking Recall connection…</p><button id="recall-connect" hidden>Connect through Recall</button><p class="note">Already signed in? Open Recall to connect. After restarting Chrome or reloading the extension, open the website again. Your drafts and import progress stay saved.</p></section>
-    <section><h2>Current problem</h2><p id="problem" aria-live="polite">Checking this tab…</p></section>
-    <button id="record" type="button" disabled>Open recording panel</button>
-    <button id="refresh" class="secondary" type="button">Check again</button>
-    <button id="settings" class="secondary" type="button">Import & recordings</button>
-    <a href="http://127.0.0.1:5173/#/dashboard" target="_blank" rel="noopener noreferrer">Open dashboard</a>
-    <p id="launch-status" role="status"></p>
-    <p class="note">After Accepted, record practice directly on LeetCode. Choose how you solved it; choose the topics you used. Start the local Recall API before saving.</p>
-    <script src="src/theme.js"></script><script src="src/theme-page.js"></script>
+    <header class="popup-topbar">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5C8 2 3 3 3 3v16s5-1 9 2c4-3 9-2 9-2V3s-5-1-9 2Z" />
+            <path d="M12 5v16" />
+          </svg>
+        </span>
+        <h1>recall<span class="brand-dot">.</span></h1>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+    </header>
+
+    <main class="popup-body">
+      <section class="problem-card" aria-label="Current LeetCode problem">
+        <h2>Current problem</h2>
+        <p id="problem" aria-live="polite">Checking this tab…</p>
+        <button id="record" class="btn-primary" type="button" disabled>Open recording panel</button>
+        <p id="launch-status" role="status"></p>
+      </section>
+
+      <section id="recall-account" class="account-card">
+        <h2>Account</h2>
+        <p id="recall-account-status" role="status" aria-live="polite">Checking Recall connection…</p>
+        <button id="recall-connect" class="btn-connect" hidden>Connect through Recall</button>
+        <p id="account" role="status">Checking LeetCode sign-in…</p>
+        <details class="connection-details">
+          <summary>Connection details</summary>
+          <div class="details-stack">
+            <p id="worker" role="status">Checking extension…</p>
+            <p id="api" role="status">Checking Recall…</p>
+          </div>
+        </details>
+      </section>
+
+      <div class="popup-actions">
+        <button id="refresh" class="secondary" type="button">Check again</button>
+        <button id="settings" class="secondary" type="button">Import &amp; recordings</button>
+      </div>
+
+      <footer class="popup-footer">
+        <a class="dashboard-link" href="http://127.0.0.1:5173/#/dashboard" target="_blank" rel="noopener noreferrer">Open dashboard <span aria-hidden="true">↗</span></a>
+      </footer>
+    </main>
+
+    <script src="src/theme.js"></script>
+    <script src="src/theme-page.js"></script>
     <script src="src/adapters/leetcode.js"></script>
     <script type="module" src="src/popup.js"></script>
-  <script type="module" src="src/account-ui.js"></script></body>
+    <script type="module" src="src/account-ui.js"></script>
+  </body>
 </html>

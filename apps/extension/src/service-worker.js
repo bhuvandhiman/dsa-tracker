@@ -96,8 +96,14 @@ async function flushPending(){
   })();
   return flushing;
 }
-chrome.runtime.onStartup?.addListener(()=>{void flushPending();});
-chrome.runtime.onInstalled?.addListener(details=>{if(details?.reason==='install')void openRecallWebsite(chrome,recallRuntime.websiteOrigin);void flushPending();void chrome.alarms?.create(FLUSH_ALARM,{periodInMinutes:30});});
+function enableSidePanel() {
+  try {
+    void chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true })?.catch?.(() => {});
+  } catch { /* Side panel behavior is unavailable in older Chrome or test harnesses. */ }
+}
+enableSidePanel();
+chrome.runtime.onStartup?.addListener(()=>{enableSidePanel();void flushPending();});
+chrome.runtime.onInstalled?.addListener(details=>{enableSidePanel();if(details?.reason==='install')void openRecallWebsite(chrome,recallRuntime.websiteOrigin);void flushPending();void chrome.alarms?.create(FLUSH_ALARM,{periodInMinutes:30});});
 chrome.alarms?.onAlarm?.addListener(alarm=>{if(alarm?.name===FLUSH_ALARM||alarm?.name===RETRY_ALARM)void flushPending();});
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'PING') { sendResponse({ status: 'worker-ready', version: chrome.runtime.getManifest().version }); return; }

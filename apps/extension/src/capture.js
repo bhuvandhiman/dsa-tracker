@@ -56,22 +56,58 @@ globalThis.DsaCapture = {
       const root = panel.attachShadow({ mode: 'open' });
       const node = (tag,text) => { const el=doc.createElement(tag); if (text) el.textContent=text; return el; };
       const style = node('style', (globalThis.DsaTheme?.styles || '') + `
-        :host{position:fixed;right:16px;top:72px;z-index:2147483647;width:360px;max-width:calc(100% - 32px);font:14px/1.6 'Trebuchet MS','Segoe UI',sans-serif;color:var(--ink)}
-        *{box-sizing:border-box}section{background:var(--canvas);border:1px solid var(--line);border-top:4px solid var(--coral);border-radius:22px;padding:20px;box-shadow:0 12px 48px #0003;max-height:calc(100dvh - 96px);overflow:auto}
-        header{display:flex;gap:8px;align-items:center}.brand{margin-right:auto;font-size:20px;letter-spacing:-.8px}h2{font-size:23px;line-height:1.25;letter-spacing:-.6px;margin:20px 0}
-        fieldset{border:0;padding:0;margin:20px 0;min-width:0}legend{font-weight:700;margin-bottom:10px}label{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 10px;cursor:pointer;border-radius:12px}
-        fieldset label{background:var(--surface);border:1px solid var(--line);margin:8px 0}fieldset label:has(input:checked){background:var(--soft-coral);border-color:var(--coral)}
-        input{accent-color:var(--teal);width:18px;height:18px;flex-shrink:0}
-        .pattern-picker{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.pattern-picker label{display:block;padding:0;font-weight:700}
-        input[type=search],select{width:100%;font:inherit;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;min-width:0}input[type=search]{height:44px}select{min-height:160px}select option{padding:8px}select:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-
-        p{margin:10px 0;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1px solid transparent;border-radius:14px;min-height:44px;padding:12px;background:var(--ink);color:var(--canvas);width:100%}
-        button+button{margin-top:10px}button:hover:not(:disabled){background:var(--teal);color:#fffdec}button.close{width:44px;min-width:44px;background:var(--surface);border-color:var(--line);color:var(--muted);padding:4px 8px;font-size:23px;margin:0}button.theme-toggle{margin:0}
-        button:disabled{opacity:.6;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-        [role=status]{color:var(--accent)}[hidden]{display:none!important}@media(max-width:400px){:host{right:12px;top:16px;max-width:calc(100% - 24px)}section{max-height:calc(100dvh - 32px);padding:18px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+        :host{position:fixed;right:0;top:0;bottom:0;z-index:2147483647;width:392px;max-width:100vw;height:100dvh;--font-display:'Silkscreen','Consolas',ui-monospace,monospace;--font-sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font:13px/1.5 var(--font-sans);color:var(--lp-ink-strong)}
+        *{box-sizing:border-box}
+        section{background-color:var(--lp-world-bg);background-image:linear-gradient(to right,var(--lp-world-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--lp-world-grid) 1px,transparent 1px);background-size:18px 18px;border:0;border-left:3px solid var(--lp-console-border);border-top:4px solid var(--lp-yellow);border-radius:0;padding:0;box-shadow:-6px 0 0 var(--lp-yellow);height:100%;min-height:100dvh;overflow:auto;display:flex;flex-direction:column}
+        :host([data-theme=dark]) section{box-shadow:-6px 0 0 var(--lp-magenta)}
+        header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:12px 16px;background:var(--lp-sky-top);border-bottom:2px solid var(--lp-console-border)}
+        .brand-mark{display:grid;place-items:center;width:28px;height:28px;flex-shrink:0;background:var(--lp-yellow);color:#0f172a;border:2px solid #0f172a;border-radius:0;box-shadow:2px 2px 0 #0f172a}
+        .brand-mark svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+        .brand{margin-right:auto;font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lp-ink-strong)}
+        .brand-dot{color:var(--lp-magenta)}
+        h2{font-family:var(--font-display);font-size:16px;line-height:1.28;letter-spacing:.02em;text-transform:uppercase;color:var(--lp-ink-strong);margin:14px 16px 0}
+        form{padding:12px 16px 16px;display:grid;gap:12px}
+        fieldset{background:var(--lp-surface);border:2px solid var(--lp-border);border-radius:0;padding:10px 12px;margin:0;min-width:0}
+        legend{font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--lp-ink-muted);padding:0 6px}
+        label{display:flex;gap:10px;align-items:center;min-height:38px;padding:7px 10px;cursor:pointer;border-radius:0;font-size:13px;font-weight:600;color:var(--lp-ink-strong)}
+        fieldset label{background:var(--lp-surface-sub);border:1.5px solid var(--lp-border);margin:6px 0;transition:background-color .12s,border-color .12s}
+        fieldset label:hover{background:var(--lp-surface-hover);border-color:var(--lp-console-border)}
+        fieldset label:has(input:checked){background:var(--lp-upnext-bg);border-color:var(--lp-upnext-border);border-left:4px solid var(--lp-yellow)}
+        fieldset label.other-choice{margin-top:8px;border-style:dashed}
+        input{accent-color:var(--lp-magenta);width:16px;height:16px;flex-shrink:0}
+        .pattern-picker{margin-top:8px;padding:10px;border:2px solid var(--lp-console-border);border-radius:0;background:var(--lp-surface-inset)}
+        .pattern-picker label{display:block;padding:0;margin:0;border:0;background:none;font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--lp-ink-muted)}
+        .pattern-picker label:hover,.pattern-picker label:has(input:checked){background:none;border:0}
+        input[type=search],select{width:100%;font-family:var(--font-sans);font-size:12px;color:var(--lp-ink-strong);background:var(--lp-surface);border:2px solid var(--lp-border);border-radius:0;padding:8px 10px;margin:6px 0 8px;min-width:0}
+        input[type=search]{height:38px}select{min-height:148px}select option{padding:6px 8px}
+        input[type=search]:focus-visible,select:focus-visible{border-color:var(--lp-console-border);outline:3px solid var(--lp-focus);outline-offset:2px}
+        p{margin:8px 0 0;overflow-wrap:anywhere;font-size:12px;line-height:1.5;color:var(--lp-ink-muted)}
+        button{font-family:var(--font-sans);font-size:13px;font-weight:700;cursor:pointer;border:2px solid #0f172a;border-radius:0;min-height:42px;padding:10px 14px;background:var(--lp-yellow);color:#0f172a;box-shadow:var(--lp-btn-shadow);width:100%;transition:background-color .12s,border-color .12s,transform .12s}
+        button:hover:not(:disabled){background:#fbe24f;transform:translate(-1px,-1px)}
+        button.secondary-action{background:var(--lp-surface);color:var(--lp-ink-strong);border:2px solid var(--lp-console-border);box-shadow:none}
+        button.secondary-action:hover:not(:disabled){background:var(--lp-surface-hover);border-color:var(--lp-magenta);transform:none}
+        button.close{width:38px;min-width:38px;min-height:38px;height:38px;background:var(--lp-surface);border:2px solid var(--lp-console-border);color:var(--lp-ink-strong);padding:0;font-size:20px;line-height:1;margin:0;box-shadow:none;display:grid;place-items:center}
+        button.close:hover:not(:disabled){background:var(--lp-surface-hover);border-color:var(--lp-magenta);transform:none}
+        button.theme-toggle{margin:0;box-shadow:none}
+        button.theme-toggle:hover:not(:disabled){background:var(--lp-surface-hover);border-color:var(--lp-yellow);transform:none}
+        button:disabled{opacity:.55;cursor:default;box-shadow:none;transform:none}
+        button:focus-visible,input:focus-visible{outline:3px solid var(--lp-focus);outline-offset:2px}
+        [role=status]{margin:0;font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--lp-error)}
+        [role=status]:empty{display:none}
+        [hidden]{display:none!important}
+        @media(max-width:440px){:host{width:100vw}}
+        @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
       `);
       const section=node('section'); section.setAttribute('role','region'); section.setAttribute('aria-label','Record practice in Recall');
-      const header=node('header'); const brand=node('strong','recall.');brand.className='brand';header.append(brand);
+      const header=node('header');
+      if (doc.createElementNS) {
+        const mark=node('span'); mark.className='brand-mark'; mark.setAttribute('aria-hidden','true');
+        const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('viewBox','0 0 24 24');
+        const p1=doc.createElementNS('http://www.w3.org/2000/svg','path'); p1.setAttribute('d','M12 5C8 2 3 3 3 3v16s5-1 9 2c4-3 9-2 9-2V3s-5-1-9 2Z');
+        const p2=doc.createElementNS('http://www.w3.org/2000/svg','path'); p2.setAttribute('d','M12 5v16');
+        svg.append(p1,p2); mark.append(svg); header.append(mark);
+      }
+      const brand=node('strong','recall');brand.className='brand';const brandDot=node('span','.');brandDot.className='brand-dot';brand.append(brandDot);header.append(brand);
       const themeButton=node('button');themeButton.className='theme-toggle';themeButton.type='button';themeButton.setAttribute('aria-label','Switch to dark mode');header.append(themeButton);
       disposeTheme=globalThis.DsaTheme?.init(panel,themeButton);
       const dismiss=node('button','×'); dismiss.className='close'; dismiss.type='button'; dismiss.setAttribute('aria-label','Close recording panel'); dismiss.addEventListener('click',close); header.append(dismiss);
@@ -82,15 +118,14 @@ globalThis.DsaCapture = {
         const row=node('label'); const input=node('input'); input.type='radio'; input.name='assistance'; input.value=value; input.required=true; input.checked=restored?.assistance===value;
         row.append(input,node('span',label)); assistance.append(row);
       }
-      const topicFields=node('fieldset');topicFields.append(node('legend','Confirm topics used'));
+      const topicFields=node('fieldset');topicFields.append(node('legend','Topics used'));
       const topicRows=node('div');topicFields.append(topicRows);
-      const otherRow=node('label'),other=node('input');other.type='checkbox';other.checked=restored?.classification?.mode==='manual';other.setAttribute('aria-label','Other');otherRow.append(other,node('span','Other'));topicFields.append(otherRow);
+      const otherRow=node('label'),other=node('input');otherRow.className='other-choice';other.type='checkbox';other.checked=restored?.classification?.mode==='manual';other.setAttribute('aria-label','Other');otherRow.append(other,node('span','Other'));topicFields.append(otherRow);
       const picker=node('div');picker.className='pattern-picker';picker.id='recall-pattern-picker';picker.setAttribute('role','region');picker.setAttribute('aria-label','Choose another pattern');picker.hidden=!other.checked;other.setAttribute('aria-controls',picker.id);
       const searchLabel=node('label','Search patterns'),search=node('input');search.type='search';search.placeholder='Search any pattern…';search.setAttribute('aria-label','Search patterns');searchLabel.append(search);
-      const patternLabel=node('label','Choose a pattern'),pattern=node('select');pattern.size=6;pattern.setAttribute('aria-label','Choose a pattern');patternLabel.append(pattern);
+      const patternLabel=node('label','Pattern'),pattern=node('select');pattern.size=6;pattern.setAttribute('aria-label','Choose a pattern');patternLabel.append(pattern);
       let manualUnit=restored?.classification?.mode==='manual'?restored.classification.unit:'';
       const matchesNote=node('p');picker.append(searchLabel,patternLabel,matchesNote);topicFields.append(picker);
-      topicFields.append(node('p','Confirm the topics you actually used. Choose Other to find a different pattern.'));
       function renderPatterns(){
         const term=search.value.trim().toLowerCase();
         const matches=catalog.filter(unit=>(unit.categoryName+' '+unit.name).toLowerCase().includes(term));
@@ -101,7 +136,7 @@ globalThis.DsaCapture = {
         // Frozen older/manual saves remain readable even if catalog loading fails.
         if(payload&&manualUnit&&!selected){const option=node('option',manualUnit);option.value=manualUnit;pattern.append(option);}
         pattern.value=manualUnit;pattern.required=other.checked&&!payload;
-        matchesNote.textContent=catalog.length?(matches.length?`${matches.length} patterns`:'No matching patterns. Try another name.'):'Loading patterns…';
+        matchesNote.textContent=catalog.length?(matches.length?`${matches.length} patterns`:'No matches.'):'Loading patterns…';
       }
       function renderTopics(){
         const selected=new Set(topicRows.children.length?[...topicRows.querySelectorAll('input:checked')].map(input=>input.value):restored?.selectedTopics||[]);
@@ -111,7 +146,7 @@ globalThis.DsaCapture = {
           input.addEventListener('change',()=>{if(input.checked){other.checked=false;picker.hidden=true;pattern.required=false;}});
           row.append(input,node('span',topic));topicRows.append(row);
         }
-        if(!topics.length)topicRows.append(node('p','No topics detected. Select Other to choose a pattern.'));
+        if(!topics.length)topicRows.append(node('p','No topics found. Use Other.'));
       }
       other.addEventListener('change',()=>{
         picker.hidden=!other.checked;pattern.required=other.checked&&!payload;
@@ -151,21 +186,21 @@ globalThis.DsaCapture = {
             keepDraft=null;close();
             doc.getElementById('recall-save-notice')?.remove();
             const unit=catalog.find(item=>item.slug===result.practiceUnit);
-            const notice=doc.createElement('div');notice.id='recall-save-notice';notice.setAttribute('role','status');notice.textContent=unit?`Saved to ${unit.categoryName} · ${unit.name}. `:'Recall: practice saved. ';notice.style.cssText='position:fixed;right:16px;bottom:24px;max-width:calc(100vw - 32px);z-index:2147483647;background:#fafbe9;color:#202720;border:1px solid #2c8075;padding:16px;border-radius:12px;font:14px Trebuchet MS,Segoe UI,sans-serif';if(root.host.getAttribute('data-theme')==='dark'){notice.style.background='#232d26';notice.style.color='#f3f2df';notice.style.borderColor='#82cabb';}
-            if(result.websiteOrigin&&unit){const link=doc.createElement('a');link.textContent='View pattern ↗';link.href=result.websiteOrigin+'/#/patterns/'+encodeURIComponent(unit.category);link.target='_blank';link.rel='noopener noreferrer';link.style.color='inherit';notice.append(link);}
-            const dismissNotice=doc.createElement('button');dismissNotice.type='button';dismissNotice.textContent='×';dismissNotice.setAttribute('aria-label','Dismiss saved practice confirmation');dismissNotice.style.cssText='margin-left:12px;background:none;color:inherit;border:0;min-width:32px;min-height:32px;cursor:pointer';dismissNotice.addEventListener('click',()=>notice.remove());notice.append(dismissNotice);doc.documentElement.append(notice);page.setTimeout(()=>{if(!notice.contains(doc.activeElement))notice.remove();},12000);
+            const notice=doc.createElement('div');notice.id='recall-save-notice';notice.setAttribute('role','status');notice.textContent=unit?`Saved to ${unit.categoryName} · ${unit.name}. `:'Recall: practice saved. ';notice.style.cssText='position:fixed;right:16px;bottom:24px;max-width:calc(100vw - 32px);z-index:2147483647;background:#ffffff;color:#0f172a;border:2px solid #0f172a;box-shadow:4px 4px 0 #f6d934;padding:12px 14px;border-radius:0;font:600 12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;align-items:center;gap:8px';if(root.host.getAttribute('data-theme')==='dark'){notice.style.background='#1a2342';notice.style.color='#ffffff';notice.style.borderColor='#3d4d82';notice.style.boxShadow='4px 4px 0 #ff3e9d';}
+            if(result.websiteOrigin&&unit){const link=doc.createElement('a');link.textContent='View pattern ↗';link.href=result.websiteOrigin+'/#/patterns/'+encodeURIComponent(unit.category);link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:'+(root.host.getAttribute('data-theme')==='dark'?'#b6ff7a':'#15803d')+';font-weight:700;text-underline-offset:3px';notice.append(link);}
+            const dismissNotice=doc.createElement('button');dismissNotice.type='button';dismissNotice.textContent='×';dismissNotice.setAttribute('aria-label','Dismiss saved practice confirmation');dismissNotice.style.cssText='margin-left:auto;background:none;color:inherit;border:1px solid currentColor;width:26px;height:26px;cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1';dismissNotice.addEventListener('click',()=>notice.remove());notice.append(dismissNotice);doc.documentElement.append(notice);page.setTimeout(()=>{if(!notice.contains(doc.activeElement))notice.remove();},12000);
             const stored=await runtime.sendMessage({type:'GET_PENDING_CAPTURE',problem,workspaceScope});
             if(stored?.queue?.length)await open();
           }
         } catch (error) { status.textContent=error.message || 'Reload the extension and refresh this page, then retry.'; submit.textContent=payload ? 'Retry save' : 'Save practice'; }
         finally { busy=false; submit.disabled=false; dismiss.disabled=false;reconcile.hidden=!payload;if(!payload)lock(false); }
       });
-      const reconcile=node('button','Check whether this recording was saved');reconcile.type='button';reconcile.hidden=!pending;
-      const release=node('button','Keep conflict copy and start a separate recording');release.type='button';release.hidden=true;
+      const reconcile=node('button','Check whether this recording was saved');reconcile.className='secondary-action';reconcile.type='button';reconcile.hidden=!pending;
+      const release=node('button','Keep conflict copy and start a separate recording');release.className='secondary-action';release.type='button';release.hidden=true;
       release.addEventListener('click',async()=>{release.disabled=true;try{const result=await runtime.sendMessage({type:'RELEASE_CONFLICT',problem,workspaceScope});if(!result.released)throw new Error(result.error||'Could not release conflict.');payload=null;lock(false);reconcile.hidden=true;release.hidden=true;submit.textContent='Save practice';status.textContent='The old choices are archived in extension Settings. Check the form before creating a separate recording.';}catch(error){status.textContent=error.message;}finally{release.disabled=false;}});
       reconcile.addEventListener('click',async()=>{reconcile.disabled=true;try{const result=await runtime.sendMessage({type:'RECONCILE_CAPTURE',problem,workspaceScope});if(result.error)throw new Error(result.error);if(result.status==='saved'){keepDraft=null;close();return;}release.hidden=result.status!=='conflict';status.textContent=result.status==='removed'?'This recording was removed. Restore it in Recall Settings.':result.status==='conflict'?'This ID belongs to different saved choices. Keep a copy before starting a separate recording.':'No saved recording was found. Retry saves the same request ID.';}catch(error){status.textContent=error.message;}finally{reconcile.disabled=false;}});
       form.append(assistance,topicFields,status,submit,reconcile,release); section.append(header,heading,form); root.append(style,section); doc.documentElement.append(panel);dismiss.focus();
-      if(!pending)status.textContent=draft?`Your editable draft was restored.${queue.length?' New Accepted submissions are queued.':''}`:'';
+      if(!pending)status.textContent=draft?`Draft restored.${queue.length?' Queued submissions waiting.':''}`:'';
       if(connectionError)status.textContent=connectionError;
       async function loadContext(){
         try{
@@ -179,12 +214,12 @@ globalThis.DsaCapture = {
           if(token!==generation)return;
           if(!response?.units?.length)throw new Error('Pattern catalog unavailable.');
           catalog=response.units.filter(unit=>unit.slug!=='other');renderPatterns();
-          if(!busy&&!pending)status.textContent=draft?'Your editable draft was restored.':'';
+          if(!busy&&!pending)status.textContent=draft?'Draft restored.':'';
           keepDraft?.();
           retry.hidden=true;
-        }catch{if(token===generation){matchesNote.textContent='Patterns unavailable. Retry problem details to load them.';if(!busy&&!pending)status.textContent=connectionError||'Pattern list unavailable. You can still classify using the detected topics.';retry.hidden=false;}}
+        }catch{if(token===generation){matchesNote.textContent='Patterns unavailable.';if(!busy&&!pending)status.textContent=connectionError||'Patterns unavailable. Use topics below.';retry.hidden=false;}}
       }
-      const retry=node('button','Retry problem details');retry.type='button';retry.hidden=true;
+      const retry=node('button','Retry problem details');retry.className='secondary-action';retry.type='button';retry.hidden=true;
       let detailsReady;
       retry.addEventListener('click',()=>{if(!busy)detailsReady=loadContext();});form.append(retry);keepDraft?.();detailsReady=loadContext();
     }

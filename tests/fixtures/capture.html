@@ -1,11 +1,222 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recall capture fixture</title><style>body{font:16px/1.6 system-ui;max-width:750px;margin:40px auto;padding:20px}button,select{font:inherit;padding:8px;margin:6px}#opened{overflow-wrap:anywhere}aside{background:#fff4cc;padding:15px}</style></head><body>
-<h1>Recall capture fixture</h1><aside>This is a controlled test page, not LeetCode. It runs the real adapter and side panel with simulated submissions and mocked extension messaging. It never submits code or saves attempts.</aside>
-<div class="text-title-large"><a id="title" href="https://leetcode.com/problems/two-sum/">1. Two Sum</a></div>
-<section><h3>Topics</h3><div><a href="https://leetcode.com/tag/array/">Array</a> <a href="https://leetcode.com/tag/hash-table/">Hash Table</a></div></section><label><input id="offline" type="checkbox"> Simulate API offline</label><label><input id="context-offline" type="checkbox"> Simulate pattern lookup unavailable</label><p>Simulated page: <span id="page"></span></p>
-<label>Next verdict <select id="verdict"><option>Accepted</option><option>Wrong Answer</option><option>Runtime Error</option></select></label>
-<button id="submit" data-e2e-locator="console-submit-button">Submit fixture</button><button id="run" data-e2e-locator="console-run-button">Run fixture</button><button id="old">View old accepted submission</button><button id="navigate">Navigate to 3Sum</button>
-<p>Submission result: <span data-e2e-locator="submission-result" id="result"></span></p>
-<p>Page statistics: Accepted 500 / 1000 (must never trigger Recall).</p>
-<p id="opened" role="status"></p>
-<script src="/adapter.js"></script><script src="/theme.js"></script><script src="/capture.js"></script><script src="/fixture.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Recall — LeetCode Submission Test Sandbox</title>
+    <style>
+      :root {
+        --bg: #f6f9fd;
+        --grid: rgba(15, 23, 42, 0.045);
+        --surface: #ffffff;
+        --inset: #eef4fb;
+        --ink: #0f172a;
+        --body: #334155;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --border-strong: #0f172a;
+        --yellow: #f6d934;
+        --lime: #b6ff7a;
+        --note-bg: #fef9c3;
+        --note-border: #ca8a04;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 28px clamp(16px, 4vw, 40px) 64px;
+        font: 14px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: var(--ink);
+        background-color: var(--bg);
+        background-image:
+          linear-gradient(to right, var(--grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      main {
+        max-width: min(740px, calc(100vw - 440px));
+        display: grid;
+        gap: 16px;
+      }
+      @media (max-width: 1020px) {
+        main { max-width: 100%; }
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+      }
+      aside {
+        background: var(--note-bg);
+        border: 2px solid var(--note-border);
+        padding: 12px 14px;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .card {
+        background: var(--surface);
+        border: 2px solid var(--border-strong);
+        padding: 16px 18px;
+        display: grid;
+        gap: 12px;
+      }
+      .problem-card {
+        border-top: 4px solid var(--yellow);
+        box-shadow: 6px 6px 0 var(--yellow);
+      }
+      .text-title-large a {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .text-title-large a:hover { text-decoration: underline; }
+      h2, h3 {
+        margin: 0;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tags a {
+        padding: 4px 10px;
+        background: var(--inset);
+        border: 1.5px solid var(--border);
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .meta-row {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: var(--body);
+        margin: 0;
+      }
+      .controls-grid {
+        display: grid;
+        gap: 12px;
+      }
+      .toggles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      select {
+        font: inherit;
+        padding: 6px 10px;
+        border: 2px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--ink);
+      }
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      button {
+        font: inherit;
+        font-weight: 700;
+        padding: 10px 16px;
+        min-height: 40px;
+        border: 2px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      button:hover { background: var(--inset); }
+      #submit {
+        background: var(--yellow);
+        box-shadow: 4px 4px 0 var(--border-strong);
+      }
+      #submit:hover {
+        background: #fbe24f;
+        transform: translate(-1px, -1px);
+      }
+      .verdict-box {
+        padding: 10px 12px;
+        background: var(--inset);
+        border: 1.5px solid var(--border);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+      }
+      #result { font-weight: 800; }
+      #opened {
+        margin: 0;
+        padding: 10px 12px;
+        background: var(--inset);
+        border-left: 4px solid var(--border-strong);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      #opened:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Recall Submission Test Sandbox</h1>
+      <aside>
+        <strong>Safe local test page — no LeetCode requests or database writes.</strong>
+        It runs the real Recall extension drawer (`capture.js` + `theme.js` + `leetcode.js` adapter) with simulated Submit / Run verdicts so you can test the popup drawer without submitting wrong code on LeetCode.
+      </aside>
+
+      <section class="card problem-card">
+        <div class="text-title-large"><a id="title" href="https://leetcode.com/problems/two-sum/">1. Two Sum</a></div>
+        <section>
+          <h3>Topics</h3>
+          <div class="tags">
+            <a href="https://leetcode.com/tag/array/">Array</a>
+            <a href="https://leetcode.com/tag/hash-table/">Hash Table</a>
+          </div>
+        </section>
+        <p class="meta-row">Simulated page: <span id="page"></span></p>
+      </section>
+
+      <section class="card controls-grid">
+        <h2>Simulate Submission &amp; Edge Cases</h2>
+        <div class="toggles">
+          <label>
+            Next verdict
+            <select id="verdict">
+              <option>Accepted</option>
+              <option>Wrong Answer</option>
+              <option>Runtime Error</option>
+            </select>
+          </label>
+          <label><input id="offline" type="checkbox" /> Simulate API offline</label>
+          <label><input id="context-offline" type="checkbox" /> Simulate pattern lookup unavailable</label>
+        </div>
+
+        <div class="button-row">
+          <button id="submit" data-e2e-locator="console-submit-button" type="button">Submit fixture</button>
+          <button id="run" data-e2e-locator="console-run-button" type="button">Run fixture</button>
+          <button id="old" type="button">View old accepted submission</button>
+          <button id="navigate" type="button">Navigate to 3Sum</button>
+        </div>
+
+        <div class="verdict-box">
+          Submission result: <span data-e2e-locator="submission-result" id="result"></span>
+        </div>
+        <p class="meta-row">Page statistics: Accepted 500 / 1000 (must never trigger Recall).</p>
+        <p id="opened" role="status"></p>
+      </section>
+    </main>
+
+    <script src="/adapter.js"></script>
+    <script src="/theme.js"></script>
+    <script src="/capture.js"></script>
+    <script src="/fixture.js"></script>
+  </body>
+</html>
