@@ -95,25 +95,25 @@ export default function LiveDashboard({ route }) {
   useEffect(()=>practiceCache.subscribe(()=>{setLoading(true);setRevision(value=>value+1);}),[]);
   const categories = data ? filterPatterns(prioritizedPatterns(data.categories), query) : [];
   const isDashboard = route.page === 'dashboard';
+  const hasSolved = Boolean(data?.categories.some(category=>category.summary.distinctSolved>0));
   const selected = data?.categories.find(category => category.slug === route.slug);
   return <section className={`patterns-section live-dashboard ${isDashboard ? 'dashboard-overview' : 'pattern-browser'}`} aria-labelledby="live-title" aria-busy={loading}>
-    <div className="section-heading live-heading"><div>{isDashboard&&<p className="eyebrow">Your patterns. Your progress.</p>}{isDashboard ? <h1 id="live-title">Know your patterns.<br />Keep them fresh.</h1> : <h1 id="live-title">{route.slug ? selected?.name || 'Pattern details' : 'Patterns.'}</h1>}</div><button className="secondary-button" type="button" disabled={loading} onClick={refresh}>{loading ? 'Updating…' : 'Refresh practice'}</button></div>
+    <div className="section-heading live-heading"><div>{isDashboard ? <><h1 id="live-title">Practice dashboard.</h1><p className="page-description">Track retention across patterns and focus where coverage is thin.</p></> : <h1 id="live-title">{route.slug ? selected?.name || 'Pattern details' : 'Patterns.'}</h1>}</div><div className="row-actions">{isDashboard&&hasSolved&&<a className="secondary-button" href="#/connect">Connection &amp; import</a>}<button className="secondary-button" type="button" disabled={loading} onClick={refresh}>{loading ? 'Updating…' : 'Refresh practice'}</button></div></div>
     {loading&&data&&<p className="update-status" role="status">Updating practice…</p>}
     {error && <div className="dashboard-message error-message" role="alert"><h3>Practice could not be updated.</h3><p>{error}</p>{data && <p>Showing the last successful snapshot.</p>}<button className="secondary-button" onClick={refresh} disabled={loading}>Try again</button></div>}
     {!data && !error && <p className="dashboard-message" role="status">Loading your patterns and practice…</p>}
     {data && <>
       {!isDashboard && <div className="pattern-tools"><FocusLegend goal={data.goal} /><PracticeExplanation /></div>}
       {isDashboard ? <>
-        {!data.categories.some(category=>category.summary.distinctSolved>0)&&<section className="connection-banner"><div><p className="eyebrow">Your first step</p><h2>Turn your solves into a plan.</h2><p>Connect LeetCode to organize your accepted problems and find your next pattern to practice.</p></div><div className="row-actions"><a className="primary-button" href="#/connect">Connect LeetCode →</a><a className="inline-link" href="#/patterns">Explore patterns</a></div></section>}
-        {data.categories.some(category=>category.summary.distinctSolved>0)&&<div className="row-actions"><p className="data-note">Your solves are organized below. Start with your next recommended pattern.</p><a className="inline-link" href="#/connect">Connection & import</a></div>}
+        {!hasSolved&&<section className="connection-banner dash-connect-banner"><div><h2>Turn your solves into a plan.</h2><p>Connect LeetCode to import your solves and see which pattern to practice next.</p></div><div className="row-actions"><a className="primary-button" href="#/connect">Connect LeetCode</a><a className="secondary-button" href="#/patterns">Explore patterns</a></div></section>}
         <PatternOverview data={data} />
-        {data.categories.some(category=>category.summary.distinctSolved>0)&&data.categories.some(category=>category.slug!=='other')&&<NextPractice category={prioritizedPatterns(data.categories).find(category=>category.slug!=='other')} />}
+        {hasSolved&&data.categories.some(category=>category.slug!=='other')&&<NextPractice category={prioritizedPatterns(data.categories).find(category=>category.slug!=='other')} />}
         <GoalForm key={`${data.goal.profile}-${data.goal.target}`} goal={data.goal} onSaved={()=>refresh({changed:true})} reveal={route.section==='goal'} />
         {data.goal.unknownDifficulty > 0 && <p className="data-note">{data.goal.unknownDifficulty} solved problems have unknown difficulty and cannot receive goal credit yet.</p>}
       </> : <>
         {!data.goal.configured && <p className="data-note"><a className="inline-link" href="#/dashboard">Choose a coverage goal on your dashboard.</a></p>}
         {route.slug ? selected ? <PatternDetail category={selected} goalConfigured={data.goal.configured} query={query} onChanged={()=>refresh({changed:true})} refreshToken={data} /> : <div className="dashboard-message"><h3>Pattern not found.</h3><a className="secondary-button" href="#/patterns">Return to patterns</a></div> : <>
-          {!data.categories.some(category => category.summary.distinctSolved > 0) && <div className="dashboard-message"><h3>Your journey starts here.</h3><p>Import accepted problems or record practice through the extension. Your patterns will update here.</p></div>}
+          {!hasSolved && <div className="dashboard-message"><h3>Your journey starts here.</h3><p>Import accepted problems or record practice through the extension. Your patterns will update here.</p></div>}
           <div className="pattern-toolbar"><label className="pattern-search"><span className="visually-hidden">Search patterns</span><input type="search" placeholder="Search patterns…" value={query} onChange={event => search(event.target.value)} /></label><p>{query?`${categories.length} / ${data.categories.length}`:categories.length} patterns</p></div>
           {categories.length ? <div className="pattern-list">{categories.map(category => <PatternRow category={category} goalConfigured={data.goal.configured} query={query} rank={data.categories.findIndex(item => item.slug === category.slug)+1} key={category.slug} />)}</div> : <div className="dashboard-message" role="status"><h3>No matching patterns.</h3><p>Try a category or subpattern name.</p><button className="secondary-button" onClick={() => search('')}>Clear search</button></div>}
         </>}

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { difficultyCoverage, percent, retentionOverview, recommendationReason } from './dashboard-model.js';
-import { StrengthBar, FocusBadge } from './PatternMetrics.jsx';
+import { StrengthBar, FocusBadge, FocusLegend } from './PatternMetrics.jsx';
 import { patternLink } from './navigation.js';
 
 export function DifficultyBar({ goal, bucket }) {
@@ -33,15 +33,57 @@ export default function PatternOverview({ data }) {
   const priorities = data.categories.filter(item => item.slug !== 'other').slice(0,3);
   return <>
     <section className="retention-tracker" aria-labelledby="retention-title">
-      <div className="retention-heading"><div><p className="eyebrow">Keep what you learn</p><h2 id="retention-title">Your pattern retention.</h2><p>Coverage builds your foundation. Repeat practice makes it stay.</p></div><div className="retention-score"><strong>{retention.score === null ? '—' : Math.round(retention.score)}<span>{retention.score === null ? '' : '%'}</span></strong><span>{retention.score === null ? 'Waiting for dated practice' : 'Average practice strength'}</span></div></div>
+      <div className="retention-heading">
+        <div>
+          <h2 id="retention-title">Pattern retention.</h2>
+          <p>Coverage builds your base. Dated repeats raise practice strength.</p>
+        </div>
+        <div className="retention-score">
+          <strong>{retention.score === null ? '—' : Math.round(retention.score)}<span>{retention.score === null ? '' : '%'}</span></strong>
+          <span>{retention.score === null ? 'Waiting for dated practice' : 'Average practice strength'}</span>
+        </div>
+      </div>
       <div className="retention-main-bar" role="progressbar" aria-label="Average pattern practice strength" aria-valuemin={0} aria-valuemax={100} aria-valuenow={retention.score === null ? undefined : Math.round(retention.score)} aria-valuetext={retention.score === null ? 'Not assessed: no dated pattern practice' : `${Math.round(retention.score)} percent, across ${retention.dated} dated patterns`}><span style={{ width:`${percent(retention.score)}%` }} /></div>
-      <div className="retention-context"><span><strong>{retention.dated} / {retention.total}</strong> patterns with dated practice</span><span><strong>{retention.undated}</strong> patterns with undated experience</span></div>
-      <details className="retention-explanation"><summary>What does this bar mean?</summary><p>An equal-weight average of the existing practice-strength scores for patterns with dated practice. Each score combines breadth, repeat work, and recency; recency fades over time. Patterns without dates are excluded, rather than treated as zero. This is a practice-strength estimate, not a tested recall percentage.</p></details>
-      {retention.score === null && <p className="data-note">Record practice through the extension to start tracking retention. Imported solves still count toward coverage.</p>}
+      <div className="retention-meta-row">
+        <div className="retention-context"><span><strong>{retention.dated} / {retention.total}</strong> dated patterns</span><span><strong>{retention.undated}</strong> undated patterns</span></div>
+        <details className="retention-explanation"><summary>What does this mean?</summary><p>Equal-weight average of practice strength across dated patterns (breadth, repeat work, and recency). Undated patterns are excluded rather than treated as zero. This is an estimate, not a test score.</p></details>
+      </div>
+      {retention.score === null && <p className="data-note">Record practice through the extension to track retention. Imported solves still count toward coverage.</p>}
     </section>
     <div className="pattern-dashboard-grid">
-      <section className="priority-patterns" aria-labelledby="priority-title"><div className="section-heading"><div><p className="eyebrow">Your next moves</p><h2 id="priority-title">Patterns to focus on.</h2></div><a className="inline-link" href={patternLink(null)}>All patterns ↗</a></div><p className="data-note">{data.goal.configured ? 'Your queue follows your selected focus. Fill shows estimated practice strength.' : 'Your practice priorities. Choose a goal to reveal coverage gaps.'}</p><div className="priority-pattern-list">{priorities.map((category,index) => <a className={`priority-pattern priority-pattern-${index}`} key={category.slug} href={patternLink(category.slug)}><span className="priority-number">#{index+1}</span><div className="priority-pattern-content"><div><h3>{category.name} <FocusBadge item={category} /></h3></div><StrengthBar item={category} name={category.name} /><p>{recommendationReason(category)}</p></div><span aria-hidden="true">↗</span></a>)}</div></section>
-      <section className="pattern-coverage" aria-labelledby="coverage-title"><p className="eyebrow">Build balanced coverage</p><h2 id="coverage-title">Coverage by difficulty.</h2>{data.goal.configured ? <><p className="data-note">{data.goal.credited} / {data.goal.target} goal credits · {data.goal.profileName}</p><div className="difficulty-coverage-list">{['easy','medium','hard'].map(bucket => <DifficultyBar key={bucket} goal={data.goal} bucket={bucket} />)}</div><p className="coverage-help">Use arrow keys to explore segments, or open a breakdown. Fill counts credits within each pattern’s target.</p></> : <p className="data-note">Choose a goal below to see Easy, Medium, and Hard coverage across your patterns.</p>}</section>
+      <section className="priority-patterns" aria-labelledby="priority-title">
+        <div className="section-heading">
+          <div>
+            <h2 id="priority-title">Next in queue.</h2>
+            <p className="data-note">{data.goal.configured ? 'Ordered by focus priority and practice strength.' : 'Choose a goal below to reveal coverage gaps.'}</p>
+          </div>
+          <a className="secondary-button" href={patternLink(null)}>All patterns</a>
+        </div>
+        <FocusLegend goal={data.goal} />
+        <div className="priority-pattern-list">
+          {priorities.map((category,index) => <a className={`priority-pattern priority-pattern-${index}`} key={category.slug} href={patternLink(category.slug)}>
+            <span className="priority-number">{String(index+1).padStart(2,'0')}</span>
+            <div className="priority-pattern-content">
+              <div><h3>{category.name} <FocusBadge item={category} /></h3></div>
+              <StrengthBar item={category} name={category.name} showLegend={false} />
+              <p>{recommendationReason(category)}</p>
+            </div>
+            <span className="priority-open" aria-hidden="true">Open</span>
+          </a>)}
+        </div>
+      </section>
+      <section className="pattern-coverage" aria-labelledby="coverage-title">
+        <div className="section-heading">
+          <div>
+            <h2 id="coverage-title">Coverage by difficulty.</h2>
+            {data.goal.configured && <p className="data-note">{data.goal.credited} / {data.goal.target} goal credits · {data.goal.profileName}</p>}
+          </div>
+        </div>
+        {data.goal.configured ? <>
+          <div className="difficulty-coverage-list">{['easy','medium','hard'].map(bucket => <DifficultyBar key={bucket} goal={data.goal} bucket={bucket} />)}</div>
+          <p className="coverage-help">Hover, focus, or use arrow keys on segments to inspect subpattern credit fill.</p>
+        </> : <p className="data-note">Choose a goal below to see Easy, Medium, and Hard coverage across your patterns.</p>}
+      </section>
     </div>
   </>;
 }
