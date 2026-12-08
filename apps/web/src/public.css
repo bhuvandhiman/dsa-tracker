@@ -4320,6 +4320,24 @@
 /* --------------------------------------------------------------------------
    Revamped Patterns Catalog & Subpattern Detail (#/patterns, #/patterns/:slug)
    -------------------------------------------------------------------------- */
+.workspace.workspace-patterns-shell .pattern-browser.is-pattern-detail {
+  padding: clamp(14px, 1.8vw, 20px) var(--lp-pad) clamp(28px, 3vw, 40px);
+}
+
+.workspace.workspace-patterns-shell .pattern-browser.is-pattern-detail .live-heading {
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.workspace.workspace-patterns-shell .pattern-browser.is-pattern-detail .live-heading h1 {
+  font-size: clamp(20px, 2.2vw, 28px);
+}
+
+.workspace.workspace-patterns-shell .pattern-browser.is-pattern-detail .live-heading .page-description {
+  margin-top: 3px;
+  font-size: 13px;
+}
+
 .pattern-controls-bar {
   display: flex;
   flex-wrap: wrap;
@@ -4330,6 +4348,12 @@
   padding: 10px 16px;
   background: var(--lp-surface);
   border: 2px solid var(--lp-border);
+}
+
+.workspace.workspace-patterns-shell .pattern-browser.is-pattern-detail .pattern-controls-bar {
+  margin: 0 0 12px;
+  padding: 8px 14px;
+  gap: 10px 20px;
 }
 
 .workspace.workspace-patterns-shell .pattern-controls-bar .pattern-toolbar {
@@ -4439,8 +4463,11 @@
   white-space: nowrap;
 }
 
-/* Catalog Pattern Rows & Subpattern Disclosure Cards — Compact Height & Tall Bar Focus */
-.workspace.workspace-patterns-shell .pattern-list,
+/* Catalog Pattern Rows & Subpattern Disclosure Cards */
+.workspace.workspace-patterns-shell .pattern-list {
+  gap: 12px;
+}
+
 .workspace.workspace-patterns-shell .subpattern-list {
   gap: 10px;
 }
@@ -4454,7 +4481,7 @@
 }
 
 .workspace.workspace-patterns-shell .pattern-row {
-  padding: 12px 20px;
+  padding: 18px 22px;
   grid-template-columns: minmax(250px, 0.55fr) minmax(0, 1.45fr) 40px;
   gap: 20px;
   align-items: center;
@@ -4495,9 +4522,13 @@
   border-color: #0f172a;
 }
 
-.workspace.workspace-patterns-shell .pattern-row-heading h3,
-.workspace.workspace-patterns-shell .subpattern-row-heading h3 {
+.workspace.workspace-patterns-shell .pattern-row-heading h3 {
   font-size: 17px;
+  color: var(--lp-ink-strong);
+}
+
+.workspace.workspace-patterns-shell .subpattern-row-heading h3 {
+  font-size: 16px;
   color: var(--lp-ink-strong);
 }
 
@@ -4505,14 +4536,14 @@
 .workspace.workspace-patterns-shell .subpattern-row-heading p {
   font-size: 13px;
   color: var(--lp-ink-muted);
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .workspace.workspace-patterns-shell .pattern-row-heading .recommendation-reason,
 .workspace.workspace-patterns-shell .subpattern-row-heading .recommendation-reason {
   color: var(--lp-ink-body);
   font-weight: 600;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .workspace.workspace-patterns-shell .pattern-metrics {
@@ -4526,9 +4557,19 @@
   margin: 0 0 6px;
 }
 
-.workspace.workspace-patterns-shell .pattern-row .split-priority-track,
+.workspace.workspace-patterns-shell .pattern-row .split-priority-track {
+  height: 64px;
+  border-color: rgba(100, 116, 139, 0.45);
+}
+
 .workspace.workspace-patterns-shell .subpattern-row .split-priority-track {
-  height: 58px;
+  height: 48px;
+  border-color: rgba(100, 116, 139, 0.45);
+}
+
+:root[data-theme='dark'] .workspace.workspace-patterns-shell .pattern-row .split-priority-track,
+:root[data-theme='dark'] .workspace.workspace-patterns-shell .subpattern-row .split-priority-track {
+  border-color: rgba(148, 163, 184, 0.35);
 }
 
 .workspace.workspace-patterns-shell .pattern-row .practice-review,
@@ -4537,19 +4578,24 @@
 }
 
 .workspace.workspace-patterns-shell .row-difficulty-metrics {
-  gap: 6px;
+  gap: 8px;
   align-content: center;
+}
+
+.workspace.workspace-patterns-shell .subpattern-row .row-difficulty-metrics {
+  gap: 6px;
 }
 
 .workspace.workspace-patterns-shell .goal-coverage-label {
   font-size: 12px;
+  font-weight: 700;
   color: var(--lp-ink-strong);
-  margin-bottom: 1px;
+  margin: 0 0 2px;
 }
 
 .workspace.workspace-patterns-shell .row-difficulty {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 48px;
+  grid-template-columns: 70px minmax(0, 1fr) 54px;
   align-items: center;
   gap: 10px;
 }
@@ -4561,27 +4607,51 @@
 
 .workspace.workspace-patterns-shell .row-difficulty > div:first-child strong {
   grid-column: 1;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 600;
   color: var(--lp-ink-strong);
+  white-space: nowrap;
+}
+
+.workspace.workspace-patterns-shell .row-difficulty > div:first-child strong::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: var(--difficulty-color);
 }
 
 .workspace.workspace-patterns-shell .row-difficulty > div:first-child span {
   grid-column: 3;
+  grid-row: 1;
   text-align: right;
   font-family: var(--lp-font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 700;
   color: var(--lp-ink-strong);
+  white-space: nowrap;
 }
 
 .workspace.workspace-patterns-shell .row-difficulty-track {
   grid-column: 2;
-  height: 15px;
+  grid-row: 1;
+  height: 17px;
   border-radius: 0;
-  border: 1px solid var(--lp-border);
+  border: 1px solid rgba(100, 116, 139, 0.45);
   background: var(--lp-track-bg);
+}
+
+.workspace.workspace-patterns-shell .subpattern-row .row-difficulty-track {
+  height: 15px;
+}
+
+:root[data-theme='dark'] .workspace.workspace-patterns-shell .row-difficulty-track {
+  border-color: rgba(148, 163, 184, 0.35);
 }
 
 .workspace.workspace-patterns-shell .row-difficulty-easy { --difficulty-color: #22c55e; }
@@ -4612,23 +4682,29 @@
   border-color: #0f172a;
 }
 
-/* Pattern Detail View (#/patterns/:slug) */
-.workspace.workspace-patterns-shell .pattern-detail .back-link {
-  margin-bottom: 18px;
+/* Pattern Detail View (#/patterns/:slug) — Compact Above-the-Fold Summary & Prominent Subpatterns */
+.workspace.workspace-patterns-shell .detail-controls-bar .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
 }
 
 .workspace.workspace-patterns-shell .detail-summary-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 24px;
-  margin: 0 0 26px;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 14px;
+  margin: 0 0 14px;
   align-items: stretch;
 }
 
 .workspace.workspace-patterns-shell .detail-retention,
 .workspace.workspace-patterns-shell .detail-coverage {
   margin: 0;
-  padding: clamp(20px, 2.4vw, 26px);
+  padding: 12px 16px;
   background: var(--lp-surface);
   color: var(--lp-ink-strong);
   border: 2px solid var(--lp-border);
@@ -4639,30 +4715,37 @@
 .workspace.workspace-patterns-shell .detail-summary-grid h2 {
   margin: 0;
   font-family: var(--lp-font-display);
-  font-size: clamp(18px, 2vw, 22px);
+  font-size: 13px;
+  letter-spacing: 0.02em;
   color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-patterns-shell .detail-retention .pattern-retention {
-  margin-top: 18px;
+  margin-top: 8px;
+}
+
+.workspace.workspace-patterns-shell .pattern-retention-prominent .pattern-retention-label {
+  margin-bottom: 5px;
+  align-items: baseline;
 }
 
 .workspace.workspace-patterns-shell .pattern-retention-prominent .pattern-retention-label strong {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--lp-ink-body);
 }
 
 .workspace.workspace-patterns-shell .pattern-retention-prominent .pattern-retention-label > span {
   font-family: var(--lp-font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(32px, 3.6vw, 44px);
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1;
   color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-patterns-shell .pattern-retention-prominent .pattern-retention-track {
-  height: 40px;
+  height: 24px;
   border-radius: 0;
-  border: 2px solid var(--lp-console-border);
+  border: 2px solid rgba(100, 116, 139, 0.45);
   background-color: var(--lp-track-bg);
   background-image: repeating-linear-gradient(
     to right,
@@ -4673,44 +4756,127 @@
   );
 }
 
+:root[data-theme='dark'] .workspace.workspace-patterns-shell .pattern-retention-prominent .pattern-retention-track {
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
 .workspace.workspace-patterns-shell .pattern-retention-prominent .pattern-retention-track > span {
   border-radius: 0;
   background: linear-gradient(90deg, var(--lp-magenta) 0%, var(--lp-yellow) 100%);
 }
 
 .workspace.workspace-patterns-shell .detail-retention .pattern-retention small {
-  margin-top: 10px;
-  font-size: 13px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--lp-ink-muted);
 }
 
 .workspace.workspace-patterns-shell .detail-retention-reason {
-  margin: 14px 0 0;
-  font-size: 14px;
-  line-height: 1.55;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--lp-ink-body);
 }
 
 .workspace.workspace-patterns-shell .detail-coverage .difficulty-coverage-list {
-  margin-top: 16px;
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 8px;
+  gap: 12px;
+  align-items: start;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .difficulty-coverage-label {
+  font-size: 12px;
+  margin-bottom: 5px;
+  gap: 6px;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .difficulty-coverage-label > strong::before {
+  width: 8px;
+  height: 8px;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .difficulty-coverage-label > span {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .difficulty-coverage-label .data-note {
+  margin: 0;
+  font-size: 11px;
 }
 
 .workspace.workspace-patterns-shell .detail-coverage .pattern-segments,
 .workspace.workspace-patterns-shell .detail-coverage .pattern-segment {
-  height: 40px;
-  min-height: 40px;
+  height: 22px;
+  min-height: 22px;
+  gap: 2px;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .pattern-segment {
+  border-color: rgba(100, 116, 139, 0.45);
+}
+
+:root[data-theme='dark'] .workspace.workspace-patterns-shell .detail-coverage .pattern-segment {
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .coverage-breakdown {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .coverage-breakdown summary {
+  padding-block: 2px;
+  font-size: 11px;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .coverage-breakdown li {
+  padding: 5px 0;
+  font-size: 11px;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .coverage-tooltip {
+  min-width: 220px;
+  width: max-content;
+  max-width: min(320px, 85vw);
+  left: 0;
+  right: auto;
+  padding: 8px 10px;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .difficulty-coverage-hard .coverage-tooltip {
+  left: auto;
+  right: 0;
+}
+
+.workspace.workspace-patterns-shell .detail-coverage .coverage-help {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 .workspace.workspace-patterns-shell .pattern-detail > .section-heading {
-  margin-bottom: 14px;
+  margin: 0 0 10px;
   align-items: center;
 }
 
 .workspace.workspace-patterns-shell .pattern-detail > .section-heading h2 {
   font-family: var(--lp-font-display);
-  font-size: clamp(19px, 2vw, 24px);
+  font-size: clamp(16px, 1.5vw, 19px);
   color: var(--lp-ink-strong);
+}
+
+.workspace.workspace-patterns-shell .pattern-detail > .section-heading .data-note {
+  margin: 0;
+  font-family: var(--lp-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  color: var(--lp-ink-body);
 }
 
 .workspace.workspace-patterns-shell .subpattern-header {
@@ -4737,7 +4903,7 @@
 
 /* Subpattern Problem Table & Placement Menu */
 .workspace.workspace-patterns-shell .subpattern-row > .inline-problems {
-  padding: 0 22px 20px;
+  padding: 10px 18px 14px;
   border-top: 1px solid var(--lp-border);
   background: var(--lp-surface-sub);
 }
@@ -4825,17 +4991,35 @@
   color: #0f172a;
 }
 
+.workspace.workspace-patterns-shell .problem-empty {
+  margin: 4px 0 0;
+  padding: 12px 16px;
+  border: 1px dashed var(--lp-border);
+  background: var(--lp-surface);
+}
+
 .workspace.workspace-patterns-shell .problem-empty h3 {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   font-family: var(--lp-font-display);
-  font-size: 17px;
+  font-size: 14px;
   color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-patterns-shell .problem-empty p {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lp-ink-body);
-  margin: 0 0 16px;
+  margin: 0 0 10px;
+}
+
+.workspace.workspace-patterns-shell .problem-empty .row-actions {
+  gap: 10px;
+}
+
+.workspace.workspace-patterns-shell .problem-empty .primary-button,
+.workspace.workspace-patterns-shell .problem-empty .secondary-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
 }
 
 .workspace.workspace-patterns-shell .pagination {
@@ -4919,10 +5103,10 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .workspace.workspace-patterns-shell .detail-summary-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 14px;
   }
 }
 
@@ -4958,8 +5142,28 @@
     margin-bottom: 4px;
   }
 
+  .workspace.workspace-patterns-shell .row-difficulty > div:first-child strong,
+  .workspace.workspace-patterns-shell .row-difficulty > div:first-child span,
+  .workspace.workspace-patterns-shell .row-difficulty-track {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
   .workspace.workspace-patterns-shell .row-difficulty > div:first-child span {
     text-align: left;
+  }
+
+  .workspace.workspace-patterns-shell .detail-coverage .difficulty-coverage-list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .workspace.workspace-patterns-shell .detail-coverage .coverage-tooltip,
+  .workspace.workspace-patterns-shell .detail-coverage .difficulty-coverage-hard .coverage-tooltip {
+    left: 0;
+    right: 0;
+    width: auto;
+    min-width: 0;
   }
 
   .workspace.workspace-patterns-shell .subpattern-row > .inline-problems {

@@ -32,7 +32,7 @@ export function NextAction({ next, expanded = false, disclosure = false }) {
 
 export function RetentionMetric({ item, name, prominent = false }) {
   const assessed = item.assessed && Number.isFinite(item.strength);
-  const label = assessed ? 'Practice strength' : item.distinctSolved > 0 ? 'Dates unknown' : 'No dated practice';
+  const label = assessed ? 'Practice Strength' : item.distinctSolved > 0 ? 'Dates unknown' : 'No dated practice';
   return <div className={`pattern-retention ${prominent ? 'pattern-retention-prominent' : ''}`}>
     <div className="pattern-retention-label"><strong>{label}</strong><span>{assessed ? `${Math.round(percent(item.strength))}%` : '—'}</span></div>
     <div className="pattern-retention-track" role="img" aria-label={`${name}: ${assessed ? `${Math.round(percent(item.strength))}% practice strength` : label}`}><span style={{width:`${assessed ? percent(item.strength) : 0}%`}} /></div>
@@ -50,7 +50,7 @@ export function DifficultyMetrics({ goal, name, goalConfigured }) {
 }
 
 function PriorityMetric({ item, priorityItem, name }) {
-  return <div className="pattern-retention" title={practiceEvidenceLabel(item)}>{priorityItem.slug==='other'?<strong>Needs classification</strong>:<StrengthBar item={priorityItem} name={name} showLegend={false} />}</div>;
+  return <div className="pattern-retention" title={practiceEvidenceLabel(item)}>{priorityItem.slug==='other'?<strong>Needs Classification</strong>:<StrengthBar item={priorityItem} name={name} showLegend={false} />}</div>;
 }
 
 export default function PatternMetrics({ item, priorityItem = item, goal, name, goalConfigured }) {
