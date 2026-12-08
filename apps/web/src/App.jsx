@@ -96,7 +96,7 @@ export default function App() {
     const destination=event.target.closest('a')?.getAttribute('href');
     if(destination?.startsWith('#/'))recoverAuthNavigation(event,destination.slice(1),auth.retry);
   }
-  return <div className={`workspace ${publicPage||installationPage||accountShell?'public-site':''} ${route.page==='home'?'public-home-shell':''} ${route.page==='privacy'?'public-privacy-shell':''} ${(authPage||callbackPage)?'public-auth-shell':''} ${(installationPage||setupPage)?'public-onboarding-shell':''} ${route.page==='dashboard'?'workspace-dashboard-shell':''} ${route.page==='patterns'?'workspace-patterns-shell':''} ${accountShell?'account-shell':''}`} onClick={navigateAwayFromAuthResult}>
+  return <div className={`workspace ${publicPage||installationPage||accountShell?'public-site':''} ${route.page==='home'?'public-home-shell':''} ${route.page==='privacy'?'public-privacy-shell':''} ${(authPage||callbackPage)?'public-auth-shell':''} ${(installationPage||setupPage)?'public-onboarding-shell':''} ${route.page==='dashboard'?'workspace-dashboard-shell':''} ${route.page==='patterns'?'workspace-patterns-shell':''} ${route.page==='connect'?'workspace-connect-shell':''} ${accountShell?'account-shell':''}`} onClick={navigateAwayFromAuthResult}>
     <a className="skip-link" href="#main" onClick={event => {event.preventDefault(); document.getElementById('main')?.focus();}}>Skip to content</a>
     <header className="topbar">
       <a className="brand" href="#/home" aria-label="Recall home"><span className="brand-mark"><Icon name="book" /></span><span>recall<span className="brand-dot">.</span></span></a>
