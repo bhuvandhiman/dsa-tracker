@@ -76,7 +76,6 @@
 .installation-footer p { font-size:13px; color:var(--muted); line-height:1.7; }
 .account-loading { min-height:45vh; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:16px; padding:50px 0; }
 .account-header-link { display:inline-flex; align-items:center; min-height:44px; font-size:12px; white-space:nowrap; color:var(--accent-ink); }
-.public-local-link { display:inline-block; font-size:11px; color:var(--muted); margin-top:12px; }
 @media(max-width:900px){ .account-split { grid-template-columns:1fr; gap:40px; padding-top:35px; } .account-story { max-width:500px; } .account-story h1 { font-size:42px; } .account-story > p:not(.eyebrow) { font-size:14px; margin:15px 0; } .account-illustration { display:none; } .account-form-panel { max-width:500px; justify-self:start; } .installation-body { grid-template-columns:1fr; gap:30px; } .installation-video { max-width:650px; width:100%; } }
 @media(max-width:600px){ .account-split { display:flex; flex-direction:column; align-items:stretch; gap:25px; padding-bottom:35px; } .account-story h1 { font-size:34px; letter-spacing:-1.4px; } .account-story > p:not(.eyebrow) { font-size:13px; } .account-form-panel h2 { font-size:29px; } .account-back { margin:0 0 12px; } .account-intro { margin-bottom:20px; } .account-shell .topbar { display:flex; flex-wrap:nowrap; min-height:72px; } .account-shell .topbar-actions { gap:12px; } .setup-mode-option { padding:18px 16px; gap:12px; } .setup-mode-option i { display:none; } .installation-heading { flex-direction:column; align-items:flex-start; } .installation-heading > a { margin-top:8px; } .installation-body { margin-top:28px; } .installation-footer { flex-direction:column; align-items:flex-start; gap:8px; } .installation-video { aspect-ratio:1.2; } }
 .workspace-account-controls { margin-top:24px; }
@@ -97,8 +96,6 @@
 .connection-steps p { overflow-wrap:anywhere; }
 .connection-banner .primary-button { white-space:normal; }
 .installation-without-video { grid-template-columns:1fr; }
-.problem-empty { padding:20px 0; }
-.problem-empty p { color:var(--muted); line-height:1.7; }
 @media(max-width:900px){.account-form-panel{order:-1}.account-story{grid-row:2}.connection-banner{align-items:flex-start}.connection-steps>li{gap:12px}.connection-steps .row-actions{flex-wrap:wrap}.connection-page h1{font-size:36px}}
 .account-identity { font-weight:700; overflow-wrap:anywhere; }
 .account-delete-row { display:flex; align-items:center; justify-content:space-between; gap:24px; border-top:1px solid var(--line); margin-top:24px; padding-top:24px; }
