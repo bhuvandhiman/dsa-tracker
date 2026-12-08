@@ -36,7 +36,7 @@ export default function PatternOverview({ data }) {
       <div className="retention-heading">
         <div>
           <h2 id="retention-title">Pattern retention.</h2>
-          <p>Coverage builds your base. Dated repeats raise practice strength.</p>
+          <p>{retention.score === null ? 'Record solves with the extension to score retention; imported solves still fill coverage.' : 'Coverage builds your base. Dated repeats raise practice strength.'}</p>
         </div>
         <div className="retention-score">
           <strong>{retention.score === null ? '—' : Math.round(retention.score)}<span>{retention.score === null ? '' : '%'}</span></strong>
@@ -46,16 +46,15 @@ export default function PatternOverview({ data }) {
       <div className="retention-main-bar" role="progressbar" aria-label="Average pattern practice strength" aria-valuemin={0} aria-valuemax={100} aria-valuenow={retention.score === null ? undefined : Math.round(retention.score)} aria-valuetext={retention.score === null ? 'Not assessed: no dated pattern practice' : `${Math.round(retention.score)} percent, across ${retention.dated} dated patterns`}><span style={{ width:`${percent(retention.score)}%` }} /></div>
       <div className="retention-meta-row">
         <div className="retention-context"><span><strong>{retention.dated} / {retention.total}</strong> dated patterns</span><span><strong>{retention.undated}</strong> undated patterns</span></div>
-        <details className="retention-explanation"><summary>What does this mean?</summary><p>Equal-weight average of practice strength across dated patterns (breadth, repeat work, and recency). Undated patterns are excluded rather than treated as zero. This is an estimate, not a test score.</p></details>
+        <details className="retention-explanation"><summary>How retention works</summary><p>Equal-weight average of practice strength across dated patterns (breadth, repeat work, and recency). Undated patterns are excluded rather than treated as zero.</p></details>
       </div>
-      {retention.score === null && <p className="data-note">Record practice through the extension to track retention. Imported solves still count toward coverage.</p>}
     </section>
     <div className="pattern-dashboard-grid">
       <section className="priority-patterns" aria-labelledby="priority-title">
         <div className="section-heading">
           <div>
             <h2 id="priority-title">Next in queue.</h2>
-            <p className="data-note">{data.goal.configured ? 'Ordered by focus priority and practice strength.' : 'Choose a goal below to reveal coverage gaps.'}</p>
+            <p className="data-note">{data.goal.configured ? 'Priority by focus and practice strength.' : 'Choose a goal below to reveal coverage gaps.'}</p>
           </div>
           <a className="secondary-button" href={patternLink(null)}>All patterns</a>
         </div>
@@ -81,7 +80,6 @@ export default function PatternOverview({ data }) {
         </div>
         {data.goal.configured ? <>
           <div className="difficulty-coverage-list">{['easy','medium','hard'].map(bucket => <DifficultyBar key={bucket} goal={data.goal} bucket={bucket} />)}</div>
-          <p className="coverage-help">Hover, focus, or use arrow keys on segments to inspect subpattern credit fill.</p>
         </> : <p className="data-note">Choose a goal below to see Easy, Medium, and Hard coverage across your patterns.</p>}
       </section>
     </div>

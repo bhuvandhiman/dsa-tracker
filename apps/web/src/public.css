@@ -3564,6 +3564,10 @@
 /* --------------------------------------------------------------------------
    Revamped Workspace Dashboard (#/dashboard, scoped to .workspace-dashboard-shell)
    -------------------------------------------------------------------------- */
+.workspace.workspace-dashboard-shell {
+  --lp-pad: max(clamp(20px, 2.5vw, 44px), calc((100vw - 1680px) / 2));
+}
+
 .workspace.workspace-dashboard-shell .topbar .navigation {
   gap: 8px;
   order: 0;
@@ -3647,40 +3651,40 @@
 
 .workspace.workspace-dashboard-shell .dashboard-overview {
   margin-top: 0;
-  padding: clamp(24px, 3.2vw, 38px) var(--lp-pad) clamp(40px, 5vw, 60px);
+  padding: clamp(18px, 2.4vw, 28px) var(--lp-pad) clamp(32px, 4vw, 48px);
 }
 
 .workspace.workspace-dashboard-shell .live-heading {
-  margin-bottom: 24px;
+  margin-bottom: 18px;
   align-items: flex-end;
-  gap: 18px;
+  gap: 16px;
 }
 
 .workspace.workspace-dashboard-shell .live-heading h1 {
   margin: 0;
   font-family: var(--lp-font-display);
   font-weight: 700;
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: clamp(24px, 2.7vw, 34px);
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--lp-hero-ink);
-  text-shadow: 3px 3px 0 var(--lp-yellow);
+  text-shadow: none;
 }
 
 :root[data-theme='dark'] .workspace.workspace-dashboard-shell .live-heading h1 {
   color: #ffffff;
-  text-shadow: 3px 3px 0 var(--lp-magenta);
+  text-shadow: none;
 }
 
 .workspace.workspace-dashboard-shell .live-heading .page-description {
-  margin: 8px 0 0;
-  font-size: 15px;
-  line-height: 1.5;
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--lp-hero-muted);
 }
 
 .workspace.workspace-dashboard-shell .update-status {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   font-family: var(--lp-font-mono);
   font-size: 12px;
   font-weight: 600;
@@ -3688,18 +3692,18 @@
 }
 
 .workspace.workspace-dashboard-shell .dashboard-message {
-  margin: 0 0 22px;
+  margin: 0 0 20px;
   padding: 20px 24px;
   background: var(--lp-surface);
   color: var(--lp-ink-strong);
-  border: 2px solid var(--lp-console-border);
+  border: 2px solid var(--lp-border);
   border-radius: 0;
-  box-shadow: var(--lp-console-shadow);
+  box-shadow: none;
 }
 
 .workspace.workspace-dashboard-shell .dashboard-message.error-message {
   border-color: var(--lp-tier2-border);
-  box-shadow: 6px 6px 0 var(--lp-magenta);
+  box-shadow: none;
 }
 
 .workspace.workspace-dashboard-shell .dashboard-message h3 {
@@ -3717,37 +3721,36 @@
 }
 
 .workspace.workspace-dashboard-shell .data-note {
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--lp-ink-muted);
 }
 
-/* First-Run Connect Banner & Up Next Action Card */
+/* First-Run Connect Banner & Up Next Action Card — Clean Quiet Containers */
 .workspace.workspace-dashboard-shell .dash-connect-banner,
 .workspace.workspace-dashboard-shell .next-practice {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 20px;
-  margin: 0 0 24px;
-  padding: 20px 24px;
+  gap: 16px 24px;
+  margin: 0 0 20px;
+  padding: 16px 22px;
   background: var(--lp-surface);
   color: var(--lp-ink-strong);
-  border: 2px solid var(--lp-console-border);
-  border-left: 6px solid var(--lp-yellow);
+  border: 2px solid var(--lp-border);
   border-radius: 0;
-  box-shadow: 6px 6px 0 var(--lp-lime);
+  box-shadow: none;
 }
 
 .dash-upnext-tag {
   display: inline-block;
-  margin-bottom: 8px;
-  padding: 3px 9px;
-  background: var(--lp-upnext-bg);
-  color: var(--lp-upnext-ink);
-  border: 1px solid var(--lp-upnext-border);
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  background: var(--lp-surface-inset);
+  color: var(--lp-ink-strong);
+  border: 1px solid var(--lp-border);
   font-family: var(--lp-font-mono);
   font-size: 11px;
   font-weight: 700;
@@ -3757,28 +3760,28 @@
 .workspace.workspace-dashboard-shell .next-practice h2 {
   margin: 0;
   font-family: var(--lp-font-display);
-  font-size: clamp(18px, 2vw, 22px);
+  font-size: clamp(17px, 1.9vw, 21px);
   line-height: 1.2;
   color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-dashboard-shell .dash-connect-banner p,
 .workspace.workspace-dashboard-shell .next-practice p {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--lp-ink-body);
 }
 
-/* Hero Pattern Retention Card */
+/* Hero Pattern Retention Card — Broad Data Gauge Centerpiece */
 .workspace.workspace-dashboard-shell .retention-tracker {
-  margin: 0 0 24px;
-  padding: clamp(20px, 2.8vw, 28px);
+  margin: 0 0 20px;
+  padding: clamp(20px, 2.5vw, 26px);
   background: var(--lp-surface);
   color: var(--lp-ink-strong);
-  border: 2px solid var(--lp-console-border);
+  border: 2px solid var(--lp-border);
   border-radius: 0;
-  box-shadow: var(--lp-console-shadow);
+  box-shadow: none;
 }
 
 .workspace.workspace-dashboard-shell .retention-heading {
@@ -3788,22 +3791,22 @@
 .workspace.workspace-dashboard-shell .retention-heading h2 {
   margin: 0;
   font-family: var(--lp-font-display);
-  font-size: clamp(20px, 2.3vw, 26px);
+  font-size: clamp(19px, 2.1vw, 24px);
   line-height: 1.15;
   color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-dashboard-shell .retention-heading p {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--lp-ink-body);
 }
 
 .workspace.workspace-dashboard-shell .retention-score > strong {
   font-family: var(--lp-font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(38px, 4.4vw, 54px);
+  font-size: clamp(42px, 4.6vw, 58px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -3811,7 +3814,7 @@
 }
 
 .workspace.workspace-dashboard-shell .retention-score strong span {
-  font-size: 24px;
+  font-size: 26px;
   color: var(--lp-tier1-ink);
 }
 
@@ -3823,11 +3826,18 @@
 }
 
 .workspace.workspace-dashboard-shell .retention-main-bar {
-  height: 24px;
-  margin: 18px 0 14px;
+  height: 56px;
+  margin: 18px 0 16px;
   border-radius: 0;
   border: 2px solid var(--lp-console-border);
-  background: var(--lp-track-bg);
+  background-color: var(--lp-track-bg);
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0%,
+    transparent calc(25% - 1px),
+    rgba(148, 163, 184, 0.25) calc(25% - 1px),
+    rgba(148, 163, 184, 0.25) 25%
+  );
 }
 
 .workspace.workspace-dashboard-shell .retention-main-bar > span {
@@ -3852,7 +3862,7 @@
 }
 
 .workspace.workspace-dashboard-shell .retention-context > span {
-  padding: 5px 10px;
+  padding: 6px 12px;
   background: var(--lp-surface-sub);
   border: 1px solid var(--lp-border);
 }
@@ -3860,7 +3870,7 @@
 .workspace.workspace-dashboard-shell .retention-context strong {
   font-family: var(--lp-font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--lp-ink-strong);
 }
 
@@ -3870,9 +3880,14 @@
 }
 
 .workspace.workspace-dashboard-shell .retention-explanation summary {
-  color: var(--lp-link-accent);
+  color: var(--lp-ink-muted);
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.workspace.workspace-dashboard-shell .retention-explanation summary:hover {
+  color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-dashboard-shell .retention-explanation p {
@@ -3885,13 +3900,13 @@
   line-height: 1.55;
 }
 
-/* 2-Column Main Grid: Priority Queue + Coverage by Difficulty */
+/* 2-Column Main Grid: Priority Queue + Coverage by Difficulty — Quiet Card Frames */
 .workspace.workspace-dashboard-shell .pattern-dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   gap: 24px;
-  margin-bottom: 24px;
-  align-items: start;
+  margin-bottom: 20px;
+  align-items: stretch;
 }
 
 .workspace.workspace-dashboard-shell .priority-patterns,
@@ -3899,12 +3914,8 @@
   padding: clamp(20px, 2.4vw, 26px);
   background: var(--lp-surface);
   color: var(--lp-ink-strong);
-  border: 2px solid var(--lp-console-border);
-  box-shadow: 6px 6px 0 var(--lp-lime);
-}
-
-.workspace.workspace-dashboard-shell .pattern-coverage {
-  box-shadow: var(--lp-console-shadow);
+  border: 2px solid var(--lp-border);
+  box-shadow: none;
 }
 
 .workspace.workspace-dashboard-shell .pattern-dashboard-grid .section-heading {
@@ -3916,7 +3927,7 @@
 .workspace.workspace-dashboard-shell .pattern-dashboard-grid h2 {
   margin: 0;
   font-family: var(--lp-font-display);
-  font-size: clamp(18px, 2vw, 22px);
+  font-size: clamp(18px, 1.9vw, 22px);
   letter-spacing: -0.02em;
   color: var(--lp-ink-strong);
 }
@@ -3948,7 +3959,7 @@
   background: var(--lp-yellow);
 }
 
-/* Priority Queue Rows (Color-graded 01 Yellow, 02 Pink, 03 Lime) */
+/* Priority Queue Rows — Quiet Card Frame, Broad 34px Data Bars */
 .workspace.workspace-dashboard-shell .priority-pattern-list {
   display: grid;
   gap: 12px;
@@ -3957,44 +3968,29 @@
 
 .workspace.workspace-dashboard-shell .priority-pattern {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
+  padding: 16px;
   border-radius: 0;
   border: 1px solid var(--lp-border);
-  border-left: 4px solid var(--lp-tier1-border);
   background: var(--lp-surface-sub);
-  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
-}
-
-.workspace.workspace-dashboard-shell .priority-pattern-0 {
-  border-left-color: var(--lp-tier1-border);
-  background: var(--lp-upnext-card-bg);
-}
-
-.workspace.workspace-dashboard-shell .priority-pattern-1 {
-  border-left-color: var(--lp-tier2-border);
-}
-
-.workspace.workspace-dashboard-shell .priority-pattern-2 {
-  border-left-color: var(--lp-tier3-border);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
 }
 
 .workspace.workspace-dashboard-shell .priority-pattern:hover {
   background: var(--lp-surface-hover);
-  border-color: var(--lp-console-border);
-  transform: translate(-1px, -1px);
+  border-color: var(--lp-ink-muted);
 }
 
 .workspace.workspace-dashboard-shell .priority-number {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border-radius: 0;
-  border: 2px solid #0f172a;
+  border: 1px solid #0f172a;
   background: var(--lp-yellow);
   color: #0f172a;
   font-family: var(--lp-font-mono);
@@ -4025,7 +4021,7 @@
 }
 
 .priority-open {
-  padding: 5px 10px;
+  padding: 6px 11px;
   border: 1px solid var(--lp-border);
   background: var(--lp-surface);
   color: var(--lp-ink-strong);
@@ -4040,7 +4036,7 @@
   border-color: #0f172a;
 }
 
-/* Focus Badges & Strength Bars inside Dashboard */
+/* Focus Badges & Broad 34px Strength Bars inside Dashboard */
 .workspace.workspace-dashboard-shell .focus-emphasis {
   border-radius: 0;
   font-family: var(--lp-font-mono);
@@ -4068,7 +4064,7 @@
 }
 
 .workspace.workspace-dashboard-shell .strength-bar-heading {
-  margin: 6px 0 5px;
+  margin: 8px 0 6px;
   font-size: 12px;
   color: var(--lp-ink-body);
 }
@@ -4076,21 +4072,30 @@
 .workspace.workspace-dashboard-shell .strength-bar-heading > span {
   font-family: var(--lp-font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 15px;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-dashboard-shell .strength-bar-heading > .strength-bar-unknown {
   font-family: var(--lp-font-sans);
   font-size: 12px;
+  font-weight: 600;
   color: var(--lp-ink-muted);
 }
 
 .workspace.workspace-dashboard-shell .split-priority-track {
-  height: 16px;
+  height: 34px;
   border-radius: 0;
-  border: 1px solid var(--lp-border);
-  background: var(--lp-track-bg);
+  border: 2px solid var(--lp-border);
+  background-color: var(--lp-track-bg);
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0%,
+    transparent calc(25% - 1px),
+    rgba(148, 163, 184, 0.18) calc(25% - 1px),
+    rgba(148, 163, 184, 0.18) 25%
+  );
 }
 
 .workspace.workspace-dashboard-shell .split-priority-experience {
@@ -4107,10 +4112,10 @@
   color: var(--lp-ink-muted);
 }
 
-/* Difficulty Segmented Coverage Bars */
+/* Difficulty Segmented Coverage Bars — Broad 48px Centerpiece Segments */
 .workspace.workspace-dashboard-shell .difficulty-coverage-list {
   display: grid;
-  gap: 18px;
+  gap: 20px;
   margin-top: 12px;
 }
 
@@ -4123,40 +4128,43 @@
 :root[data-theme='dark'] .workspace.workspace-dashboard-shell .difficulty-coverage-hard { --difficulty-color: var(--lp-magenta); }
 
 .workspace.workspace-dashboard-shell .difficulty-coverage-label {
-  margin-bottom: 6px;
-  font-size: 14px;
+  margin-bottom: 8px;
+  font-size: 15px;
   color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-dashboard-shell .difficulty-coverage-label > span {
   font-family: var(--lp-font-mono);
   font-variant-numeric: tabular-nums;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .workspace.workspace-dashboard-shell .difficulty-coverage-label > strong::before {
   border-radius: 0;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 
 .workspace.workspace-dashboard-shell .pattern-segments {
   border-radius: 0;
-  height: 30px;
-  min-height: 30px;
+  height: 48px;
+  min-height: 48px;
+  gap: 3px;
 }
 
 .workspace.workspace-dashboard-shell .pattern-segment {
   border-radius: 0;
-  height: 30px;
+  height: 48px;
   background: var(--lp-track-bg);
   border: 1px solid var(--lp-border);
 }
 
 .workspace.workspace-dashboard-shell .pattern-segment:hover,
 .workspace.workspace-dashboard-shell .pattern-segment:focus-visible {
-  outline: 2px solid var(--lp-console-border);
-  outline-offset: 2px;
+  border-color: var(--lp-ink-strong);
+  outline: 2px solid var(--lp-yellow);
+  outline-offset: 1px;
 }
 
 .workspace.workspace-dashboard-shell .coverage-tooltip {
@@ -4164,7 +4172,7 @@
   background: #0f172a;
   color: #ffffff;
   border: 2px solid var(--lp-yellow);
-  box-shadow: 4px 4px 0 var(--lp-magenta);
+  box-shadow: none;
 }
 
 .workspace.workspace-dashboard-shell .coverage-breakdown {
@@ -4174,8 +4182,12 @@
 }
 
 .workspace.workspace-dashboard-shell .coverage-breakdown summary {
-  color: var(--lp-link-accent);
+  color: var(--lp-ink-muted);
   font-weight: 600;
+}
+
+.workspace.workspace-dashboard-shell .coverage-breakdown summary:hover {
+  color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-dashboard-shell .coverage-breakdown li {
@@ -4188,7 +4200,7 @@
 }
 
 .workspace.workspace-dashboard-shell .coverage-help {
-  margin: 16px 0 0;
+  margin: 14px 0 0;
   font-size: 13px;
   color: var(--lp-ink-muted);
 }
@@ -4199,7 +4211,7 @@
   padding: 10px 22px;
   background: var(--lp-surface);
   color: var(--lp-ink-strong);
-  border: 2px solid var(--lp-console-border);
+  border: 2px solid var(--lp-border);
   border-radius: 0;
 }
 
@@ -4213,7 +4225,7 @@
   font-family: var(--lp-font-mono);
   font-size: 20px;
   font-weight: 700;
-  color: var(--lp-link-accent);
+  color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-dashboard-shell .goal-settings form {
