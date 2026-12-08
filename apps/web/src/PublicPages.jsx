@@ -10,9 +10,9 @@ import './public.css';
 
 // Illustrative product data stays separate from the user's API and workspace.
 const rawExamples=[
-  {slug:'dynamic-programming',name:'Dynamic programming',strength:48,experienceScore:32,distinctSolved:22,reason:'Build balanced coverage',deepReason:'Complete Hard subpattern goals',tier:'high',deepTier:'high',practiceBlock:{required:4,earned:2,distinct:2,minimumDistinct:4}},
+  {slug:'dynamic-programming',name:'Dynamic Programming',strength:48,experienceScore:32,distinctSolved:22,reason:'Build balanced coverage',deepReason:'Complete Hard subpattern goals',tier:'high',deepTier:'high',practiceBlock:{required:4,earned:2,distinct:2,minimumDistinct:4}},
   {slug:'graphs',name:'Graphs',strength:64,experienceScore:43,distinctSolved:28,reason:'Refresh recent practice',deepReason:'Steady depth review across traversals',tier:'high',deepTier:'medium'},
-  {slug:'arrays-hashing',name:'Arrays & hashing',strength:81,experienceScore:55,distinctSolved:41,reason:'Keep your foundation strong',deepReason:'Round out Hard coverage before moving on',tier:'medium',deepTier:'medium'},
+  {slug:'arrays-hashing',name:'Arrays & Hashing',strength:81,experienceScore:55,distinctSolved:41,reason:'Keep your foundation strong',deepReason:'Round out Hard coverage before moving on',tier:'medium',deepTier:'medium'},
 ];
 function buildQueueExamples(mode){
   const ordered=mode==='deep'?[rawExamples[0],rawExamples[2],rawExamples[1]]:rawExamples;

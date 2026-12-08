@@ -2,24 +2,24 @@ import { mapTopics } from './platforms/leetcode-topics.js';
 // Dashboard placement is separate from topic tags and the approaches used in attempts.
 // One primary placement per problem keeps imported collections useful to browse.
 export const categories = [
-  ['arrays-hashing', 'Arrays & hashing', [['hashing', 'Hash maps & sets'], ['prefix-sum', 'Prefix sums']]],
-  ['two-pointers', 'Two pointers', []],
-  ['sliding-window', 'Sliding window', []],
-  ['stack', 'Stack', [['monotonic-stack', 'Monotonic stack']]],
-  ['binary-search', 'Binary search', []],
-  ['linked-list', 'Linked list', []],
-  ['trees', 'Trees', [['tree-dfs', 'DFS'], ['tree-bfs', 'Level order / BFS'], ['bst', 'Binary search trees'], ['segment-tree', 'Segment trees'], ['fenwick-tree', 'Fenwick trees']]],
+  ['arrays-hashing', 'Arrays & Hashing', [['hashing', 'Hash Maps & Sets'], ['prefix-sum', 'Prefix Sums']]],
+  ['two-pointers', 'Two Pointers', []],
+  ['sliding-window', 'Sliding Window', []],
+  ['stack', 'Stack', [['monotonic-stack', 'Monotonic Stack']]],
+  ['binary-search', 'Binary Search', []],
+  ['linked-list', 'Linked List', []],
+  ['trees', 'Trees', [['tree-dfs', 'DFS'], ['tree-bfs', 'Level Order / BFS'], ['bst', 'Binary Search Trees'], ['segment-tree', 'Segment Trees'], ['fenwick-tree', 'Fenwick Trees']]],
   ['trie', 'Tries', []],
-  ['heap', 'Heap / priority queue', []],
+  ['heap', 'Heap / Priority Queue', []],
   ['backtracking', 'Backtracking', []],
-  ['graphs', 'Graphs', [['graph-bfs', 'BFS'], ['graph-dfs', 'DFS'], ['union-find', 'Union find'], ['topological-sort', 'Topological sort'], ['shortest-path', 'Shortest paths'], ['mst', 'Minimum spanning trees']]],
-  ['dynamic-programming', 'Dynamic programming', [['dp-1d', '1D DP'], ['dp-2d', '2D / grid DP'], ['knapsack-01', '0/1 knapsack'], ['knapsack-unbounded', 'Unbounded knapsack'], ['sequence-dp', 'Subsequence / string DP'], ['interval-dp', 'Interval DP'], ['state-machine-dp', 'State machine DP'], ['multidimensional-dp', 'Multidimensional DP']]],
+  ['graphs', 'Graphs', [['graph-bfs', 'BFS'], ['graph-dfs', 'DFS'], ['union-find', 'Union Find'], ['topological-sort', 'Topological Sort'], ['shortest-path', 'Shortest Paths'], ['mst', 'Minimum Spanning Trees']]],
+  ['dynamic-programming', 'Dynamic Programming', [['dp-1d', '1D DP'], ['dp-2d', '2D / Grid DP'], ['knapsack-01', '0/1 Knapsack'], ['knapsack-unbounded', 'Unbounded Knapsack'], ['sequence-dp', 'Subsequence / String DP'], ['interval-dp', 'Interval DP'], ['state-machine-dp', 'State Machine DP'], ['multidimensional-dp', 'Multidimensional DP']]],
   ['greedy', 'Greedy', []],
   ['intervals', 'Intervals', []],
-  ['math', 'Math & geometry', []],
-  ['bit-manipulation', 'Bit manipulation', []],
+  ['math', 'Math & Geometry', []],
+  ['bit-manipulation', 'Bit Manipulation', []],
 ].map(([slug, name, children]) => ({slug, name, children: children.map(([slug, name]) => ({slug, name}))}));
-const other = {slug:'other', name:'Other / needs classification', children:[]};
+const other = {slug:'other', name:'Other / Needs Classification', children:[]};
 export const navigationCategories = [...categories, other];
 
 // Reviewed identity refinements fill vocabulary gaps after clear technique tags.
@@ -178,7 +178,7 @@ export function selectedTopicUnit(problem,topics,selectedTopics) {
 }
 
 export function unitsFor(category) {
-  return category.children.length ? [...category.children,{slug:category.slug+'-general',name:'General / unspecified'}] : [{slug:category.slug,name:category.name}];
+  return category.children.length ? [...category.children,{slug:category.slug+'-general',name:'General / Unspecified'}] : [{slug:category.slug,name:category.name}];
 }
 export const retentionUnits = navigationCategories.flatMap(category=>unitsFor(category).map(unit=>({...unit,category:category.slug,categoryName:category.name})));
 export function unitForPlacement(placement) {

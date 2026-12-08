@@ -4,11 +4,11 @@ import {formatPracticeDate} from './date-format.js';
 export function FocusBadge({item}) {
   const emphasis=item.emphasis;
   if(!emphasis)return null;
-  return <span className={`focus-emphasis focus-emphasis-${emphasis.tier}`} aria-label={`${emphasis.label} for ${emphasis.profileName}`}>{emphasis.tier==='high'?'High':emphasis.tier==='medium'?'Medium':'Lower'} focus</span>;
+  return <span className={`focus-emphasis focus-emphasis-${emphasis.tier}`} aria-label={`${emphasis.label} for ${emphasis.profileName}`}>{emphasis.tier==='high'?'High':emphasis.tier==='medium'?'Medium':'Lower'} Focus</span>;
 }
 
 export function FocusLegend({goal}) {
-  return <div className="focus-legend" aria-label="Practice strength contributions">{goal.configured&&<strong>{goal.profileName}</strong>}<span className="priority-key priority-key-experience">Experience</span><span className="priority-key priority-key-recent">Recent practice</span></div>;
+  return <div className="focus-legend" aria-label="Practice strength contributions">{goal.configured&&<strong>{goal.profileName}</strong>}<span className="priority-key priority-key-experience">Experience</span><span className="priority-key priority-key-recent">Recent Practice</span></div>;
 }
 
 export function StrengthBar({item,name,showLegend=true}) {
@@ -19,8 +19,8 @@ export function StrengthBar({item,name,showLegend=true}) {
   const practiceName=item.children?.find(unit=>unit.slug===practice?.unit)?.name||item.name||name;
   const review=practiceReviewProgress(practice);
   return <div className="strength-bar">
-    <div className="strength-bar-heading"><strong>Practice strength</strong><span className={!assessed?'strength-bar-unknown':undefined}>{assessed?`${Math.round(score)}%`:unknownLabel}</span></div>
-    {showLegend&&<div className="split-priority-labels"><span className="priority-key priority-key-experience">Experience</span><span className="priority-key priority-key-recent">Recent practice{!assessed?' · unassessed':''}</span></div>}
+    <div className="strength-bar-heading"><strong>Practice Strength</strong><span className={!assessed?'strength-bar-unknown':undefined}>{assessed?`${Math.round(score)}%`:unknownLabel}</span></div>
+    {showLegend&&<div className="split-priority-labels"><span className="priority-key priority-key-experience">Experience</span><span className="priority-key priority-key-recent">Recent Practice{!assessed?' · unassessed':''}</span></div>}
     <div className="split-priority-track" role="img" aria-label={`${name}: ${assessed?`${Math.round(score)}% estimated practice strength`:'experience only; retention unassessed because practice dates are unknown'}. Experience contributes ${experienceWidth.toFixed(1)} percentage points${assessed?`, recent practice contributes ${recentWidth.toFixed(1)} percentage points`:''}. This is not a tested recall percentage.`}><span className="split-priority-experience" style={{width:`${experienceWidth}%`}} /><span className="split-priority-recent" style={{width:`${recentWidth}%`}} /></div>
     {review&&<p className="practice-review" title="Independent work earns 1 credit, hints 0.5, reading a solution 0.2. A review requires enough credits from at least four different problems in one subpattern.">{review}{item.children?.length>1&&practice?.earned>0?` · ${practiceName}`:''}</p>}
   </div>;
@@ -42,7 +42,7 @@ export function RetentionMetric({ item, name, prominent = false }) {
 
 export function DifficultyMetrics({ goal, name, goalConfigured }) {
   if (!goal) return <p className="data-note">{goalConfigured ? 'Outside the coverage goal' : 'Choose a coverage goal on the dashboard.'}</p>;
-  return <div className="row-difficulty-metrics"><strong className="goal-coverage-label">Goal coverage</strong>{['easy','medium','hard'].map(bucket => {
+  return <div className="row-difficulty-metrics"><strong className="goal-coverage-label">Goal Coverage</strong>{['easy','medium','hard'].map(bucket => {
     const {target,credited,actual,fill}=difficultyProgress(goal,bucket);
     const label = bucket[0].toUpperCase()+bucket.slice(1);
     return <div className={`row-difficulty row-difficulty-${bucket}`} key={bucket} title={`${name} · ${label}: ${actual} solved / ${target} target; ${credited} goal credits`}><div><strong>{label}</strong><span>{actual}/{target}</span></div><div className="row-difficulty-track" role="img" aria-label={`${name}: ${actual} ${bucket} problems solved, target ${target}; ${credited} goal credits, ${Math.round(fill)}% goal coverage`}><span style={{width:`${fill}%`}} /></div></div>;

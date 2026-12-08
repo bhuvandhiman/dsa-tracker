@@ -4062,9 +4062,10 @@
 .workspace:is(.workspace-dashboard-shell, .workspace-patterns-shell) .focus-emphasis {
   border-radius: 0;
   font-family: var(--lp-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 2px 7px;
+  line-height: 1.3;
 }
 
 .workspace:is(.workspace-dashboard-shell, .workspace-patterns-shell) .focus-emphasis-high {
@@ -4438,10 +4439,10 @@
   white-space: nowrap;
 }
 
-/* Catalog Pattern Rows & Subpattern Disclosure Cards — Symmetrical Broad Data Columns */
+/* Catalog Pattern Rows & Subpattern Disclosure Cards — Compact Height & Tall Bar Focus */
 .workspace.workspace-patterns-shell .pattern-list,
 .workspace.workspace-patterns-shell .subpattern-list {
-  gap: 12px;
+  gap: 10px;
 }
 
 .workspace.workspace-patterns-shell .pattern-row,
@@ -4453,9 +4454,10 @@
 }
 
 .workspace.workspace-patterns-shell .pattern-row {
-  padding: 18px 22px;
-  grid-template-columns: minmax(250px, 0.5fr) minmax(0, 1.5fr) 44px;
-  gap: 24px;
+  padding: 12px 20px;
+  grid-template-columns: minmax(250px, 0.55fr) minmax(0, 1.45fr) 40px;
+  gap: 20px;
+  align-items: center;
 }
 
 .workspace.workspace-patterns-shell .pattern-row:hover {
@@ -4503,52 +4505,80 @@
 .workspace.workspace-patterns-shell .subpattern-row-heading p {
   font-size: 13px;
   color: var(--lp-ink-muted);
-  margin-top: 5px;
+  margin-top: 3px;
 }
 
 .workspace.workspace-patterns-shell .pattern-row-heading .recommendation-reason,
 .workspace.workspace-patterns-shell .subpattern-row-heading .recommendation-reason {
   color: var(--lp-ink-body);
   font-weight: 600;
+  margin-top: 3px;
 }
 
 .workspace.workspace-patterns-shell .pattern-metrics {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.workspace.workspace-patterns-shell .pattern-row .strength-bar-heading,
+.workspace.workspace-patterns-shell .subpattern-row .strength-bar-heading {
+  margin: 0 0 6px;
 }
 
 .workspace.workspace-patterns-shell .pattern-row .split-priority-track,
 .workspace.workspace-patterns-shell .subpattern-row .split-priority-track {
-  height: 46px;
+  height: 58px;
+}
+
+.workspace.workspace-patterns-shell .pattern-row .practice-review,
+.workspace.workspace-patterns-shell .subpattern-row .practice-review {
+  margin-top: 5px;
 }
 
 .workspace.workspace-patterns-shell .row-difficulty-metrics {
-  gap: 10px;
+  gap: 6px;
+  align-content: center;
 }
 
 .workspace.workspace-patterns-shell .goal-coverage-label {
   font-size: 12px;
-  color: var(--lp-ink-body);
+  color: var(--lp-ink-strong);
+  margin-bottom: 1px;
+}
+
+.workspace.workspace-patterns-shell .row-difficulty {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
 }
 
 .workspace.workspace-patterns-shell .row-difficulty > div:first-child {
-  font-size: 12px;
-  color: var(--lp-ink-strong);
-  margin-bottom: 4px;
+  display: contents;
+  margin: 0;
 }
 
 .workspace.workspace-patterns-shell .row-difficulty > div:first-child strong {
+  grid-column: 1;
+  font-size: 12px;
   font-weight: 600;
+  color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-patterns-shell .row-difficulty > div:first-child span {
+  grid-column: 3;
+  text-align: right;
   font-family: var(--lp-font-mono);
   font-variant-numeric: tabular-nums;
+  font-size: 12px;
   font-weight: 700;
+  color: var(--lp-ink-strong);
 }
 
 .workspace.workspace-patterns-shell .row-difficulty-track {
-  height: 16px;
+  grid-column: 2;
+  height: 15px;
   border-radius: 0;
   border: 1px solid var(--lp-border);
   background: var(--lp-track-bg);
@@ -4684,9 +4714,10 @@
 }
 
 .workspace.workspace-patterns-shell .subpattern-header {
-  padding: 18px 22px;
-  grid-template-columns: minmax(250px, 0.5fr) minmax(0, 1.5fr) 44px;
-  gap: 24px;
+  padding: 12px 20px;
+  grid-template-columns: minmax(250px, 0.55fr) minmax(0, 1.45fr) 40px;
+  gap: 20px;
+  align-items: center;
   border-radius: 0;
 }
 
@@ -4908,12 +4939,27 @@
 
   .workspace.workspace-patterns-shell .pattern-row,
   .workspace.workspace-patterns-shell .subpattern-header {
-    padding: 16px;
+    padding: 14px 16px;
   }
 
   .workspace.workspace-patterns-shell .pattern-metrics {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .workspace.workspace-patterns-shell .row-difficulty {
+    display: block;
+  }
+
+  .workspace.workspace-patterns-shell .row-difficulty > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .workspace.workspace-patterns-shell .row-difficulty > div:first-child span {
+    text-align: left;
   }
 
   .workspace.workspace-patterns-shell .subpattern-row > .inline-problems {
