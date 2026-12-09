@@ -54,7 +54,7 @@ function Pagination({offset,count,more,onChange,disabled}) {
 }
 
 function RemovedRecording({attempt,onRestore,busy,disabled,error}) {
-  return <article className="record-row"><div className="record-heading"><div><h3>{attempt.problem?.title || 'Practice recording'}</h3><p>{formatPracticeDate(attempt.attemptedAt)} IST · {({independent:'Independent',hint:'Used a hint',solution:'Used a solution',unknown:'Assistance unknown'})[attempt.assistance]}</p></div><button disabled={disabled} className="secondary-button" onClick={()=>onRestore(attempt)}>{busy ? 'Restoring…' : 'Restore recording'}</button></div>{attempt.notes && <p className="record-notes">{attempt.notes}</p>}{error && <p role="alert">{error}</p>}</article>;
+  return <article className="record-row"><div className="record-heading"><div><h3>{attempt.problem?.title || 'Practice recording'}</h3><p>{formatPracticeDate(attempt.attemptedAt)} IST · {({independent:'Independent',hint:'Used a hint',solution:'Used a solution',unknown:'Assistance unknown'})[attempt.assistance]}</p></div><button disabled={disabled} className="secondary-button" onClick={()=>onRestore(attempt)}>{busy ? 'Restoring…' : 'Restore recording'}</button></div>{attempt.notes && <p className="record-notes">{attempt.notes}</p>}{error && <p className="record-error" role="alert">{error}</p>}</article>;
 }
 
 function Settings() {

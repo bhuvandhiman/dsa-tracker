@@ -31,6 +31,9 @@ const queueProfile = document.querySelector('#queue-profile');
 const queueList = document.querySelector('#queue-list');
 const diagSummary = document.querySelector('#diag-summary');
 
+const POPUP_CACHE_KEY = 'recall-sidepanel-cache';
+const CATALOG_CACHE_KEY = 'recall-catalog-units';
+
 let checking = false;
 let opening = false;
 let currentProblem = null;
@@ -38,6 +41,18 @@ let recallReady = false;
 let latestRetention = null;
 let activeTab = 'focus';
 let tabRefreshTimer = null;
+let activeScope = null;
+let cachedSnapshot = null;
+
+async function readLocalCache(key) {
+  try {
+    return (await chrome.storage?.local?.get?.(key))?.[key] || null;
+  } catch { return null; }
+}
+
+async function writeLocalCache(key, value) {
+  try { await chrome.storage?.local?.set?.({ [key]: value }); } catch { /* Non-fatal cache write. */ }
+}
 
 function formatSlug(slug) {
   return String(slug || '').split('-').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -264,6 +279,57 @@ async function readProblem() {
   };
 }
 
+async function syncTrackerPanels(problemItem, scopeValue) {
+  const slug = problemItem?.problemId;
+  const [retData, ctxData, libData] = await Promise.all([
+    (queueList || trackerSummary) ? api('/retention').catch(() => null) : Promise.resolve(null),
+    problemItem && problemPattern
+      ? api('/practice-context', {
+          method: 'POST',
+          body: { url: problemItem.url, title: problemItem.title || slug, topics: problemItem.topics || [] },
+        }).catch(() => null)
+      : Promise.resolve(null),
+    problemItem && problemHistory && /^[a-z0-9-]+$/.test(slug || '')
+      ? api(`/pattern-problems?q=${encodeURIComponent(slug)}&limit=5`).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  if (ctxData?.units?.length) {
+    void writeLocalCache(CATALOG_CACHE_KEY, { units: ctxData.units, savedAt: Date.now() });
+  }
+  const retention = retData || latestRetention;
+  if (retention) {
+    latestRetention = retention;
+    renderTrackerOverview(retention);
+    renderQueue(retention, true);
+    renderAllPatterns(retention);
+  }
+  if (problemItem && (ctxData || libData)) {
+    const unit = ctxData?.units?.find(item => item.slug === ctxData.practiceUnit);
+    let matchInfo = null;
+    if (unit && unit.slug !== 'other') {
+      const cat = retention?.categories?.find(item => item.slug === unit.category);
+      const pct = Number.isFinite(cat?.summary?.displayStrength) ? ` · ${Math.round(cat.summary.displayStrength)}%` : '';
+      matchInfo = `${unit.categoryName} · ${unit.name}${pct}`;
+    }
+    const match = libData?.problems?.find(row => row.externalId === slug);
+    let historyStatus = null;
+    if (match?.practiced) historyStatus = { kind: 'practiced', label: relativePracticeAge(match.lastPracticedAt) || 'Practiced' };
+    else if (match?.historical) historyStatus = { kind: 'imported', label: 'Imported solve' };
+    else if (libData?.problems) historyStatus = { kind: 'new', label: 'New to Recall' };
+    renderQuestionDetails(problemItem, { matchInfo, historyStatus });
+
+    const nextProblems = { ...(cachedSnapshot?.problems || {}) };
+    nextProblems[slug] = { matchInfo, historyStatus, savedAt: Date.now() };
+    const keys = Object.keys(nextProblems);
+    if (keys.length > 20) delete nextProblems[keys[0]];
+    cachedSnapshot = { scope: scopeValue, retention, problems: nextProblems, savedAt: Date.now() };
+    void writeLocalCache(POPUP_CACHE_KEY, cachedSnapshot);
+  } else if (retention) {
+    cachedSnapshot = { ...(cachedSnapshot || {}), scope: scopeValue, retention, savedAt: Date.now() };
+    void writeLocalCache(POPUP_CACHE_KEY, cachedSnapshot);
+  }
+}
+
 async function checkExtension() {
   if (checking || opening) return;
   checking = true;
@@ -278,6 +344,17 @@ async function checkExtension() {
   if (openLeetcode) openLeetcode.hidden = true;
   if (diagSummary) diagSummary.textContent = 'Checking status…';
 
+  // Render cached tracker snapshot immediately so reopening the Side Panel never blinks empty.
+  if (!cachedSnapshot && (queueList || trackerSummary)) {
+    cachedSnapshot = await readLocalCache(POPUP_CACHE_KEY);
+    if (cachedSnapshot?.retention) {
+      latestRetention = cachedSnapshot.retention;
+      renderTrackerOverview(cachedSnapshot.retention);
+      renderQueue(cachedSnapshot.retention, true);
+      renderAllPatterns(cachedSnapshot.retention);
+    }
+  }
+
   const apiStatus = document.querySelector('#api');
   const accountStatus = document.querySelector('#account');
   if (accountStatus) {
@@ -285,14 +362,20 @@ async function checkExtension() {
     chrome.tabs.query({ url: 'https://leetcode.com/*' }).then(async tabs => {
       const tab = tabs.find(item => item.active) || tabs[0]; if (!tab) throw new Error('Open a signed-in LeetCode tab.');
       const data = await chrome.tabs.sendMessage(tab.id, { type: 'GET_ACCOUNT_STATUS' });
-      if (!data.username) throw new Error(data.error || 'Refresh LeetCode after reloading Recall.');
+      if (!data?.username) throw new Error(data?.error || 'Refresh LeetCode after reloading Recall.');
       accountStatus.textContent = 'LeetCode signed in as ' + data.username;
     }).catch(error => { accountStatus.textContent = error.message; });
   }
   const readiness = apiStatus ? (async () => {
     apiStatus.textContent = recallRuntime.apiOrigin.startsWith('https:') ? 'Checking Recall connection…' : 'Checking local API and database…';
-    await connection().then(() => api('/ready')).then(async data => {
-      if (data.status !== 'ready') throw new Error('Database is not ready.');
+    await connection().then(async accountState => {
+      activeScope = accountState?.scope || null;
+      if (cachedSnapshot?.scope && activeScope && cachedSnapshot.scope !== activeScope) {
+        cachedSnapshot = null;
+        latestRetention = null;
+      }
+      const data = await api('/ready');
+      if (data?.status !== 'ready') throw new Error('Database is not ready.');
       recallReady = true;
       apiStatus.textContent = 'Recall is ready to save your practice.';
     }).catch(error => { apiStatus.textContent = error.message; });
@@ -306,6 +389,8 @@ async function checkExtension() {
   try {
     currentProblem = await readProblem();
     problem.textContent = currentProblem ? currentProblem.problemId : 'Content script ready. Open a LeetCode problem to identify it.';
+    const cachedProblem = currentProblem && cachedSnapshot?.problems?.[currentProblem.problemId];
+    renderQuestionDetails(currentProblem, cachedProblem || {});
   } catch (error) {
     problem.textContent = error.message.startsWith('Unexpected reply') ? error.message : 'Open a problem on leetcode.com, then refresh that page if the extension was just loaded.';
   } finally {
@@ -313,48 +398,17 @@ async function checkExtension() {
     if (accountBanner) accountBanner.hidden = recallReady;
     if (diagSummary) diagSummary.textContent = recallReady ? 'System: Ready' : 'System: Action needed';
 
-    let retention = null;
-    let patternLabel = null;
-    let historyStatus = null;
-    if (recallReady && (queueList || trackerSummary || (currentProblem && (problemPattern || problemHistory)))) {
-      const slug = currentProblem?.problemId;
-      const [retData, ctxData, libData] = await Promise.all([
-        (queueList || trackerSummary) ? api('/retention').catch(() => null) : Promise.resolve(null),
-        currentProblem && problemPattern
-          ? api('/practice-context', {
-              method: 'POST',
-              body: { url: currentProblem.url, title: currentProblem.title || slug, topics: currentProblem.topics || [] },
-            }).catch(() => null)
-          : Promise.resolve(null),
-        currentProblem && problemHistory && /^[a-z0-9-]+$/.test(slug || '')
-          ? api(`/pattern-problems?q=${encodeURIComponent(slug)}&limit=5`).catch(() => null)
-          : Promise.resolve(null),
-      ]);
-      retention = retData;
-      const unit = ctxData?.units?.find(item => item.slug === ctxData.practiceUnit);
-      if (unit && unit.slug !== 'other') {
-        const cat = retention?.categories?.find(item => item.slug === unit.category);
-        const pct = Number.isFinite(cat?.summary?.displayStrength) ? ` · ${Math.round(cat.summary.displayStrength)}%` : '';
-        patternLabel = `${unit.categoryName} · ${unit.name}${pct}`;
-      }
-      const match = libData?.problems?.find(row => row.externalId === slug);
-      if (match?.practiced) {
-        historyStatus = { kind: 'practiced', label: relativePracticeAge(match.lastPracticedAt) || 'Practiced' };
-      } else if (match?.historical) {
-        historyStatus = { kind: 'imported', label: 'Imported solve' };
-      } else if (libData?.problems) {
-        historyStatus = { kind: 'new', label: 'New to Recall' };
-      }
-    }
-    latestRetention = retention;
-    renderTrackerOverview(retention);
-    renderQuestionDetails(currentProblem, { matchInfo: patternLabel, historyStatus });
-    renderQueue(retention, recallReady);
-    renderAllPatterns(retention);
-
     checking = false;
     refresh.disabled = false;
     record.disabled = !currentProblem || !recallReady;
+
+    if (recallReady && (queueList || trackerSummary || (currentProblem && (problemPattern || problemHistory)))) {
+      void syncTrackerPanels(currentProblem, activeScope);
+    } else if (!recallReady && !latestRetention) {
+      renderTrackerOverview(null);
+      renderQueue(null, false);
+      renderAllPatterns(null);
+    }
   }
 }
 
@@ -372,7 +426,7 @@ async function openRecorder() {
     problem.textContent = currentProblem.problemId;
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const result = await chrome.tabs.sendMessage(tab.id, { type: 'SHOW_RECORDER' });
-    if (!result?.opened) throw new Error('Panel unavailable');
+    if (!result?.opened) throw new Error(result?.error || 'Panel unavailable');
     window.close();
   } catch (error) {
     currentProblem = null;
@@ -399,8 +453,9 @@ settings.addEventListener('click', async () => {
     else await chrome.tabs.create({ url });
     window.close();
   } catch {
-    settings.disabled = false;
     launchStatus.textContent = 'Could not open import controls. Reload Recall and try again.';
+  } finally {
+    settings.disabled = false;
   }
 });
 

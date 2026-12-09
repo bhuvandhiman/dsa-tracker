@@ -62,3 +62,30 @@ test('a submission whose identity predates the page stays suppressed',()=>{
 test('records arriving while the panel build is in flight cannot double-build',()=>{
   const f=fixture();f.result('Accepted');f.mutate(777);f.mutate(778);assert.equal(f.opens,1);
 });
+test('modern /submissions/<id>/ URLs and deep-nested verdict insertions still open cleanly',()=>{
+  let currentHref='https://leetcode.com/problems/two-sum/description/';
+  let observe,calls=[],resultNode={textContent:'Accepted',className:'text-sd-green-600 font-semibold',getAttribute:()=>null,matches:()=>false};
+  let subLinkHref=null;
+  const doc={
+    get location(){return {href:currentHref};},
+    documentElement:{},
+    querySelectorAll:selector=>selector==='span, div'?[resultNode]:[],
+    querySelector:selector=>{
+      if(selector.includes('/submissions/detail/'))return null;
+      if(selector.includes('/submissions/'))return subLinkHref?{getAttribute:key=>key==='href'?subLinkHref:null}:null;
+      return null;
+    },
+    addEventListener(){},
+  };
+  const jobs=[];
+  const page={get location(){return {href:currentHref};},setTimeout:fn=>{jobs.push(fn);return jobs.length;},clearTimeout(){},addEventListener(){}};
+  const runtime={sendMessage:msg=>{calls.push(msg.type);return new Promise(()=>{});}};
+  const context=vm.createContext({URL,Date,MutationObserver:class{constructor(fn){observe=fn;}observe(){}disconnect(){}}});
+  for(const name of ['adapters/leetcode.js','capture.js'])vm.runInContext(readFileSync(new URL('../apps/extension/src/'+name,import.meta.url),'utf8'),context);
+  context.DsaCapture.start(doc,page,runtime);
+  currentHref='https://leetcode.com/problems/two-sum/submissions/1482938123/';
+  subLinkHref='/problems/two-sum/submissions/1482938123/';
+  observe([{addedNodes:[{nodeType:1,getAttribute:()=>null,matches:()=>false,querySelector:()=>null,contains:node=>node===resultNode}]}]);
+  while(jobs.length)jobs.shift()();
+  assert.equal(calls.length,1);
+});

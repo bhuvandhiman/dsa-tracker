@@ -8,7 +8,7 @@ async function render(){
 }
 connect.addEventListener('click',async()=>{
   connect.disabled=true;
-  try{const result=await chrome.runtime.sendMessage({type:'RECALL_OPEN_WEBSITE'});if(result.error)throw new Error(result.error);if(!connected)status.textContent='Finish connecting on the Recall website. This tab updates when your account connects.';}
+  try{const result=await chrome.runtime.sendMessage({type:'RECALL_OPEN_WEBSITE'});if(result?.error)throw new Error(result.error);if(!connected)status.textContent='Finish connecting on the Recall website. This tab updates when your account connects.';}
   catch(error){status.textContent=error.message;}finally{connect.disabled=false;}
 });
 chrome.storage.onChanged.addListener((changes,area)=>{

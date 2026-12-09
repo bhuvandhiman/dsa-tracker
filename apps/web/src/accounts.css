@@ -2,7 +2,6 @@
 .account-story h1 { font-size:clamp(45px,5.2vw,73px); line-height:1.1; letter-spacing:-2.6px; }
 .account-story h1 > span { display:block; color:var(--ink); }
 .account-story h1 > span::after { content:none; }
-.account-story h1 > .account-title-accent { color:var(--accent-ink); }
 .account-story > p:not(.eyebrow) { max-width:440px; color:var(--muted); font-size:16px; line-height:1.8; margin:24px 0; }
 .account-illustration { margin-top:35px; max-width:440px; padding:26px; border:1px solid var(--line); background:var(--surface); border-radius:24px; }
 .account-pattern { display:flex; align-items:center; gap:12px; font-size:15px; }
@@ -22,7 +21,7 @@
 .account-form { display:flex; flex-direction:column; gap:19px; }
 .account-form label, .account-password-field { display:flex; flex-direction:column; gap:9px; font-size:13px; font-weight:700; }
 .account-form input { min-height:50px; background:var(--surface-raised); }
-.account-form small, .setup-target small { color:var(--muted); font-weight:400; font-size:11px; line-height:1.6; }
+.account-form small { color:var(--muted); font-weight:400; font-size:11px; line-height:1.6; }
 .password-input { position:relative; }
 .password-input input { padding-right:68px; }
 .password-input button { position:absolute; inset:0 4px 0 auto; min-width:56px; border:0; background:none; font-size:11px; color:var(--accent-ink); }
@@ -47,8 +46,7 @@
 .setup-extension .installation-page { padding:28px 0 0; }
 .setup-extension .installation-heading h2 { font-size:26px; }
 .setup-extension .installation-body { margin-top:28px; }
-.setup-extension-actions, .setup-extension-skip { flex-wrap:wrap; }
-.setup-extension-skip { margin:20px 0 12px; }
+.setup-extension-actions { flex-wrap:wrap; }
 .goal-onboarding fieldset { border:0; margin:0 0 24px; padding:0; }
 .goal-onboarding legend { font-size:12px; font-weight:700; margin-bottom:14px; }
 .setup-mode-option { display:flex; align-items:center; gap:16px; border:1px solid var(--line); border-radius:18px; padding:22px; margin-bottom:12px; background:var(--surface); cursor:pointer; }
@@ -58,7 +56,6 @@
 .setup-mode-option strong { font-size:17px; }
 .setup-mode-option > span > span { font-size:13px; color:var(--muted); line-height:1.6; }
 .setup-mode-option i { font-size:34px; margin-left:auto; font-style:normal; color:var(--accent-ink); }
-.setup-target { display:flex; flex-direction:column; gap:10px; font-size:13px; font-weight:700; max-width:400px; margin-bottom:26px; }
 .installation-page { padding:45px 0; }
 .installation-heading { display:flex; justify-content:space-between; align-items:center; gap:26px; }
 .installation-heading .page-description { max-width:540px; }

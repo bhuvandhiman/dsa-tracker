@@ -2,6 +2,8 @@
 globalThis.DsaCapture = {
   start(doc, page, runtime) {
     let panel = null, currentUrl = null, timer = null, generation = 0, submission = null, keepDraft = null, returnFocus = null, disposeTheme = null, currentScope = null, opening = null, trackedUrl = null;
+    let cachedCatalog = [], cachedUsername = null;
+    const cachedMeta = new Map();
     const seenIds = new Set();
     const info = message => { try { globalThis.console?.info?.('[Recall] ' + message); } catch { /* No console in test contexts. */ } };
     const context = () => {
@@ -15,7 +17,7 @@ globalThis.DsaCapture = {
       const url = context()?.problem.url;
       if (!url || url === trackedUrl) return;
       trackedUrl = url;
-      const id = context()?.adapter.submissionResult?.(doc)?.submissionId;
+      const id = context()?.adapter.submissionResult?.(doc)?.submissionId || href.match(/\/submissions\/(?:detail\/)?(\d+)/)?.[1] || null;
       if (id) seenIds.add(id); // A submission present before this script ran is an old verdict, never a fresh one.
     };
     async function open(evidence = {}) {
@@ -40,15 +42,22 @@ globalThis.DsaCapture = {
       try { stored=await runtime.sendMessage({ type: 'GET_PENDING_CAPTURE', problem: current.problem, submissionId:evidence.submissionId||null }); connectionError=stored?.error||'';workspaceScope=stored?.workspaceScope;currentScope=workspaceScope;pending=stored?.pending;draft=stored?.draft;queue=stored?.queue||[]; } catch { connectionError='Reload Recall and connect through the Recall website.'; }
       if (token !== generation || context()?.problem.url !== current.problem.url) return;
       if (evidence.captureSource==='accepted'&&evidence.submissionId&&stored?.recorded) { info('That Accepted submission is already recorded. Panel not opened.'); return; }
-      let catalog=[];
+      let catalog = Array.isArray(stored?.units) && stored.units.length ? stored.units.filter(unit => unit.slug !== 'other') : cachedCatalog;
+      if (catalog.length) cachedCatalog = catalog;
       const restored = pending || draft;
       if(restored&&evidence.captureSource==='accepted'&&(evidence.submissionId!==restored.submissionId||evidence.attemptedAt!==restored.attemptedAt)){
         try{const result=await runtime.sendMessage({type:'QUEUE_CAPTURE',problem:current.problem,workspaceScope,evidence:{...evidence,eventId:evidence.submissionId||crypto.randomUUID()}});connectionError=result?.error||connectionError;queue=result?.queue||queue;}catch{connectionError='Could not keep the next submission. Reload Recall and refresh LeetCode.';}
       }
       if(draft)evidence={...evidence,captureSource:draft.captureSource,submissionId:draft.submissionId};
       if(!restored&&queue.length){evidence=queue[0];try{const result=await runtime.sendMessage({type:'SHIFT_CAPTURE',problem:current.problem,workspaceScope});connectionError=result?.error||connectionError;}catch{connectionError='Could not open the queued submission. Reload Recall and refresh LeetCode.';}}
-      let topics = pending?.topics || current.topics;
-      const problem = current.problem;
+      const meta = cachedMeta.get(current.problem.problemId);
+      let topics = pending?.topics || (current.topics.length ? current.topics : meta?.topics || []);
+      const problem = {
+        ...current.problem,
+        difficulty: current.problem.difficulty ?? meta?.difficulty ?? null,
+        title: current.problem.title || meta?.title,
+      };
+      if (current.topics.length) cachedMeta.set(problem.problemId, { topics: current.topics, difficulty: problem.difficulty, title: problem.title });
       let payload = pending;
       const attemptedAt = restored?.attemptedAt || evidence.attemptedAt || new Date().toISOString();
       returnFocus=doc.activeElement;
@@ -174,7 +183,8 @@ globalThis.DsaCapture = {
             const values=collect();
             if(values.classification.mode==='topics'&&!values.selectedTopics.length)throw new Error('Choose at least one topic or select Other to choose a pattern.');
             if(values.classification.mode==='manual'&&!catalog.some(unit=>unit.slug===values.classification.unit))throw new Error('Choose a pattern from Other before saving.');
-            const username=await DsaLegacy.account();
+            const username=cachedUsername || await DsaLegacy.account();
+            cachedUsername=username;
             payload={requestId:crypto.randomUUID(),username,url:problem.url,title:heading.textContent,difficulty:problem.difficulty??null,topics,...values,approachSource:'confirmed'};
           }
           const result=await runtime.sendMessage({ type:'SAVE_CAPTURE', problem,workspaceScope, payload });
@@ -188,7 +198,7 @@ globalThis.DsaCapture = {
             const unit=catalog.find(item=>item.slug===result.practiceUnit);
             const notice=doc.createElement('div');notice.id='recall-save-notice';notice.setAttribute('role','status');notice.textContent=unit?`Saved to ${unit.categoryName} · ${unit.name}. `:'Recall: practice saved. ';notice.style.cssText='position:fixed;right:16px;bottom:24px;max-width:calc(100vw - 32px);z-index:2147483647;background:#ffffff;color:#0f172a;border:2px solid #0f172a;box-shadow:4px 4px 0 #f6d934;padding:12px 14px;border-radius:0;font:600 12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;align-items:center;gap:8px';if(root.host.getAttribute('data-theme')==='dark'){notice.style.background='#1a2342';notice.style.color='#ffffff';notice.style.borderColor='#3d4d82';notice.style.boxShadow='4px 4px 0 #ff3e9d';}
             if(result.websiteOrigin&&unit){const link=doc.createElement('a');link.textContent='View pattern ↗';link.href=result.websiteOrigin+'/#/patterns/'+encodeURIComponent(unit.category);link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:'+(root.host.getAttribute('data-theme')==='dark'?'#b6ff7a':'#15803d')+';font-weight:700;text-underline-offset:3px';notice.append(link);}
-            const dismissNotice=doc.createElement('button');dismissNotice.type='button';dismissNotice.textContent='×';dismissNotice.setAttribute('aria-label','Dismiss saved practice confirmation');dismissNotice.style.cssText='margin-left:auto;background:none;color:inherit;border:1px solid currentColor;width:26px;height:26px;cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1';dismissNotice.addEventListener('click',()=>notice.remove());notice.append(dismissNotice);doc.documentElement.append(notice);page.setTimeout(()=>{if(!notice.contains(doc.activeElement))notice.remove();},12000);
+            const dismissNotice=doc.createElement('button');dismissNotice.type='button';dismissNotice.textContent='×';dismissNotice.setAttribute('aria-label','Dismiss saved practice confirmation');dismissNotice.style.cssText='margin-left:auto;padding:0;border-radius:0;background:none;color:inherit;border:1px solid currentColor;width:26px;height:26px;cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1';dismissNotice.addEventListener('click',()=>notice.remove());notice.append(dismissNotice);doc.documentElement.append(notice);page.setTimeout(()=>{if(!notice.contains(doc.activeElement))notice.remove();},12000);
             const stored=await runtime.sendMessage({type:'GET_PENDING_CAPTURE',problem,workspaceScope});
             if(stored?.queue?.length)await open();
           }
@@ -205,15 +215,23 @@ globalThis.DsaCapture = {
       async function loadContext(){
         try{
           if(!pending&&!topics.length&&globalThis.DsaLegacy?.topics){
-            const username=await DsaLegacy.account();const metadata=(await DsaLegacy.topics([problem.problemId],username))[0];
+            const username=cachedUsername || await DsaLegacy.account();
+            cachedUsername=username;
+            const metadata=(await DsaLegacy.topics([problem.problemId],username))[0];
             if(token!==generation)return;
             topics=metadata.topics;problem.difficulty??=metadata.difficulty;problem.title||=metadata.title;
+            if(problem.title)heading.textContent=problem.title;
+            cachedMeta.set(problem.problemId,{topics,difficulty:problem.difficulty,title:problem.title});
             renderTopics();
           }
-          const response=await runtime.sendMessage({type:'GET_PRACTICE_CONTEXT',problem,workspaceScope,topics});
-          if(token!==generation)return;
-          if(!response?.units?.length)throw new Error('Pattern catalog unavailable.');
-          catalog=response.units.filter(unit=>unit.slug!=='other');renderPatterns();
+          if(!catalog.length){
+            const response=await runtime.sendMessage({type:'GET_PRACTICE_CONTEXT',problem,workspaceScope,topics});
+            if(token!==generation)return;
+            if(!response?.units?.length)throw new Error('Pattern catalog unavailable.');
+            cachedCatalog=response.units.filter(unit=>unit.slug!=='other');
+            catalog=cachedCatalog;
+            renderPatterns();
+          }
           if(!busy&&!pending)status.textContent=draft?'Draft restored.':'';
           keepDraft?.();
           retry.hidden=true;
@@ -231,37 +249,49 @@ globalThis.DsaCapture = {
       if(Date.now()-submission.started>120000){info('The verdict window closed without a fresh verdict. Save practice can also be started from the Recall popup.');submission=null;return;}
       const result=current.adapter.submissionResult(doc);
       if(result.pending)submission.sawPending=true;
-      const newIdentity=result.submissionId&&result.submissionId!==submission.initial.submissionId;
+      if(!result.terminal||(result.node&&result.node!==submission.initial.node))submission.sawChange=true;
+      const hrefId=page.location?.href?.match?.(/\/submissions\/(?:detail\/)?(\d+)/)?.[1]||null;
+      const currentSubId=result.submissionId||hrefId;
+      const newIdentity=Boolean(currentSubId&&currentSubId!==submission.initialSubId);
       const changedNode=result.node&&result.node!==submission.initial.node;
       const changedText=result.text&&result.text!==submission.initial.text;
-      if(!result.terminal||(!submission.sawPending&&!newIdentity&&!changedNode&&!changedText))return;
+      if(!result.terminal||(!submission.sawPending&&!submission.sawChange&&!newIdentity&&!changedNode&&!changedText))return;
       submission=null;
-      if(result.accepted){info('Accepted detected — opening the recording panel.');void open({captureSource:'accepted',submissionId:result.submissionId||page.location.href.match(/\/submissions\/(?:detail\/)?(\d+)/)?.[1]||null,attemptedAt:new Date().toISOString()});}
+      if(result.accepted){info('Accepted detected — opening the recording panel.');void open({captureSource:'accepted',submissionId:currentSubId||null,attemptedAt:new Date().toISOString()});}
       else info(`Verdict "${result.text}" is not Accepted, so no recording was opened.`);
     }
-    function arm(current){info('Submit detected — watching for the verdict.');submission={url:current.problem.url,started:Date.now(),initial:current.adapter.submissionResult(doc),sawPending:false};schedule();}
+    function arm(current){
+      info('Submit detected — watching for the verdict.');
+      const initial=current.adapter.submissionResult(doc);
+      const hrefId=page.location?.href?.match?.(/\/submissions\/(?:detail\/)?(\d+)/)?.[1]||null;
+      submission={url:current.problem.url,started:Date.now(),initial,initialSubId:initial.submissionId||hrefId||null,sawPending:false,sawChange:false};
+      schedule();
+    }
     function schedule() { if(submission&&context()?.adapter.submissionResult(doc).pending)submission.sawPending=true; if (timer===null) timer=page.setTimeout(check,150); }
     // A missed Submit click must not lose the submission: any inserted result
     // container that reaches Accepted with a new submissionId re-arms the flow.
-    function insertedResult(records) {
+    function insertedResult(records,currentResultNode) {
+      const selector='[data-e2e-locator*="result" i],[data-testid*="verdict" i],[data-testid*="result" i],[class*="result-state" i],[role="status"][class*="verdict" i]';
       for (const record of records) for (const added of record?.addedNodes||[]) {
         let node = added?.nodeType===1 ? added : null;
         for (let depth=0; node&&depth<3; depth++, node=node.firstElementChild)
-          if (node.getAttribute?.('data-e2e-locator')?.match(/result/i)||node.matches?.('[data-testid*="verdict" i],[data-testid*="result" i],[class*="result-state" i],[role="status"][class*="verdict" i]')) return true;
+          if (node.getAttribute?.('data-e2e-locator')?.match(/result/i)||node.matches?.(selector)) return true;
+        if (added?.nodeType===1 && (added.querySelector?.(selector) || (currentResultNode && added.contains?.(currentResultNode)))) return true;
       }
       return false;
     }
     function recordAccepted(records) {
-      if (submission||currentUrl||opening||!Array.isArray(records)||!insertedResult(records)) return;
+      if (submission||currentUrl||opening||!Array.isArray(records)) return;
       const current = context(); if (!current) return;
       const result=current.adapter.submissionResult(doc);
-      const id=result.submissionId||page.location.href.match(/\/submissions\/(?:detail\/)?(\d+)/)?.[1];
+      if (!insertedResult(records,result.node)) return;
+      const id=result.submissionId||page.location?.href?.match?.(/\/submissions\/(?:detail\/)?(\d+)/)?.[1];
       if (!result.terminal||!result.accepted||!id||seenIds.has(id)) return;
       seenIds.add(id);
       info('Accepted detected without a Submit click — opening the recording panel.');
       void open({captureSource:'accepted',submissionId:id,attemptedAt:new Date().toISOString()});
     }
-    doc.addEventListener('click',event => { const current=context(); if (!event.isTrusted || !current) return; if (current.adapter.isSubmit(event.target)) arm(current); else if (current.adapter.isRun(event.target) || event.target.closest?.('a[href]')) submission=null; },true);
+    doc.addEventListener('click',event => { const current=context(); if (!event.isTrusted || !current) return; if (current.adapter.isSubmit(event.target)) arm(current); else if (current.adapter.isRun(event.target)) submission=null; },true);
     doc.addEventListener('keydown',event => { const current=context(); if (event.isTrusted && current?.adapter.isSubmitShortcut(event)) { info('Submit detected — watching for the verdict.'); arm(current); } },true);
     const observer=new MutationObserver(records=>{noteProblem();if(submission||currentUrl&&!page.location.href.startsWith(currentUrl))schedule();recordAccepted(records);}); observer.observe(doc.documentElement,{childList:true,subtree:true,characterData:true});
     page.addEventListener('popstate',()=>{submission=null;noteProblem();schedule();});

@@ -44,7 +44,7 @@ globalThis.chrome={storage:{local:fixtureStorage,onChanged:{addListener:listener
         ],
       }};
       if(message.path.startsWith('/pattern-problems'))return {data:{total:1,problems:[{externalId:'two-sum',title:'Two Sum',difficulty:'easy',practiced:true,historical:false,lastPracticedAt:new Date(Date.now()-2*86400000).toISOString()}]}};
-      if(message.path==='/practice-context')return {data:{practiceUnit:'hashing',units:[{slug:'hashing',category:'arrays-hashing',categoryName:'Arrays & Hashing',name:'Hash maps & sets'}]}};
+      if(message.path==='/practice-context'&&message.method==='POST'&&message.body?.url)return {data:{practiceUnit:'hashing',units:[{slug:'hashing',category:'arrays-hashing',categoryName:'Arrays & Hashing',name:'Hash maps & sets'}]}};
       return {data:message.method==='POST'?{completed:message.path==='/imports/recent'||message.body.complete===true,added:1,alreadyPresent:0,excluded:0}:{completed:false}};
     }
     if(message.type==='LIST_RECORDINGS')return {records:[]};

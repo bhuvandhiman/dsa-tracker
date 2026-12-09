@@ -259,6 +259,10 @@ section {
   box-shadow: 2px 2px 0 #0f172a;
 }
 
+:root[data-theme='dark'] .tab-btn[aria-selected='true'] {
+  box-shadow: 2px 2px 0 var(--lp-magenta);
+}
+
 .tab-btn:hover:not([aria-selected='true']) {
   background: var(--lp-surface-hover);
   color: var(--lp-ink-strong);
@@ -555,7 +559,7 @@ button:disabled {
   font-size: 10px;
   font-weight: 700;
   padding: 1px 5px;
-  border: 1px solid #0f172a;
+  border: 1px solid var(--lp-border);
   background: var(--lp-surface-inset);
   color: var(--lp-ink-strong);
   flex-shrink: 0;
@@ -564,6 +568,7 @@ button:disabled {
 #queue-list .queue-item:first-child .queue-rank {
   background: var(--lp-yellow);
   color: #0f172a;
+  border-color: #0f172a;
 }
 
 .queue-name {

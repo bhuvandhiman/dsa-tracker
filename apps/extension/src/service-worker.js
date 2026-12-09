@@ -105,6 +105,26 @@ enableSidePanel();
 chrome.runtime.onStartup?.addListener(()=>{enableSidePanel();void flushPending();});
 chrome.runtime.onInstalled?.addListener(details=>{enableSidePanel();if(details?.reason==='install')void openRecallWebsite(chrome,recallRuntime.websiteOrigin);void flushPending();void chrome.alarms?.create(FLUSH_ALARM,{periodInMinutes:30});});
 chrome.alarms?.onAlarm?.addListener(alarm=>{if(alarm?.name===FLUSH_ALARM||alarm?.name===RETRY_ALARM)void flushPending();});
+const CATALOG_CACHE_KEY = 'recall-catalog-units';
+const CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+let catalogMemory = null;
+async function readCachedUnits() {
+  if (catalogMemory?.units?.length && Date.now() - catalogMemory.savedAt < CATALOG_MAX_AGE_MS) return catalogMemory.units;
+  try {
+    const stored = (await chrome.storage.local.get(CATALOG_CACHE_KEY))[CATALOG_CACHE_KEY];
+    if (Array.isArray(stored?.units) && stored.units.length && Date.now() - Number(stored.savedAt || 0) < CATALOG_MAX_AGE_MS) {
+      catalogMemory = stored;
+      return stored.units;
+    }
+  } catch { /* Storage fallback uses network fetch. */ }
+  return null;
+}
+async function writeCachedUnits(units) {
+  if (!Array.isArray(units) || !units.length) return;
+  const entry = { units, savedAt: Date.now() };
+  catalogMemory = entry;
+  try { await chrome.storage.local.set({ [CATALOG_CACHE_KEY]: entry }); } catch { /* Non-fatal cache write. */ }
+}
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'PING') { sendResponse({ status: 'worker-ready', version: chrome.runtime.getManifest().version }); return; }
   if (message?.type === 'LIST_RECORDINGS') {
@@ -124,14 +144,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const scope=await (localMessage?recallAccount.localScope():recallAccount.scope());
     if(message.type!=='GET_PENDING_CAPTURE'&&message.workspaceScope!==scope&&(scope!=='local'||message.workspaceScope!==undefined))throw new Error('Recall account changed. Refresh LeetCode before continuing.');
     if (message.type === 'GET_PRACTICE_CONTEXT') {
-      const response=await recallAccount.request('/practice-context',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:problem.url,title:message.problem.title,topics:message.topics}),credentials:'omit',redirect:'error'},scope);
-      return readRecallResponse(response);
+      const cachedUnits = !message.forceRefresh ? await readCachedUnits() : null;
+      const fetchContext = async () => {
+        const response=await recallAccount.request('/practice-context',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:problem.url,title:message.problem.title,topics:message.topics}),credentials:'omit',redirect:'error'},scope);
+        const data = await readRecallResponse(response);
+        if (data?.units?.length) await writeCachedUnits(data.units);
+        return data;
+      };
+      if (cachedUnits) {
+        if (Date.now() - (catalogMemory?.savedAt || 0) > 3600000) void fetchContext().catch(() => {});
+        return { units: cachedUnits, cached: true };
+      }
+      return fetchContext();
     }
     if (message.type === 'GET_PENDING_CAPTURE') {
       const read = async key => (await chrome.storage.local.get(key))[key];
-      const [pending,draft,queue,seen]=await Promise.all([pendingKey(problem.url,scope),draftKey(problem.url,scope),queueKey(problem.url,scope),seenKey(problem.url,scope)].map(read));
+      const [pending,draft,queue,seen,units]=await Promise.all([...[pendingKey(problem.url,scope),draftKey(problem.url,scope),queueKey(problem.url,scope),seenKey(problem.url,scope)].map(read),readCachedUnits()]);
       const busy=[pending?.submissionId,draft?.submissionId,...(Array.isArray(queue)?queue:[]).flatMap(item=>[item?.eventId,item?.submissionId])].filter(Boolean);
-      return {workspaceScope:scope,pending:pending||null,draft:draft||null,queue:Array.isArray(queue)?queue:[],
+      return {workspaceScope:scope,pending:pending||null,draft:draft||null,queue:Array.isArray(queue)?queue:[],...(units?{units}:{}),
         recorded:Boolean(message.submissionId&&Array.isArray(seen)&&seen.includes(message.submissionId)&&!busy.includes(message.submissionId))};
     }
     // Serialize same-problem messages even when two LeetCode tabs save concurrently.

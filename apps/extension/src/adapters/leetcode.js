@@ -49,40 +49,51 @@ globalThis.DsaAdapters.push({
   },
   submissionResult(doc) {
     const verdict=/^(Pending|Judging|Running|Submitting|Accepted|Wrong Answer|Time Limit Exceeded|Runtime Error|Compile Error|Memory Limit Exceeded|Output Limit Exceeded|Internal Error)(\b|…|$)/i;
+    const verdictClass=/(text-(?:sd-)?(?:green|emerald|red|yellow|orange|success|danger)|font-(?:medium|semibold|bold)|result-state|verdict)/i;
     // Primary locators first; attribute substrings stay stable across layout generations.
     let node=doc.querySelector('[data-e2e-locator="submission-result"], [data-e2e-locator="submission-result-status"], [data-e2e-locator="console-result"], [data-testid*="submission-result"], [data-testid*="verdict"], [class*="result-state"]');
     let text=node?.textContent?.trim()||'';
     if(!verdict.test(text)) {
-      node=[...doc.querySelectorAll('span, div')].find(candidate=>{
-        const value=candidate.textContent?.trim()||'';
-        if(!value||value.length>40||!verdict.test(value))return false;
-        if(candidate.getAttribute?.('aria-label')&&verdict.test(candidate.getAttribute('aria-label')))return true;
-        const className=typeof candidate.className==='string'?candidate.className:'';
-        return /(text-(green|red|yellow|orange)|font-(medium|semibold)|result-state|verdict)/i.test(className);
-      })||null;
-      text=node?.textContent?.trim()||'';
+      const matches=[];
+      for (const selector of ['span, div', 'h1, h2, h3, h4, p']) {
+        const list=doc.querySelectorAll(selector)||[];
+        for (const candidate of list) {
+          const value=candidate.textContent?.trim()||'';
+          if(!value||value.length>80||!verdict.test(value))continue;
+          const labelled=candidate.getAttribute?.('aria-label')&&verdict.test(candidate.getAttribute('aria-label'));
+          const className=typeof candidate.className==='string'?candidate.className:'';
+          if(labelled||verdictClass.test(className))matches.push({node:candidate,text:value,pending:/^(Pending|Judging|Running|Submitting)(\b|…)/i.test(value)});
+        }
+        if(matches.length)break;
+      }
+      const picked=matches.find(item=>item.pending)||matches.at(-1)||null;
+      node=picked?.node||null;
+      text=picked?.text||'';
     }
-    const link=doc.querySelector('a[href*="/submissions/detail/"]');
-    const submissionId=link?.getAttribute('href')?.match(/\/submissions\/detail\/(\d+)/)?.[1]||null;
+    const detailLink=doc.querySelector('a[href*="/submissions/detail/"]');
+    const link=detailLink||doc.querySelector('a[href*="/submissions/"]');
+    const linkId=link?.getAttribute?.('href')?.match(/\/submissions\/(?:detail\/)?(\d+)/)?.[1]||null;
+    const urlId=doc.location?.href?.match?.(/\/submissions\/(?:detail\/)?(\d+)/)?.[1]||null;
+    const submissionId=linkId||urlId;
     return {node,text,submissionId,pending:/^(Pending|Judging|Running|Submitting)(\b|…)/i.test(text),accepted:/^Accepted(\b|$)/.test(text),terminal:/^(Accepted|Wrong Answer|Time Limit Exceeded|Runtime Error|Compile Error|Memory Limit Exceeded|Output Limit Exceeded|Internal Error)(\b|$)/.test(text)};
   },
   isRun(target) {
-    const direct=target.closest?.('[data-e2e-locator="console-run-button"], [data-cy="run-code-btn"], [data-testid*="run"]');
-    if(direct)return !direct.disabled&&this.labelled(direct,'run');
-    const button=target.closest?.('button');
-    return Boolean(button&&!button.disabled&&this.labelled(button,'run'));
+    const direct=target.closest?.('[data-e2e-locator="console-run-button"], [data-cy="run-code-btn"], [data-testid*="run" i]');
+    if(direct)return !direct.disabled&&direct.getAttribute?.('aria-disabled')!=='true'&&this.labelled(direct,'run',{relaxed:true});
+    const button=target.closest?.('button')||target.closest?.('[role="button"]');
+    return Boolean(button&&!button.disabled&&button.getAttribute?.('aria-disabled')!=='true'&&this.labelled(button,'run'));
   },
   isSubmit(target) {
-    const direct=target.closest?.('[data-e2e-locator="console-submit-button"], [data-cy="submit-code-btn"], [data-testid*="submit"]');
-    if(direct)return !direct.disabled&&this.labelled(direct,'submit');
-    const button=target.closest?.('button');
-    return Boolean(button&&!button.disabled&&this.labelled(button,'submit'));
+    const direct=target.closest?.('[data-e2e-locator="console-submit-button"], [data-cy="submit-code-btn"], [data-testid*="submit" i]');
+    if(direct)return !direct.disabled&&direct.getAttribute?.('aria-disabled')!=='true'&&this.labelled(direct,'submit',{relaxed:true});
+    const button=target.closest?.('button')||target.closest?.('[role="button"]');
+    return Boolean(button&&!button.disabled&&button.getAttribute?.('aria-disabled')!=='true'&&this.labelled(button,'submit'));
   },
   // Actions match the first word of the label or text. Strict equality broke when
   // LeetCode added icons, counts or shortcut hints inside login-safe variants.
-  labelled(node,action) {
-    const text=`${node.getAttribute?.('aria-label')??''} ${typeof node.textContent==='string'?node.textContent:''}`;
-    return new RegExp(`^${action}\\b`,'i').test(text.replace(/\s+/g,' ').trim());
+  labelled(node,action,{relaxed=false}={}) {
+    const text=`${node.getAttribute?.('aria-label')??''} ${typeof node.textContent==='string'?node.textContent:''}`.replace(/\s+/g,' ').trim();
+    return (relaxed?new RegExp(`\\b${action}\\b`,'i'):new RegExp(`^${action}\\b`,'i')).test(text);
   },
   isSubmitShortcut(event) { return !event.repeat && !event.altKey && !event.shiftKey && (event.ctrlKey || event.metaKey) && event.key === 'Enter'; },
 });

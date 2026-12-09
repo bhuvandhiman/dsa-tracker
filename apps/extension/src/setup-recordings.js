@@ -3,7 +3,7 @@ async function render(){
   refresh.disabled=true;
   try{
     const result=await chrome.runtime.sendMessage({type:'LIST_RECORDINGS'});
-    if(result.error)throw new Error(result.error);
+    if(!result||result.error)throw new Error(result?.error||'Could not load recordings.');
     list.replaceChildren();
     for(const record of result.records){
       const row=document.createElement('p'), link=document.createElement('a');

@@ -25,20 +25,13 @@ export const Button = forwardRef(function Button({
     className
   ].filter(Boolean).join(' ');
 
-  const commonProps = {
-    ref: isLink ? undefined : ref,
-    className: classNames,
-    style,
-    disabled: isLink ? undefined : disabled,
-    onClick: isLink ? undefined : onClick,
-    ...props
-  };
-
   if (isLink) {
     return (
       <a
-        {...commonProps}
+        {...props}
         href={href}
+        className={classNames}
+        style={style}
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : 0}
         onClick={(e) => { if (disabled) e.preventDefault(); else if (onClick) onClick(e); }}

@@ -22,9 +22,7 @@
   --color-line: #e0e3cf;
 
   /* Color - Tiles */
-  --color-tile-goal: #f2c44d;
   --color-tile-dated: #2c8075;
-  --color-tile-undated: #f4b2c5;
 
   /* Color - Difficulty */
   --color-difficulty-easy: #2c8075;
@@ -74,9 +72,7 @@
   --surface: var(--color-surface);
   --surface-raised: var(--color-surface-raised);
   --coral-soft: var(--color-coral-soft);
-  --tile-goal: var(--color-tile-goal);
   --tile-dated: var(--color-tile-dated);
-  --tile-undated: var(--color-tile-undated);
   --nav-ink: var(--color-nav-ink);
   --line: var(--color-line);
   --dialog-shadow: var(--shadow-dialog);
@@ -101,9 +97,7 @@
   --color-surface: #232d26;
   --color-line: #3b483c;
 
-  --color-tile-goal: #514528;
   --color-tile-dated: #285e56;
-  --color-tile-undated: #54323e;
 
   --color-difficulty-easy: #57c2aa;
   --color-difficulty-medium: #f2bc42;
