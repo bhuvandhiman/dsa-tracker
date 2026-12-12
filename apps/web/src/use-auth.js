@@ -50,6 +50,8 @@ export default function useAuth(){
   },[reload,readAccount]);
   return {...state,retry:()=>{generation.current++;verifiedOwner.current=null;resetAuthConnection();setState(value=>({...value,loading:true,user:null,sessionUser:null,setup:null,error:''}));setReload(value=>value+1);},applyProfile:user=>{
     setState(value=>value.user?.id===user.id?{...value,user,setup:{...value.setup,profileConfigured:true}}:value);
+  },applySetup:setup=>{
+    setState(value=>value.user?{...value,setup}:value);
   },refresh:async()=>{
     const current=++generation.current;
     try{

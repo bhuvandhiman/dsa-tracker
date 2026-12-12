@@ -2,9 +2,103 @@
 globalThis.DsaCapture = {
   start(doc, page, runtime) {
     let panel = null, currentUrl = null, timer = null, generation = 0, submission = null, keepDraft = null, returnFocus = null, disposeTheme = null, currentScope = null, opening = null, trackedUrl = null;
-    let cachedCatalog = [], cachedUsername = null;
+    let cachedCatalog = [], cachedUsername = null, accountReading = null;
     const cachedMeta = new Map();
     const seenIds = new Set();
+    const ACCOUNT_KEY = 'recall-leetcode-account', ACCOUNT_MAX_AGE_MS = 60 * 60 * 1000, ACCOUNT_REFRESH_MS = 5 * 60 * 1000;
+    let activeNotice = null;
+    async function readCachedAccount() {
+      try {
+        const stored = (await globalThis.chrome?.storage?.local?.get?.(ACCOUNT_KEY))?.[ACCOUNT_KEY];
+        if (typeof stored?.username === 'string' && stored.username && Date.now() - Number(stored.savedAt || 0) < ACCOUNT_MAX_AGE_MS) {
+          return { username: stored.username, stale: Date.now() - Number(stored.savedAt || 0) > ACCOUNT_REFRESH_MS };
+        }
+      } catch { /* Minimal test harnesses do not provide extension storage. */ }
+      return null;
+    }
+    async function writeCachedAccount(username) {
+      if (typeof username !== 'string' || !username) return;
+      cachedUsername = username;
+      try { await globalThis.chrome?.storage?.local?.set?.({ [ACCOUNT_KEY]: { username, savedAt: Date.now() } }); } catch { /* Non-fatal cache write. */ }
+    }
+    function warmUsername() {
+      if (cachedUsername) return Promise.resolve(cachedUsername);
+      if (!globalThis.DsaLegacy?.account) return Promise.resolve(null);
+      if (!accountReading) {
+        accountReading = (async () => {
+          const hit = await readCachedAccount();
+          if (hit?.username) {
+            cachedUsername = hit.username;
+            if (hit.stale) void globalThis.DsaLegacy.account().then(writeCachedAccount).catch(() => {});
+            return hit.username;
+          }
+          const fresh = await globalThis.DsaLegacy.account();
+          await writeCachedAccount(fresh);
+          return fresh;
+        })().finally(() => { accountReading = null; });
+      }
+      return accountReading;
+    }
+    function showSaveNotice({ text, requestId = null, unit = null, websiteOrigin = null, queued = false, isError = false, darkTheme = false, timeoutMs = 12000 }) {
+      doc.getElementById('recall-save-notice')?.remove();
+      if (activeNotice?.timer) page.clearTimeout?.(activeNotice.timer);
+      const notice = doc.createElement('div');
+      notice.id = 'recall-save-notice';
+      notice.setAttribute('role', 'status');
+      notice.textContent = text;
+      notice.style.cssText = 'position:fixed;right:16px;bottom:24px;max-width:calc(100vw - 32px);z-index:2147483647;background:#ffffff;color:#0f172a;border:2px solid #0f172a;box-shadow:4px 4px 0 #f6d934;padding:12px 14px;border-radius:0;font:600 12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;align-items:center;gap:8px';
+      if (darkTheme) {
+        notice.style.background = '#1a2342';
+        notice.style.color = '#ffffff';
+        notice.style.borderColor = '#3d4d82';
+        notice.style.boxShadow = '4px 4px 0 #ff3e9d';
+      }
+      if (isError) notice.style.borderColor = darkTheme ? '#fb7185' : '#dc2626';
+      if (websiteOrigin && unit && !isError) {
+        const link = doc.createElement('a');
+        link.textContent = 'View pattern ↗';
+        link.href = websiteOrigin + '/#/patterns/' + encodeURIComponent(unit.category);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.style.cssText = 'color:' + (darkTheme ? '#b6ff7a' : '#15803d') + ';font-weight:700;text-underline-offset:3px';
+        notice.append(link);
+      }
+      const dismissNotice = doc.createElement('button');
+      dismissNotice.type = 'button';
+      dismissNotice.textContent = '×';
+      dismissNotice.setAttribute('aria-label', 'Dismiss saved practice confirmation');
+      dismissNotice.style.cssText = 'margin-left:auto;padding:0;border-radius:0;background:none;color:inherit;border:1px solid currentColor;width:26px;height:26px;cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1';
+      dismissNotice.addEventListener('click', () => { activeNotice = null; notice.remove(); });
+      notice.append(dismissNotice);
+      doc.documentElement.append(notice);
+      const timerId = page.setTimeout(() => {
+        if (!notice.contains(doc.activeElement)) { activeNotice = null; notice.remove(); }
+      }, timeoutMs);
+      activeNotice = { requestId, queued, darkTheme, timer: timerId };
+    }
+    function onSyncResult(message) {
+      if (!message?.requestId || !activeNotice || activeNotice.requestId !== message.requestId) return;
+      const darkTheme = activeNotice.darkTheme;
+      if (message.saved) {
+        const unit = cachedCatalog.find(item => item.slug === message.practiceUnit) || null;
+        showSaveNotice({
+          text: unit ? `Saved to ${unit.categoryName} · ${unit.name}. ` : 'Recall: practice saved. ',
+          requestId: message.requestId,
+          unit,
+          websiteOrigin: message.websiteOrigin || null,
+          darkTheme,
+          timeoutMs: 10000,
+        });
+      } else {
+        showSaveNotice({
+          text: 'Kept locally — ' + (message.error || 'will retry automatically.'),
+          requestId: message.requestId,
+          isError: true,
+          darkTheme,
+          timeoutMs: 12000,
+        });
+      }
+    }
     const info = message => { try { globalThis.console?.info?.('[Recall] ' + message); } catch { /* No console in test contexts. */ } };
     const context = () => {
       const adapter = DsaAdapters.find(item => item.getProblem(page.location.href));
@@ -172,6 +266,8 @@ globalThis.DsaCapture = {
       const lock = value => { assistance.disabled=value; topicFields.disabled=value; };
       if (pending) { lock(true); status.textContent='An unfinished recording was restored. Retry saves the same attempt.'; }
       let busy=false;
+      const isRetry = Boolean(payload);
+      let syncCompletedImmediately = false;
       form.addEventListener('submit',async event => {
         event.preventDefault(); if (!event.isTrusted || busy) return;
         const choice=assistance.querySelector('input:checked');
@@ -179,31 +275,46 @@ globalThis.DsaCapture = {
         busy=true; lock(true); submit.disabled=true; dismiss.disabled=true; status.textContent='Saving…';
         try {
           if(!payload){
-            await detailsReady;
+            const pre=collect();
+            const hasReadyTopics=pre.classification.mode==='topics'&&pre.selectedTopics.length>0;
+            const hasReadyManual=pre.classification.mode==='manual'&&catalog.some(unit=>unit.slug===pre.classification.unit);
+            if(!hasReadyTopics&&!hasReadyManual)await detailsReady;
             const values=collect();
             if(values.classification.mode==='topics'&&!values.selectedTopics.length)throw new Error('Choose at least one topic or select Other to choose a pattern.');
             if(values.classification.mode==='manual'&&!catalog.some(unit=>unit.slug===values.classification.unit))throw new Error('Choose a pattern from Other before saving.');
-            const username=cachedUsername || await DsaLegacy.account();
+            const username=cachedUsername || await warmUsername();
             cachedUsername=username;
             payload={requestId:crypto.randomUUID(),username,url:problem.url,title:heading.textContent,difficulty:problem.difficulty??null,topics,...values,approachSource:'confirmed'};
           }
-          const result=await runtime.sendMessage({ type:'SAVE_CAPTURE', problem,workspaceScope, payload });
+          const result=await runtime.sendMessage({ type:'SAVE_CAPTURE', problem,workspaceScope, payload, background:!isRetry });
           if (!result?.saved) {
             if (result?.editable) { payload=null; lock(false); }
             throw new Error(result?.error || 'Could not confirm the save. Use Retry save.');
           }
+          syncCompletedImmediately = true;
           if (generation === token && currentUrl === problem.url) {
+            const hadQueue = queue.length > 0;
+            const darkTheme = root.host.getAttribute?.('data-theme') === 'dark';
             keepDraft=null;close();
-            doc.getElementById('recall-save-notice')?.remove();
-            const unit=catalog.find(item=>item.slug===result.practiceUnit);
-            const notice=doc.createElement('div');notice.id='recall-save-notice';notice.setAttribute('role','status');notice.textContent=unit?`Saved to ${unit.categoryName} · ${unit.name}. `:'Recall: practice saved. ';notice.style.cssText='position:fixed;right:16px;bottom:24px;max-width:calc(100vw - 32px);z-index:2147483647;background:#ffffff;color:#0f172a;border:2px solid #0f172a;box-shadow:4px 4px 0 #f6d934;padding:12px 14px;border-radius:0;font:600 12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;align-items:center;gap:8px';if(root.host.getAttribute('data-theme')==='dark'){notice.style.background='#1a2342';notice.style.color='#ffffff';notice.style.borderColor='#3d4d82';notice.style.boxShadow='4px 4px 0 #ff3e9d';}
-            if(result.websiteOrigin&&unit){const link=doc.createElement('a');link.textContent='View pattern ↗';link.href=result.websiteOrigin+'/#/patterns/'+encodeURIComponent(unit.category);link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:'+(root.host.getAttribute('data-theme')==='dark'?'#b6ff7a':'#15803d')+';font-weight:700;text-underline-offset:3px';notice.append(link);}
-            const dismissNotice=doc.createElement('button');dismissNotice.type='button';dismissNotice.textContent='×';dismissNotice.setAttribute('aria-label','Dismiss saved practice confirmation');dismissNotice.style.cssText='margin-left:auto;padding:0;border-radius:0;background:none;color:inherit;border:1px solid currentColor;width:26px;height:26px;cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1';dismissNotice.addEventListener('click',()=>notice.remove());notice.append(dismissNotice);doc.documentElement.append(notice);page.setTimeout(()=>{if(!notice.contains(doc.activeElement))notice.remove();},12000);
-            const stored=await runtime.sendMessage({type:'GET_PENDING_CAPTURE',problem,workspaceScope});
-            if(stored?.queue?.length)await open();
+            const unit=catalog.find(item=>item.slug===result.practiceUnit)||null;
+            showSaveNotice({
+              text: result.queued ? 'Saving practice to Recall…' : (unit ? `Saved to ${unit.categoryName} · ${unit.name}. ` : 'Recall: practice saved. '),
+              requestId: payload.requestId,
+              unit: result.queued ? null : unit,
+              websiteOrigin: result.websiteOrigin || null,
+              queued: Boolean(result.queued),
+              darkTheme,
+              timeoutMs: result.queued ? 45000 : 12000,
+            });
+            if (result.hasQueue) {
+              await open();
+            } else if (result.hasQueue === undefined && hadQueue) {
+              const stored=await runtime.sendMessage({type:'GET_PENDING_CAPTURE',problem,workspaceScope});
+              if(stored?.queue?.length)await open();
+            }
           }
         } catch (error) { status.textContent=error.message || 'Reload the extension and refresh this page, then retry.'; submit.textContent=payload ? 'Retry save' : 'Save practice'; }
-        finally { busy=false; submit.disabled=false; dismiss.disabled=false;reconcile.hidden=!payload;if(!payload)lock(false); }
+        finally { busy=false; if (!syncCompletedImmediately) { submit.disabled=false; dismiss.disabled=false;reconcile.hidden=!payload;if(!payload)lock(false); } }
       });
       const reconcile=node('button','Check whether this recording was saved');reconcile.className='secondary-action';reconcile.type='button';reconcile.hidden=!pending;
       const release=node('button','Keep conflict copy and start a separate recording');release.className='secondary-action';release.type='button';release.hidden=true;
@@ -214,8 +325,9 @@ globalThis.DsaCapture = {
       if(connectionError)status.textContent=connectionError;
       async function loadContext(){
         try{
+          if(!cachedUsername)void warmUsername().catch(()=>{});
           if(!pending&&!topics.length&&globalThis.DsaLegacy?.topics){
-            const username=cachedUsername || await DsaLegacy.account();
+            const username=cachedUsername || await warmUsername();
             cachedUsername=username;
             const metadata=(await DsaLegacy.topics([problem.problemId],username))[0];
             if(token!==generation)return;
@@ -262,6 +374,7 @@ globalThis.DsaCapture = {
     }
     function arm(current){
       info('Submit detected — watching for the verdict.');
+      void warmUsername().catch(()=>{});
       const initial=current.adapter.submissionResult(doc);
       const hrefId=page.location?.href?.match?.(/\/submissions\/(?:detail\/)?(\d+)/)?.[1]||null;
       submission={url:current.problem.url,started:Date.now(),initial,initialSubId:initial.submissionId||hrefId||null,sawPending:false,sawChange:false};
@@ -282,6 +395,9 @@ globalThis.DsaCapture = {
     }
     function recordAccepted(records) {
       if (submission||currentUrl||opening||!Array.isArray(records)) return;
+      let hasElement=false;
+      for (const record of records) for (const added of record?.addedNodes||[]) if (added?.nodeType===1) { hasElement=true; break; }
+      if (!hasElement) return;
       const current = context(); if (!current) return;
       const result=current.adapter.submissionResult(doc);
       if (!insertedResult(records,result.node)) return;
@@ -298,6 +414,6 @@ globalThis.DsaCapture = {
     page.addEventListener('pagehide',() => { submission=null; close(); observer.disconnect(); if (timer!==null) page.clearTimeout(timer); timer=null; });
     page.addEventListener('pageshow',() => { noteProblem(); observer.observe(doc.documentElement,{childList:true,subtree:true,characterData:true}); });
     noteProblem();
-    return { open };
+    return { open, onSyncResult };
   },
 };

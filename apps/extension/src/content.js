@@ -1,5 +1,10 @@
 const recorder = DsaCapture.start(document, window, chrome.runtime);
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if(message?.type==='CAPTURE_SYNC_RESULT'){
+    const worker=!_sender.tab&&(_sender.url===undefined||_sender.url===chrome.runtime.getURL('src/service-worker.js'));
+    if(_sender.id===chrome.runtime.id&&worker)recorder.onSyncResult?.(message);
+    return;
+  }
   if(message?.type==='GET_ACCOUNT_STATUS'){
     const worker=!_sender.tab&&(_sender.url===undefined||_sender.url===chrome.runtime.getURL('src/service-worker.js'));
     if(_sender.id!==chrome.runtime.id||!worker&&_sender.url!==chrome.runtime.getURL('popup.html')){sendResponse({error:'Invalid account-status sender'});return;}

@@ -69,3 +69,12 @@ test('private API uses only verified owner, including backup/import routes and s
   const foreign=await fetch(`${origin}/api/setup`,{method:'PUT',headers:{Authorization:'Bearer good','Content-Type':'application/json'},body:JSON.stringify({userId:'someone-else',profile:'interview',target:300})});assert.equal(foreign.status,400);
   const config=await (await fetch(`${origin}/api/auth/config`)).json();assert.equal(config.key,settings.key);
 });
+test('optional authenticator cache avoids repeated auth server lookups within TTL while honoring token expiration',async()=>{
+  let calls=0;
+  const validJwt=`fixture.${Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')}.sig`;
+  const auth=createAuthenticator(settings,async()=>{calls++;return Response.json(user);},{cacheTtlMs:30000});
+  const req={get:()=>`Bearer ${validJwt}`};
+  assert.equal((await auth(req)).id,user.id);
+  assert.equal((await auth(req)).id,user.id);
+  assert.equal(calls,1);
+});

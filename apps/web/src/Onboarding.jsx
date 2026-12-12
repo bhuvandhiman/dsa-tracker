@@ -118,16 +118,16 @@ export default function Onboarding({auth,extension}){
   }
   async function saveGoal(){
     setBusy(true);setError('');
-    try{await request('/setup',{method:'PUT',body:JSON.stringify({profile,target,completed:false})});await auth.refresh();showStep('extension');}
+    try{const setup=await request('/setup',{method:'PUT',body:JSON.stringify({profile,target,completed:false})});auth.applySetup?.(setup);showStep('extension');}
     catch(e){setError(e.message);}finally{setBusy(false);}
   }
   async function finish(skip=false){
     if(busy||!skip&&!connected)return;
     setBusy(true);setError('');
     try{
-      await request('/setup',{method:'PUT',body:JSON.stringify({completed:true,extensionAcknowledged:!skip&&connected})});
-      const account=await auth.refresh();practiceCache.clear();
-      const destination=accountDestination(account.setup);
+      const setup=await request('/setup',{method:'PUT',body:JSON.stringify({completed:true,extensionAcknowledged:!skip&&connected})});
+      auth.applySetup?.(setup);practiceCache.clear();
+      const destination=accountDestination(setup);
       navigateToHash(skip?destination:'/connect');
     }catch(e){setError(e.message);}finally{setBusy(false);}
   }

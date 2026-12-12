@@ -40,9 +40,8 @@ export function createRepository(pool) {
   }
   return {
     async readiness() {
-      await pool.query('SELECT 1 FROM workspace_goal LIMIT 1');
-      const account = (await pool.query('SELECT username FROM workspace_account')).rows[0]?.username || null;
-      return { status: 'ready', database: 'connected', account, storage: 'Local PostgreSQL workspace', timeZone: 'Asia/Calcutta' };
+      const row = (await pool.query('SELECT (SELECT 1 FROM workspace_goal LIMIT 1) AS "hasGoal", (SELECT username FROM workspace_account LIMIT 1) AS account')).rows[0];
+      return { status: 'ready', database: 'connected', account: row?.account || null, storage: 'Local PostgreSQL workspace', timeZone: 'Asia/Calcutta' };
     },
     async backup() {
       return transaction(async client => {
@@ -177,11 +176,13 @@ export function createRepository(pool) {
           return { created: false, attempt: (await client.query(`${attemptSelect} WHERE a.id=$1`, [a.requestId])).rows[0] };
         }
         await requirePatterns(client, [...new Set([...p.patternSlugs, ...a.patternSlugs])]);
-        await client.query(`INSERT INTO problems(platform,external_id,title,url,difficulty) VALUES($1,$2,$3,$4,$5)
-          ON CONFLICT(platform,external_id) DO NOTHING`, [p.platform, p.externalId, p.title, p.url, p.difficulty]);
-        const id = (await client.query('SELECT id FROM problems WHERE platform=$1 AND external_id=$2', [p.platform, p.externalId])).rows[0].id;
-        await client.query('UPDATE problems SET difficulty=COALESCE(difficulty,$2) WHERE id=$1', [id, p.difficulty]);
-        if (Array.isArray(input.providerTopics)) await client.query('UPDATE problems SET provider_topics=$2::jsonb WHERE id=$1', [id, JSON.stringify(input.providerTopics)]);
+        const providerTopicsJson = Array.isArray(input.providerTopics) ? JSON.stringify(input.providerTopics) : null;
+        const id = (await client.query(`INSERT INTO problems(platform,external_id,title,url,difficulty,provider_topics)
+          VALUES($1,$2,$3,$4,$5,$6::jsonb)
+          ON CONFLICT(platform,external_id) DO UPDATE SET
+            difficulty=COALESCE(problems.difficulty,EXCLUDED.difficulty),
+            provider_topics=COALESCE(EXCLUDED.provider_topics,problems.provider_topics)
+          RETURNING id`, [p.platform, p.externalId, p.title, p.url, p.difficulty, providerTopicsJson])).rows[0].id;
         const inserted = await client.query(`INSERT INTO attempts(id,problem_id,assistance,notes,attempted_at,request_hash,pattern_source,practice_unit,approach_source,capture_source,submission_id,selected_topics)
           VALUES($1,$2,$3,'',$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(id) DO NOTHING RETURNING id`, [a.requestId, id, a.assistance, a.attemptedAt, hash, a.patternSource, a.practiceUnit || classifyProblem({ ...p, providerTopics: input.providerTopics }).unit, a.approachSource, a.captureSource, a.submissionId, JSON.stringify(a.selectedTopics)]);
         if (!inserted.rowCount) {
@@ -189,8 +190,8 @@ export function createRepository(pool) {
           if (old.deleted_at || (old.request_hash !== hash && old.request_hash !== legacyHash)) throw new DomainError(409, 'This recording ID was already used. Refresh the panel before making a new recording.');
         } else {
           if (p.placementOverride) await client.query('INSERT INTO problem_placements(problem_id,unit_slug) VALUES($1,$2) ON CONFLICT(problem_id) DO UPDATE SET unit_slug=EXCLUDED.unit_slug', [id, p.placementOverride]);
-          for (const slug of p.patternSlugs) await client.query('INSERT INTO problem_patterns VALUES($1,$2) ON CONFLICT DO NOTHING', [id, slug]);
-          for (const slug of a.patternSlugs) await client.query('INSERT INTO attempt_patterns VALUES($1,$2)', [a.requestId, slug]);
+          if (p.patternSlugs.length) await client.query('INSERT INTO problem_patterns(problem_id,pattern_slug) SELECT $1,unnest($2::text[]) ON CONFLICT DO NOTHING', [id, p.patternSlugs]);
+          if (a.patternSlugs.length) await client.query('INSERT INTO attempt_patterns(attempt_id,pattern_slug) SELECT $1,unnest($2::text[])', [a.requestId, a.patternSlugs]);
         }
         return { created: Boolean(inserted.rowCount), attempt: (await client.query(`${attemptSelect} WHERE a.id=$1`, [a.requestId])).rows[0] };
       });

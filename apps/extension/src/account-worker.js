@@ -4,7 +4,7 @@ import { connectionAction, openRecallWebsite } from './connection-flow.js';
 import { readRecallResponse } from './import-request.js';
 import { createImportController } from './import-controller.js';
 import { notifyPracticeChanged } from './practice-notifications.js';
-export const recallAccount=createAccountClient(chrome);
+export const recallAccount=createAccountClient(chrome,undefined,undefined,{persistConfig:true});
 const importer=createImportController({account:recallAccount,chromeApi:chrome,onChanged:scope=>notifyPracticeChanged(chrome,scope)});
 export function trustedPage(sender){return sender.id===chrome.runtime.id&&['setup.html','popup.html'].some(page=>sender.url?.split('#')[0]===chrome.runtime.getURL(page));}
 function trustedWebsite(sender){

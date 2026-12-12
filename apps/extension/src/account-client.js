@@ -1,13 +1,14 @@
 import { recallRuntime } from './runtime-config.js';
 import { requestError, readRecallResponse } from './import-request.js';
-const api=recallRuntime.apiOrigin+'/api',sessionKey='recall-account-session';
+const api=recallRuntime.apiOrigin+'/api',sessionKey='recall-account-session',configKey='recall-auth-config';
+const CONFIG_MEM_TTL_MS=3600000,CONFIG_STORAGE_TTL_MS=24*3600000;
 const unavailable=recallRuntime.apiOrigin.startsWith('https:')?'Recall may be waking up or unavailable. Open the website and retry shortly. Your saved drafts are kept.':'Start the Recall API, then retry. Your saved drafts are kept.';
 export function workspaceKey(scope,key){
   if(scope==='local')return key;
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(scope||''))throw new Error('Open the Recall website to connect your account.');
   return `recall-user:${scope}:${key}`;
 }
-export function createAccountClient(chromeApi,fetchImpl=fetch,now=Date.now){
+export function createAccountClient(chromeApi,fetchImpl=fetch,now=Date.now,{persistConfig=false}={}){
   let config,configAt=0,configLoading=null,refreshing=null,revision=0,pendingWebsite=null,writes=Promise.resolve();
   const diagnosticAt=new Map();
   async function reportDiagnostic(operation,code,owner){
@@ -27,12 +28,25 @@ export function createAccountClient(chromeApi,fetchImpl=fetch,now=Date.now){
   async function json(path,body){
     return readRecallResponse(await raw(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
   }
-  async function settings(){
-    if(!config||now()-configAt>60000){
-      if(!configLoading)configLoading=(async()=>{const next=await readRecallResponse(await raw('/auth/config'));if(!['local','supabase'].includes(next.mode))throw requestError('Recall configuration is unavailable. Retry shortly.',{retryable:true});config=next;configAt=now();})().finally(()=>{configLoading=null;});
-      await configLoading;
-    }
+  async function refreshConfig(){
+    if(!configLoading)configLoading=(async()=>{const current=revision;const next=await readRecallResponse(await raw('/auth/config'));if(!['local','supabase'].includes(next.mode))throw requestError('Recall configuration is unavailable. Retry shortly.',{retryable:true});const savedAt=now();config=next;configAt=savedAt;if(persistConfig&&current===revision)try{await chromeApi.storage?.local?.set?.({[configKey]:{config:next,savedAt}});}catch{/* Non-fatal config cache write. */}})().finally(()=>{configLoading=null;});
+    await configLoading;
     return config;
+  }
+  async function settings(){
+    if(config&&now()-configAt<=CONFIG_MEM_TTL_MS)return config;
+    if(!config&&persistConfig){
+      try{
+        const stored=(await chromeApi.storage?.local?.get?.(configKey))?.[configKey];
+        if(['local','supabase'].includes(stored?.config?.mode)&&now()-Number(stored?.savedAt||0)<CONFIG_STORAGE_TTL_MS){
+          config=stored.config;configAt=Number(stored.savedAt||0);
+          if(now()-configAt>CONFIG_MEM_TTL_MS)void refreshConfig().catch(()=>{});
+          return config;
+        }
+      }catch{/* Fallback to network config fetch. */}
+    }
+    return refreshConfig();
+
   }
   let migratedSession=false;
   async function session(){
@@ -68,7 +82,7 @@ export function createAccountClient(chromeApi,fetchImpl=fetch,now=Date.now){
     if(expected!==undefined&&expected!==current)throw new Error('Recall account changed. Refresh this page before continuing.');
     return current;
   }
-  async function signOut(){revision++;pendingWebsite=null;await store(()=>chromeApi.storage.local.remove(sessionKey));}
+  async function signOut(){revision++;pendingWebsite=null;await store(async()=>{await chromeApi.storage.local.remove(sessionKey);if(persistConfig)await chromeApi.storage.local.remove?.(configKey);});}
   async function announceRotation(next){
     // A rotated website session must reach any open dashboard tab so its SDK
     // keeps the same refresh-token family instead of reusing a rotated one.
@@ -105,8 +119,8 @@ export function createAccountClient(chromeApi,fetchImpl=fetch,now=Date.now){
     const current=++revision;pendingWebsite=null;
     await store(async()=>{if(current!==revision)return;const latest=await session();if(latest?.source==='website'&&latest.user.id===owner)await chromeApi.storage.local.remove(sessionKey);});return {signedOut:true};
   }
-  async function token(expected){
-    const options=await settings();await assertScope(expected);if(options.mode==='local')return null;
+  async function token(expected,verifiedScope){
+    const options=await settings();const ownerScope=verifiedScope!==undefined?verifiedScope:await assertScope(expected);if(options.mode==='local')return null;
     let saved=await session();
     if(!valid(saved,options.url))throw new Error('Open the Recall website to reconnect, then retry.');
     if(saved.expiresAt<=now()+60000&&saved.refreshToken){
@@ -123,14 +137,15 @@ export function createAccountClient(chromeApi,fetchImpl=fetch,now=Date.now){
         refreshing=entry;
       }
       saved=await refreshing.promise;
-    }
-    const owner=await assertScope(expected);if(saved.user.id!==owner)throw new Error('Recall account changed. Refresh this page.');return saved.accessToken;
+      const rechecked=await assertScope(expected);if(saved.user.id!==rechecked)throw new Error('Recall account changed. Refresh this page.');
+    }else if(saved.user.id!==ownerScope){throw new Error('Recall account changed. Refresh this page.');}
+    return saved.accessToken;
   }
   async function request(path,options={},expected){
     const reportOperation=path==='/capture'?'capture':/^\/imports\/(recent|legacy)$/.test(path)?'import':null;
     const budget=Number.isFinite(options.timeoutMs)&&options.timeoutMs>=1000&&options.timeoutMs<=120000?options.timeoutMs:25000;
     const signal=options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(budget)]):AbortSignal.timeout(budget);signal.throwIfAborted();
-    const operation=(async()=>{const owner=await assertScope(expected),access=await token(owner);signal.throwIfAborted();return raw(path,{...options,signal,headers:{...options.headers,'X-Recall-Workspace':owner,...(access?{Authorization:`Bearer ${access}`}:{})}});})();
+    const operation=(async()=>{const owner=await assertScope(expected),access=await token(expected,owner);signal.throwIfAborted();return raw(path,{...options,signal,headers:{...options.headers,'X-Recall-Workspace':owner,...(access?{Authorization:`Bearer ${access}`}:{})}});})();
     try{return await new Promise((resolve,reject)=>{const abort=()=>reject(signal.reason);signal.addEventListener('abort',abort,{once:true});operation.then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));});}
     catch(error){if(signal.aborted&&(!options.signal?.aborted||options.signal.reason?.name==='TimeoutError')){if(reportOperation)void reportDiagnostic(reportOperation,'TIMEOUT',expected);throw requestError('Recall took too long to respond. Your checkpoint is kept; retry to resume.',{code:'TIMEOUT',retryable:true});}if(reportOperation&&error.code==='NETWORK')void reportDiagnostic(reportOperation,'NETWORK',expected);throw error;}
   }

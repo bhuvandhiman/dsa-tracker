@@ -33,12 +33,18 @@ const diagSummary = document.querySelector('#diag-summary');
 
 const POPUP_CACHE_KEY = 'recall-sidepanel-cache';
 const CATALOG_CACHE_KEY = 'recall-catalog-units';
+const LEETCODE_ACCOUNT_KEY = 'recall-leetcode-account';
+const RETENTION_FRESH_MS = 15000;
 
 let checking = false;
 let opening = false;
 let currentProblem = null;
 let recallReady = false;
 let latestRetention = null;
+let lastRetentionAt = 0;
+let lastReadyAt = 0;
+let lastAutoUrl = null;
+let lastAutoAt = 0;
 let activeTab = 'focus';
 let tabRefreshTimer = null;
 let activeScope = null;
@@ -279,20 +285,25 @@ async function readProblem() {
   };
 }
 
-async function syncTrackerPanels(problemItem, scopeValue) {
+async function syncTrackerPanels(problemItem, scopeValue, { force = false } = {}) {
   const slug = problemItem?.problemId;
+  const needRetention = Boolean(queueList || trackerSummary) && (force || !latestRetention || Date.now() - lastRetentionAt > RETENTION_FRESH_MS);
+  const cachedProblem = slug ? cachedSnapshot?.problems?.[slug] : null;
+  const needProblemRefresh = Boolean(problemItem && (force || !cachedProblem || Date.now() - Number(cachedProblem.savedAt || 0) > RETENTION_FRESH_MS));
+  if (!needRetention && !needProblemRefresh) return;
   const [retData, ctxData, libData] = await Promise.all([
-    (queueList || trackerSummary) ? api('/retention').catch(() => null) : Promise.resolve(null),
-    problemItem && problemPattern
+    needRetention ? api('/retention').catch(() => null) : Promise.resolve(null),
+    needProblemRefresh && problemItem && problemPattern
       ? api('/practice-context', {
           method: 'POST',
           body: { url: problemItem.url, title: problemItem.title || slug, topics: problemItem.topics || [] },
         }).catch(() => null)
       : Promise.resolve(null),
-    problemItem && problemHistory && /^[a-z0-9-]+$/.test(slug || '')
+    needProblemRefresh && problemItem && problemHistory && /^[a-z0-9-]+$/.test(slug || '')
       ? api(`/pattern-problems?q=${encodeURIComponent(slug)}&limit=5`).catch(() => null)
       : Promise.resolve(null),
   ]);
+  if (retData) lastRetentionAt = Date.now();
   if (ctxData?.units?.length) {
     void writeLocalCache(CATALOG_CACHE_KEY, { units: ctxData.units, savedAt: Date.now() });
   }
@@ -330,7 +341,7 @@ async function syncTrackerPanels(problemItem, scopeValue) {
   }
 }
 
-async function checkExtension() {
+async function checkExtension({ force = false } = {}) {
   if (checking || opening) return;
   checking = true;
   refresh.disabled = true;
@@ -358,27 +369,39 @@ async function checkExtension() {
   const apiStatus = document.querySelector('#api');
   const accountStatus = document.querySelector('#account');
   if (accountStatus) {
-    accountStatus.textContent = 'Checking LeetCode sign-in…';
-    chrome.tabs.query({ url: 'https://leetcode.com/*' }).then(async tabs => {
-      const tab = tabs.find(item => item.active) || tabs[0]; if (!tab) throw new Error('Open a signed-in LeetCode tab.');
-      const data = await chrome.tabs.sendMessage(tab.id, { type: 'GET_ACCOUNT_STATUS' });
-      if (!data?.username) throw new Error(data?.error || 'Refresh LeetCode after reloading Recall.');
-      accountStatus.textContent = 'LeetCode signed in as ' + data.username;
-    }).catch(error => { accountStatus.textContent = error.message; });
+    const cachedAccount = await readLocalCache(LEETCODE_ACCOUNT_KEY);
+    if (cachedAccount?.username && Date.now() - Number(cachedAccount.savedAt || 0) < 300000 && !force) {
+      accountStatus.textContent = 'LeetCode signed in as ' + cachedAccount.username;
+    } else {
+      accountStatus.textContent = cachedAccount?.username ? 'LeetCode signed in as ' + cachedAccount.username : 'Checking LeetCode sign-in…';
+      chrome.tabs.query({ url: 'https://leetcode.com/*' }).then(async tabs => {
+        const tab = tabs.find(item => item.active) || tabs[0]; if (!tab) throw new Error('Open a signed-in LeetCode tab.');
+        const data = await chrome.tabs.sendMessage(tab.id, { type: 'GET_ACCOUNT_STATUS' });
+        if (!data?.username) throw new Error(data?.error || 'Refresh LeetCode after reloading Recall.');
+        accountStatus.textContent = 'LeetCode signed in as ' + data.username;
+        void writeLocalCache(LEETCODE_ACCOUNT_KEY, { username: data.username, savedAt: Date.now() });
+      }).catch(error => { if (!cachedAccount?.username) accountStatus.textContent = error.message; });
+    }
   }
   const readiness = apiStatus ? (async () => {
+    if (!force && recallReady && Date.now() - lastReadyAt < RETENTION_FRESH_MS) {
+      apiStatus.textContent = 'Recall is ready to save your practice.';
+      return;
+    }
     apiStatus.textContent = recallRuntime.apiOrigin.startsWith('https:') ? 'Checking Recall connection…' : 'Checking local API and database…';
     await connection().then(async accountState => {
       activeScope = accountState?.scope || null;
       if (cachedSnapshot?.scope && activeScope && cachedSnapshot.scope !== activeScope) {
         cachedSnapshot = null;
         latestRetention = null;
+        lastRetentionAt = 0;
       }
       const data = await api('/ready');
       if (data?.status !== 'ready') throw new Error('Database is not ready.');
       recallReady = true;
+      lastReadyAt = Date.now();
       apiStatus.textContent = 'Recall is ready to save your practice.';
-    }).catch(error => { apiStatus.textContent = error.message; });
+    }).catch(error => { recallReady = false; lastReadyAt = 0; apiStatus.textContent = error.message; });
   })() : Promise.resolve();
   try {
     const response = await chrome.runtime.sendMessage({ type: 'PING' });
@@ -403,7 +426,7 @@ async function checkExtension() {
     record.disabled = !currentProblem || !recallReady;
 
     if (recallReady && (queueList || trackerSummary || (currentProblem && (problemPattern || problemHistory)))) {
-      void syncTrackerPanels(currentProblem, activeScope);
+      void syncTrackerPanels(currentProblem, activeScope, { force });
     } else if (!recallReady && !latestRetention) {
       renderTrackerOverview(null);
       renderQueue(null, false);
@@ -419,9 +442,9 @@ async function openRecorder() {
   refresh.disabled = true;
   launchStatus.textContent = 'Opening recording panel…';
   try {
-    await api('/ready');
-    // Re-read on click: LeetCode may have navigated since the popup was opened.
-    currentProblem = await readProblem();
+    // Recheck workspace readiness and live SPA problem in parallel before opening.
+    const [, latestProblem] = await Promise.all([api('/ready'), readProblem()]);
+    currentProblem = latestProblem;
     if (!currentProblem) throw new Error('Open a LeetCode problem, then check again.');
     problem.textContent = currentProblem.problemId;
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -442,7 +465,7 @@ for (const button of tabButtons) {
   button.addEventListener('click', () => switchTab(button.dataset.tab));
 }
 patternSearch?.addEventListener('input', () => renderAllPatterns(latestRetention));
-refresh.addEventListener('click', checkExtension);
+refresh.addEventListener('click', () => checkExtension({ force: true }));
 record.addEventListener('click', openRecorder);
 settings.addEventListener('click', async () => {
   settings.disabled = true;
@@ -460,13 +483,19 @@ settings.addEventListener('click', async () => {
 });
 
 // Keep the open Chrome Side Panel synced when switching tabs or navigating on LeetCode.
-function scheduleTabRefresh() {
+function scheduleTabRefresh(tabUrl = null) {
   if (tabRefreshTimer) clearTimeout(tabRefreshTimer);
-  tabRefreshTimer = setTimeout(() => { tabRefreshTimer = null; void checkExtension(); }, 180);
+  tabRefreshTimer = setTimeout(() => {
+    tabRefreshTimer = null;
+    if (tabUrl && tabUrl === lastAutoUrl && Date.now() - lastAutoAt < 2500) return;
+    lastAutoUrl = tabUrl;
+    lastAutoAt = Date.now();
+    void checkExtension();
+  }, 180);
 }
-chrome.tabs?.onActivated?.addListener?.(scheduleTabRefresh);
+chrome.tabs?.onActivated?.addListener?.(() => scheduleTabRefresh());
 chrome.tabs?.onUpdated?.addListener?.((_tabId, info, tab) => {
-  if (tab?.active && (info?.status === 'complete' || info?.url)) scheduleTabRefresh();
+  if (tab?.active && (info?.status === 'complete' || info?.url)) scheduleTabRefresh(tab?.url || info?.url || null);
 });
 
 checkExtension();

@@ -154,3 +154,18 @@ test('cancelling during token refresh ends the request without a later API write
   const {client}=clientFixture(async url=>{assert.ok(url.endsWith('/refresh'),'Cancelled request must not reach the data API');began();await blocked;return Response.json(saved());},{initial:saved(owner,2000)});
   const pending=client.request('/capture',{method:'POST',signal:controller.signal},owner);await started;controller.abort();await assert.rejects(pending,{name:'AbortError'});release();await new Promise(resolve=>setImmediate(resolve));
 });
+test('persistent worker config cache survives restarts without re-fetching /auth/config and clears on signOut',async()=>{
+  let configCalls=0;
+  const local={};
+  const chromeMock={storage:{local:{async get(key){return {[key]:local[key]};},async set(values){Object.assign(local,values);},async remove(key){delete local[key];}},session:{}}};
+  const fetcher=async url=>{if(url.endsWith('/auth/config')){configCalls++;return Response.json(config);}return Response.json({ok:true});};
+  const first=createAccountClient(chromeMock,fetcher,()=>1000,{persistConfig:true});
+  assert.equal((await first.status()).mode,'supabase');
+  assert.equal(configCalls,1);
+  assert.ok(local['recall-auth-config']);
+  const restarted=createAccountClient(chromeMock,fetcher,()=>5000,{persistConfig:true});
+  assert.equal((await restarted.status()).mode,'supabase');
+  assert.equal(configCalls,1);
+  await restarted.signOut();
+  assert.deepEqual(local,{});
+});

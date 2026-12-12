@@ -238,3 +238,21 @@ test('Other allows any learning pattern but rejects nonexistent and unclassified
   for(const unit of ['other','not-a-pattern',null,''])assert.throws(()=>captureInput({...payload,classification:{mode:'manual',unit}}),{status:400});
   assert.throws(()=>captureInput({...payload,classification:{mode:'topics',unit:'hashing'},selectedTopics:['Hash Table']}),{status:400});
 });
+test('background save persists immediately, returns without waiting on the network, and syncs the tab on completion',async()=>{
+  let releaseApi,apiStarted;
+  const started=new Promise(resolve=>{apiStarted=resolve;});
+  const storage={};
+  const ui=worker(async()=>{apiStarted();await new Promise(resolve=>{releaseApi=resolve;});return Response.json({attempt:{id:payload.requestId,practiceUnit:'hashing'}});},storage);
+  const queued=await ui.send({type:'SAVE_CAPTURE',problem,payload:{...payload,submissionId:'888'},background:true});
+  assert.deepEqual({...queued},{saved:true,queued:true,requestId:payload.requestId,hasQueue:false});
+  assert.equal(storage['recall-pending:'+problem.url].requestId,payload.requestId);
+  assert.equal((await ui.send({type:'GET_PENDING_CAPTURE',problem,submissionId:'888'})).pending,null);
+  assert.equal((await ui.send({type:'GET_PENDING_CAPTURE',problem,submissionId:'888'})).recorded,true);
+  await started;
+  releaseApi();
+  await new Promise(resolve=>setTimeout(resolve,20));
+  assert.equal(storage['recall-pending:'+problem.url],undefined);
+  assert.deepEqual([...storage['recall-seen:'+problem.url]],['888']);
+  assert.ok(ui.notifications.some(entry=>entry.id===1&&entry.message.type==='CAPTURE_SYNC_RESULT'&&entry.message.saved&&entry.message.practiceUnit==='hashing'));
+  assert.ok(ui.notifications.some(entry=>entry.id===3&&entry.message.type==='RECALL_PRACTICE_CHANGED'));
+});

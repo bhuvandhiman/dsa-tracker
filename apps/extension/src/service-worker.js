@@ -10,20 +10,29 @@ const draftKey = (url,scope) => recallAccount.key(scope,`recall-draft:${url}`);
 const queueKey = (url,scope) => recallAccount.key(scope,`recall-queue:${url}`);
 const seenKey = (url,scope) => recallAccount.key(scope,`recall-seen:${url}`);
 const active = new Map();
+const inFlightSaves = new Map();
+function notifyTabCaptureResult(tabId, requestId, result) {
+  if (!Number.isInteger(tabId)) return;
+  try {
+    void chrome.tabs?.sendMessage?.(tabId, { type: 'CAPTURE_SYNC_RESULT', requestId, ...result }, { frameId: 0 })?.catch?.(() => {});
+  } catch { /* Closed or navigated tabs need no live toast update. */ }
+}
 function identity(message, sender) {
   const source = DsaAdapters[0].getProblem(sender.url);
   const problem = DsaAdapters[0].getProblem(message.problem?.url);
   if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || !Number.isInteger(sender.tab?.id) || !source || source.url !== problem?.url) throw new Error('Open a LeetCode problem and refresh its page.');
   return problem;
 }
-async function save(message, problem, scope) {
+async function save(message, problem, scope, { persisted = false } = {}) {
   const payload = message.payload;
   if (!payload || payload.url !== problem.url || typeof payload.requestId !== 'string') throw new Error('Invalid recording. Refresh the LeetCode page.');
   const key = pendingKey(problem.url,scope);
+  if (!persisted) {
   const stored = (await chrome.storage.local.get(key))[key];
   if (stored && JSON.stringify(stored) !== JSON.stringify(payload)) throw new Error('An unfinished recording exists. Refresh the page to retry that recording first.');
   // Persist before writing; API failures and worker restarts retain the same request ID.
   await chrome.storage.local.set({ [key]: payload });
+  }
   const send = timeoutMs => recallAccount.request('/capture', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
       credentials: 'omit', redirect: 'error', timeoutMs,
@@ -140,7 +149,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   let problem;
   try { problem = identity(message,sender); } catch (error) { sendResponse({ saved: false, error: error.message }); return; }
   const run = async () => {
-    const localMessage=['GET_PENDING_CAPTURE','SAVE_EDITABLE_DRAFT','QUEUE_CAPTURE','SHIFT_CAPTURE'].includes(message.type);
+    const localMessage=['GET_PENDING_CAPTURE','SAVE_EDITABLE_DRAFT','QUEUE_CAPTURE','SHIFT_CAPTURE'].includes(message.type)||(message.type==='SAVE_CAPTURE'&&message.background===true);
     const scope=await (localMessage?recallAccount.localScope():recallAccount.scope());
     if(message.type!=='GET_PENDING_CAPTURE'&&message.workspaceScope!==scope&&(scope!=='local'||message.workspaceScope!==undefined))throw new Error('Recall account changed. Refresh LeetCode before continuing.');
     if (message.type === 'GET_PRACTICE_CONTEXT') {
@@ -159,10 +168,60 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     if (message.type === 'GET_PENDING_CAPTURE') {
       const read = async key => (await chrome.storage.local.get(key))[key];
-      const [pending,draft,queue,seen,units]=await Promise.all([...[pendingKey(problem.url,scope),draftKey(problem.url,scope),queueKey(problem.url,scope),seenKey(problem.url,scope)].map(read),readCachedUnits()]);
-      const busy=[pending?.submissionId,draft?.submissionId,...(Array.isArray(queue)?queue:[]).flatMap(item=>[item?.eventId,item?.submissionId])].filter(Boolean);
-      return {workspaceScope:scope,pending:pending||null,draft:draft||null,queue:Array.isArray(queue)?queue:[],...(units?{units}:{}),
-        recorded:Boolean(message.submissionId&&Array.isArray(seen)&&seen.includes(message.submissionId)&&!busy.includes(message.submissionId))};
+      const pKey = pendingKey(problem.url, scope);
+      const [pending,draft,queue,seen,units]=await Promise.all([...[pKey,draftKey(problem.url,scope),queueKey(problem.url,scope),seenKey(problem.url,scope)].map(read),readCachedUnits()]);
+      const activeSave = inFlightSaves.get(pKey);
+      const effectivePending = activeSave && pending?.requestId === activeSave.requestId ? null : (pending || null);
+      const busy=[effectivePending?.submissionId,draft?.submissionId,...(Array.isArray(queue)?queue:[]).flatMap(item=>[item?.eventId,item?.submissionId])].filter(Boolean);
+      const seenHit = Boolean(message.submissionId && ((Array.isArray(seen) && seen.includes(message.submissionId)) || activeSave?.submissionId === message.submissionId) && !busy.includes(message.submissionId));
+      return {workspaceScope:scope,pending:effectivePending,draft:draft||null,queue:Array.isArray(queue)?queue:[],...(units?{units}:{}),
+        recorded:seenHit};
+    }
+    if (message.type === 'SAVE_CAPTURE' && message.background === true && !inFlightSaves.has(pendingKey(problem.url, scope))) {
+      const payload = message.payload;
+      if (!payload || payload.url !== problem.url || typeof payload.requestId !== 'string') throw new Error('Invalid recording. Refresh the LeetCode page.');
+      const key = pendingKey(problem.url, scope), dKey = draftKey(problem.url, scope), qKey = queueKey(problem.url, scope);
+      const previous = active.get(key) || Promise.resolve();
+      let queuedResult;
+      const queuedWrite = previous.catch(() => {}).then(async () => {
+        await recallAccount.localScope(scope);
+        const [stored, queue] = await Promise.all([
+          chrome.storage.local.get(key).then(result => result[key]),
+          chrome.storage.local.get(qKey).then(result => result[qKey]),
+        ]);
+        if (stored && JSON.stringify(stored) !== JSON.stringify(payload)) {
+          throw new Error('An unfinished recording exists. Refresh the page to retry that recording first.');
+        }
+        await Promise.all([
+          chrome.storage.local.set({ [key]: payload }),
+          chrome.storage.local.remove(dKey),
+        ]);
+        queuedResult = { saved: true, queued: true, requestId: payload.requestId, hasQueue: Array.isArray(queue) && queue.length > 0 };
+      });
+      const backgroundUpload = queuedWrite.then(async () => {
+        try {
+          await recallAccount.assertScope(scope);
+          const syncResult = await save({ payload }, problem, scope, { persisted: true });
+          notifyTabCaptureResult(sender.tab?.id, payload.requestId, syncResult);
+          return syncResult;
+        } catch (error) {
+          chrome.alarms?.create(RETRY_ALARM, { delayInMinutes: 5 });
+          notifyTabCaptureResult(sender.tab?.id, payload.requestId, { saved: false, error: error.message || 'Could not confirm the save.' });
+        } finally {
+          if (inFlightSaves.get(key)?.promise === backgroundUpload) inFlightSaves.delete(key);
+          if (active.get(key) === backgroundUpload) active.delete(key);
+        }
+      });
+      active.set(key, backgroundUpload);
+      inFlightSaves.set(key, { requestId: payload.requestId, submissionId: payload.submissionId || null, promise: backgroundUpload });
+      try {
+        await queuedWrite;
+        return queuedResult;
+      } catch (error) {
+        if (inFlightSaves.get(key)?.promise === backgroundUpload) inFlightSaves.delete(key);
+        if (active.get(key) === backgroundUpload) active.delete(key);
+        throw error;
+      }
     }
     // Serialize same-problem messages even when two LeetCode tabs save concurrently.
     const previous = active.get(pendingKey(problem.url,scope)) || Promise.resolve();

@@ -12,7 +12,9 @@ import {ownerRoutes} from './owner-routes.js';
 import {diagnosticInput} from './owner-policy.js';
 import {metricsMiddleware,timedStage} from './request-metrics.js';
 
-export function createApp({ repository = null, auth = {mode:'local',configured:false}, repositoryForUser = null, authenticate = createAuthenticator(auth), extensionAuth = createExtensionAuth(auth), updateProfile=createProfileUpdater(auth), accountLifecycle=null, ownerStore=null,operations=null, installation = {},deployment={mode:'local',origin:null},webRoot=null, reportDatabaseError=reportDatabaseFailure } = {}) {
+export function createApp({ repository = null, auth = {mode:'local',configured:false}, repositoryForUser = null, authenticate = null, extensionAuth = createExtensionAuth(auth), updateProfile=createProfileUpdater(auth), accountLifecycle=null, ownerStore=null,operations=null, installation = {},deployment={mode:'local',origin:null},webRoot=null, reportDatabaseError=reportDatabaseFailure } = {}) {
+  const strictAuthenticate = authenticate || createAuthenticator(auth);
+  const dataAuthenticate = authenticate || createAuthenticator(auth, fetch, { cacheTtlMs: 30000 });
   if(deployment.mode==='hosted'&&(auth.mode!=='supabase'||!auth.configured))throw new Error('Hosted Recall requires configured Supabase authentication.');
   const app = express();
   app.disable('x-powered-by');
@@ -49,7 +51,7 @@ export function createApp({ repository = null, auth = {mode:'local',configured:f
     response.json(result);
   });
 
-  app.use('/api/owner',ownerRoutes({store:ownerStore,operations,authenticate,auth}));
+  app.use('/api/owner',ownerRoutes({store:ownerStore,operations,authenticate:strictAuthenticate,auth}));
   const diagnosticLimits=new Map();
 
   // Match known data resources only, so unrelated URLs retain a JSON 404 even without a database.
@@ -58,7 +60,8 @@ export function createApp({ repository = null, auth = {mode:'local',configured:f
     if (!/^\/(account|session|setup|patterns|problems|attempts|imports|pattern-problems|practice-context|capture|retention|goal|workspace|ready|diagnostics)(\/|$)/.test(request.path)) return next();
     if(auth.mode==='supabase'){
       response.set('Cache-Control','no-store');
-      const user=await timedStage('auth',()=>authenticate(request));
+      const authenticator = (request.path === '/account' && ['DELETE', 'PUT'].includes(request.method)) || request.path.startsWith('/account/profile') ? strictAuthenticate : dataAuthenticate;
+      const user=await timedStage('auth',()=>authenticator(request));
       if(request.get('X-Recall-Workspace')&&request.get('X-Recall-Workspace')!==user.id)throw new DomainError(409,'Recall account changed. Sign in again in extension Settings.');
       if(request.path==='/diagnostics'&&request.method==='POST'){
         const report=diagnosticInput(request.body);
